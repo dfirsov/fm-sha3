@@ -31,11 +31,10 @@ Translation:
   and their assumptions. The security theorems are conditional on this instance.
 * The clones `SORO` and `SH` specialize `SecureORO` and `SecureHash` with `proof *`
   for their obligations. Qualify names shared by both clones, for example `SH.AdvPreimage`.
-
 * EC's `import OIndif` (the clone of `SHA3_OIndiff`): the sponge's module types
-  (`OFUNCTIONALITY`, `ODPRIMITIVE`, …) are the first port's `SHA3_OIndiff.OIndif`; `SH`'s own are
+  (`OFUNCTIONALITY`, `ODPRIMITIVE`, …) are `SHA3_OIndiff.OIndif`; `SH`'s own are
   `SH.OIndif.…`, as EC's `OIndif.OFUNCTIONALITY` after the clone;
-* `FSetSize(F)` aliases `init`: EC's alias (`proc f = c;`, since 2026-11-20);
+* `FSetSize(F)` aliases `init`: EC's alias (`proc f = c;`);
   `OSponge(P) = FSetSize(CSome(Sponge, P))` is `Module.comp FSetSize (CSome Sponge)`.
 * EC's module types are structural: a sponge-level `OFUNCTIONALITY` is an `ODFUNCTIONALITY`,
   an `OPRIMITIVE` an `ODPRIMITIVE` of `SH.OIndif` too.  Here the sponge's `OIndif` and
@@ -43,58 +42,25 @@ Translation:
   and the subtyping is the theory's (`module_subtype`, declared there once);
 * EC's theory `Program` (the clone `PBool`: `Sample`, `LoopSnoc`, `Sample_LoopSnoc_eq`) is
   `DList.Program` (`Lib/EC/DList.lean`, `DListSample.lean`); `rw_RF_List_While` goes through
-  `Sample.sample` and `LoopSnoc.sample` by EC's two `transitivity` steps (since 2026-12-06);
-* the sections' operators on maps (`inv`, `eq_extend_size`) and the value lemmas about them
-  that EC proves inline by `smt` (`inv_fresh`, `eq_extend_size_set_lt`, …) are the first port's;
+  `Sample.sample` and `LoopSnoc.sample` by EC's two `transitivity` steps;
+* The lemmas `inv_fresh`, `eq_extend_size_set_lt` and related map facts discharge
+  obligations handled by `smt` in EasyCrypt.
 * `FSetSize`'s `proc get = f` (outside its module type) makes `FSetSize(F)` an `Oracle` in EC:
   a coercion of `SH.OIndif.OFUNCTIONALITY` to `SORO.Oracle` (`get` is `f`);
-* (GAP 1, closed 2026-11-23: a loop that does not write a variable the condition after it reads
-  is EC's `conseq (: _ ==> true)` and `while I`, with EC's frame;)
-* `clone import FullRO as Eager with …` is the first port's `clone` of `PROM.FullRO`
+* `clone import FullRO as Eager with …` is `clone` of `PROM.FullRO`
   (`SHA3OSecurity.Eager`), its names re-exported under `Eager`;
-* (GAP 2, closed, found stale 2026-12-06: a variable of an inlined callee whose name is also
-  one of the other side or of the precondition at another type (`x1`{1}, `x0`{2}), and one the
-  statement no longer mentions (`k` after `wp`), are read by their names, `§x1{1}`, `§k`;)
-* GAP 3 (closed): the first port's `ODRestr` hands the adversary its primitive built with the
-  first port's module type constructor, which the clone `SH`'s projections did not see through;
-  `proc` and `inline*` open it since 2026-11-17 (procedures across clones' module types), and the
-  hand `simp only [ODPRIMITIVE_f_mk]` lines left over from before went on 2026-11-21;
-* GAP 4 (closed 2026-11-21): after `sp` through a game's initializations, `glob A` is equal in
-  the two memories by the memories' equation, which was taken out by hand; `ec_progress` reads it
-  off now (`mem_eq_read`), and `equiv_auto` reads `glob A` past other modules' writes;
-* GAP 5 (closed 2026-11-21): `equiv_call (_ : ={x₁, …})` on the adversary put `={glob A}` into
-  the oracles' judgments (EC's do not have it), on which `inline` did not end; it now gives EC's
-  oracle judgments, so the invariants are EC's single equality sets;
 * the frame for a call behind the module type's record (`SORO.RF_T.get RFList`) uses the
   globals computed from the module's code;
 * EC's `rnd f g` between `dlist dbool size_out` and `dout` is `equiv_rnd (fun l => oget
-  (of_list l))`: it asks that `f` push the first distribution to the second, which is the first
-  port's `dlist_dout` (EC's `dout_equal_dlist`, `to_listK`);
-* GAP 8 (closed 2026-11-21): `conseq (: _ ==> Q)` in front of the adversary's call did not keep
-  a variable neither the adversary nor its oracles write (`Dist_of_P2Adv.m`; EC's does); its
-  frame now does (`Stmt.Keeps.call_app_writes`), and the call's invariant is EC's;
+  (of_list l))`: it asks that `f` push the first distribution to the second, which is
+  `dlist_dout` (EC's `dout_equal_dlist`, `to_listK`);
 * `byequiv` with a fact about `&m` where one game takes a parameter: the judgment is written
   out, `byequiv (?last : equiv[ … ~ ….main (m1) : … ∧ §Dist_of_P2Adv.m{1} = mess ∧ §m1{2} = mess
   ==> (§res{1} → §res{2}) ])`;
-* GAP 9 (closed): `byphoare` and `phoare_call` read EC's `arg` as `§params` and inherit the
-  probability bound for both `TOTO(A).main` and the cloned game `SH.SecondPreimage(A, …).main`;
-* GAP 10 (closed): `sim / Dist_of_P2Adv.m` simplifies the global state after calls whose
-  results are discarded;
-* GAP 11 (closed 2026-11-22): `sp` over `Dist_of_P2Adv.m <- m` stated its fact at a spelling the
-  closers did not identify with the later read; EC's `sp` and `auto` go through now;
-* EC's `bypr` (pHL) is the new `bypr` (`Logic/ByPr.lean`); `byphoare`'s bound is a real, whose
+* EC's `bypr` (pHL) is `bypr` (`Logic/ByPr.lean`); `byphoare`'s bound is a real, whose
   `0 ≤ x` is a side goal EC does not have;
 * `Countable f_out` (from `to_list_inj`) is the side condition of
   `SORO.RO_is_second_preimage_resistant`;
-* GAP 6 (closed 2026-11-30): a game of the clone `SH` applied to the sponge's modules
-  (`SH.Preimage(A, OSponge, PSome(Perm))`) had them behind the clone's projections and coercions,
-  and three lemmas put them at the sponge's module types first.  The sponge's `OIndif` is a clone
-  of the same theory now (`SHA3_OIndiff`), its module types are `SH.OIndif`'s, and `proc` opens
-  the game as it is;
-* GAP 7 (closed 2026-11-22): `sim` did not end on two loops that call the permutation after a
-  `conseq` that keeps `glob Perm`: a call's result is now replaced in `sim`'s equality set by
-  the call's arguments and the callee's globals (EC's backward analysis), and what `sim` leaves
-  of the precondition is closed by `ec_close`;
 * EC's chains `inline{1} 1; inline{2} 1; sp` down to the adversary's call are
   `repeat stmt_inline{1} 0; repeat stmt_inline{2} 0; stmt_sp`; `sim n n` in front of a call or a
   conditional is `stmt_wp` (`sim n n` where a sampling is left);
@@ -130,16 +96,12 @@ Translation:
   ends. The clone `Eager` instantiates `PROM.FullRO`.
 * `FSetSize` and `ExtendOutput` have `proc get = f`, a procedure outside their type: it is
   `FSetSize.get`, the same procedure as `FSetSize.f` (an abbreviation).  Their aliases of a
-  parameter's procedures are EC's (`proc f = c;`, since 2026-11-20), as are `FInit`'s, `PInit`'s,
+  parameter's procedures are EC's (`proc f = c;`), as are `FInit`'s, `PInit`'s,
   `OF`'s, `ExtendSample`'s and `Fill_In`'s, and the sections' `Dist`'s (whose `distinguish` takes
   EC's `d_in_t = unit` as `()`: PROM's `RO_LRO_D` takes any procedure signature).
   `OSponge(P) = FSetSize(CSome(Sponge, P))` is `Module.comp FSetSize (CSome Sponge)`;
   `OFC2(F) = OFC(ExtendOutputSize(F))` is `Module.comp OFC ExtendOutputSize`, written out where it
   is called inside a module body.
-* The sections' local modules have variables (`Log.m`, `RFList.m`, `Dist_of_P2Adv.m`): lens
-  parameters of the local declarations, with freshness hypotheses (`LocalFresh`, exception E6).
-  `Log` has only its variable, so it is that lens alone.  The sections' local declarations go into
-  namespaces named after the sections.
 * `OIndif(F, OSimulator(F), D)` (from `SHA3_OIndiff`) is written `IdealGame F D`.
 -/
 
@@ -351,7 +313,6 @@ theorem OGReal_eq (D : ODISTINGUISHER) :
       OIndif.OIndif(FSome(Sponge.Sponge(Poget(PSome(Perm)))), PSome(Perm), D).main := by
   ec_unfold OIndif.OGReal, CSome
 
--- strict mode: a tactic fallback is an error (`notes/SHA3/TacticReview.md`, step 3)
 set_option ec.strict true
 
 -- the clones contain modules named like their theories; kept (exception E1)
@@ -658,7 +619,6 @@ theorem rw_RF_List_While :
   · equiv_call PBool.Sample_LoopSnoc_eq
     equiv_auto
 
--- EC's `op inv` (l. 331) is the first port's
 open GaudisCrypt.SHA3.SHA3OSecurity (inv)
 
 set_option maxHeartbeats 4000000 in
@@ -776,7 +736,7 @@ theorem eq_IRO_RFWhile :
     --     + move=> /> &l &r H0 H1 H2 H3 H4 mp_L bs_L H5 H6 H7 H8 H9; do!split;
     --         ..-2 : smt(domE mem_set).
     --       move=> l j Hin. rewrite get_setE/=. case: (l = x{r}) => [<<-|]. …
-    --     (EC's argument, stated once in the first port: `inv_fresh`)
+    --     (EC's argument, factored into `inv_fresh`)
     · ec_prep
       exact ⟨‹size l₂1 = size_out›, GaudisCrypt.SHA3.SHA3OSecurity.inv_fresh _ _ _ _ _
         ‹inv mp₁ RFList_m₂› ‹¬RFList_m₂.dom x₂1› ‹size l₂1 = size_out›
@@ -844,7 +804,6 @@ theorem eq_IRO_RFWhile :
     · exact absurd ((‹inv mp₁ m₂›).2.1 _ _ ‹mp₁.dom (x₂, j)›) ‹¬m₂.dom x₂›
     · exact absurd ((‹inv mp₁ m₂›).2.1 _ _ ‹mp₁.dom (x₂, j)›) ‹¬m₂.dom x₂›
 
--- EC's `op eq_extend_size` (l. 407) is the first port's
 open GaudisCrypt.SHA3.SHA3OSecurity (eq_extend_size)
 
 -- EC's local `module ExtendSample (F : OFUNCTIONALITY)`, with its alias `proc init = F.init`
@@ -915,7 +874,7 @@ theorem eq_extend :
       eq_extend_size §IRO.mp{1} §IRO.mp{2} §Log.m{2})
     -- EC: - by sp; if; auto=> />; smt(domE get_setE size_rcons).
     · stmt_sp; stmt_if
-      --     (EC's `smt` on `eq_extend_size`: the first port's `eq_extend_size_dom_lt`,
+      --     (EC's `smt` on `eq_extend_size`: `eq_extend_size_dom_lt`,
       --     `eq_extend_size_set_lt`)
       · ec_progress
         simp [GaudisCrypt.SHA3.SHA3OSecurity.Preimage.eq_extend_size_dom_lt
@@ -951,7 +910,7 @@ theorem eq_extend :
     -- EC: + sp; if; auto=> />; 1,3:smt(domE rcons_cat).
     --       move=> &1 &2 out_le_i _ ih1 ih2 ih3 i_lt_k xi_notin_mp r _.
     --       by rewrite !get_set_sameE /= rcons_cat //= #smt:(get_setE size_out_gt0).
-    --     (EC's `smt` on `eq_extend_size`: the first port's `eq_extend_size_dom_ge`,
+    --     (EC's `smt` on `eq_extend_size`: `eq_extend_size_dom_ge`,
     --     `eq_extend_size_set_ge`)
     · stmt_sp; stmt_if
       · ec_progress
@@ -1707,7 +1666,7 @@ theorem rw_ideal_2 (m : VariableAssignment) :
   --     swap{2} 1 1; sp; swap{2}[1..2]3; sp.
   --     inline{1} 1; sp; auto.
   --     (the left game inlined down to the adversary's call; on the right the swaps of the first
-  --     `have`: the first port's `OIndif` runs the simulator's `init` first, so EC's positions
+  --     `have`: `OIndif` runs the simulator's `init` first, so EC's positions
   --     differ)
   repeat stmt_inline{1} 0
   stmt_swap{2} 1
@@ -1748,7 +1707,7 @@ theorem rw_ideal_2 (m : VariableAssignment) :
         · equiv_auto
       · equiv_auto
     -- EC: rcondt{2} 1; 1: by auto=> />; smt(divz_ge0 gt0_r size_ge0).
-    --     (EC's `smt`: the first port's `lt_increase_counter`)
+    --     (EC's `smt`: `lt_increase_counter`)
     stmt_rcondt{2} 1
     · intro σ₁
       hoare_auto; ec_progress
@@ -1864,7 +1823,7 @@ theorem rw_ideal_2 (m : VariableAssignment) :
       --     have h:=spec2_dout result_L H7.
       --     have-> := some_oget _ h.
       --     by rewrite /= eq_sym -to_listK.
-      --     (the first port's `to_list_oget_of_list`, `lt_increase_counter`)
+      --     (`to_list_oget_of_list`, `lt_increase_counter`)
       stmt_wp
       equiv_call eq_IRO_RFWhile
       equiv_auto; ec_progress
@@ -1918,7 +1877,7 @@ theorem rw_ideal (m : VariableAssignment) :
       --       rnd (fun x => oget (of_list x)) to_list; auto=> />.
       --       move=> &l c Hc Hnin; split. … (the bijection's three conditions)
       --     (`rnd f g` is `equiv_rnd f`: it asks that `f` push `dlist dbool size_out` to `dout`,
-      --     the first port's `dlist_dout`, EC's `dout_equal_dlist` and `to_listK`)
+      --     `dlist_dout`, EC's `dout_equal_dlist` and `to_listK`)
       stmt_if{1}
       · stmt_wp
         equiv_rnd (fun l => oget (of_list l))
@@ -2331,7 +2290,7 @@ theorem titi (mess : List Bool) (c : ℤ) :
       · equiv_auto
     · equiv_auto
   -- EC: rcondt{2} 1; 1: by auto=> />; smt(divz_ge0 gt0_r size_ge0).
-  --     (EC's `smt`: the first port's `lt_increase_counter`)
+  --     (EC's `smt`: `lt_increase_counter`)
   stmt_rcondt{2} 1
   · intro σ₁
     hoare_auto; ec_progress
@@ -3007,7 +2966,7 @@ theorem rw_ideal_2 (m : VariableAssignment) (mess : List Bool) :
         --     have h:=spec2_dout result_L H7.
         --     have-> := some_oget _ h.
         --     by rewrite /= eq_sym -to_listK.
-        --     (the first port's `to_list_oget_of_list`, `lt_increase_counter`)
+        --     (`to_list_oget_of_list`, `lt_increase_counter`)
         stmt_wp
         equiv_call eq_IRO_RFWhile
         equiv_auto; ec_progress
@@ -4044,7 +4003,7 @@ theorem rw_ideal_2 (m : VariableAssignment) :
       --     have h:=spec2_dout result_L H7.
       --     have-> := some_oget _ h.
       --     by rewrite /= eq_sym -to_listK.
-      --     (the first port's `to_list_oget_of_list`, `lt_increase_counter`)
+      --     (`to_list_oget_of_list`, `lt_increase_counter`)
       stmt_wp
       equiv_call eq_IRO_RFWhile
       equiv_auto; ec_progress

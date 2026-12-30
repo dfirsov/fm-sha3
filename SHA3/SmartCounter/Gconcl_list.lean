@@ -187,83 +187,16 @@ module SimLast (S : SLCommon.SIMULATOR) using (F : DFUNCTIONALITY) : PRIMITIVE {
 
 clone SLCommon.F as F2
 
--- strict mode: a tactic fallback is an error (`notes/SHA3/TacticReview.md`, step 3)
 set_option ec.strict true
 
-/-! Porting notes and resolved issues
+/-! ## Translation notes
 
-* GAP 1 (closed 2026-11-22): `ideal_equiv`'s F.f guard `valid p{1} = valid p{2}` after `sp` over
-  `p, n <- x0` and `x0 <- (bl, nb)`; EC's `auto` closes it, and so does ours now.
-* GAP 2: EC's `auto` takes a one-sided sampling of a lossless distribution (`r <$ dout`) as
-  lossless; ours does since 2026-11-22 (`@[ec_lossless]`: `bdistr_expected_one`,
-  `cdistr_expected_one`).  Left: a `conseq`'s postcondition closed by `ec_progress` (EC's `smt`
-  with `dunifin_ll`) keeps `bdistr`'s mass: `lossless_simp`, `exact Handle0.bdistr_expected_one` (two
-  places).
-* (GAP 3, fixed: after `sp`, `hoare_auto`'s `skip` simplifies the reads through writes before it
-  generalizes the reads, so a test's reads and the precondition's are the same values.)
 * In the side goals of `prefix_le1`, name the values introduced by `ec_prep` or
   use a hypothesis by type. Reconstructing reads can give `omega` distinct atoms
   for the same program value.
-
-* EC's `smt` selects its lemmas (`domE`, `mem_set`, `valid_spec`, the definition of `<=`) itself:
-  our `smt_close` lists them (deviation, not a gap).
-* GAP 3 (closed 2026-12-06 for `glob IF`): `glob M` of a concrete module with no variable of
-  its own name (`IF`, two aliases of `F.RO`'s procedures) stayed a region, where EC reads the
-  module's variables; it is now the variables its code uses (`GlobWrites.codeRegion`), in
-  `call`, `while` and next to another `glob`.  (`glob S` of a concrete module is EC's since
-  2026-11-12, `Logic/GlobWrites.lean`.)  Left: `glob P` for EC's `module P = Perm` in
-  `equiv_sponge` and `squeeze_squeezeless` is written `Perm.m, Perm.mi`.
-* GAP 4 (closed 2026-11-21): `equiv_conseq`'s frame took a call of a procedure that writes
-  nothing (`F.LRO.sample`, EC's `proc sample(x) = {}`) as writing its module's variables; the
-  frame is now by writes, and EC's order (`conseq`, then `inline*`) is kept.
-* GAP 5 (closed 2026-11-21): EC's `call (: I)` on two different concrete procedures
-  (`S(IF').f ~ S(Valid2).f`) is `equiv_call (_ : ={x…} ∧ I)` (their judgment a goal), then
-  `equiv_proc` (EC's form opens the callees).
-* GAP 6 (closed 2026-11-21): the frame of `equiv_call (_ : P ==> Q)` was the callee module's
-  (`S(F)`), not the procedure's: `S(F).fi` does not call `F`, but the call lost the oracles'
-  maps.  The frame is now by writes.
-* GAP 7 (closed 2026-11-23): a fact about unmodified variables (`(p, n) = parse x`) was
-  carried in the new postcondition of `hoare_conseq (: _ ==> Q)` and in the loop invariant;
-  `equiv_L3_L4`'s three loops are now EC's `while I` (`hoare_while`, with EC's frame) and its
-  `smt` lists.
-
-* GAP 8 (closed 2026-12-05 for two-sided goals): after `sp` over `sa, sc <- (sa +^ b, sc);
-  x <- (sa, sc)` on both sides, the two `x` are known equal by their components only; the
-  closers' preparation puts them together now (`pair_ext_hyps`, also through an earlier pair).
-  Left: the one-sided guards (`Sponge`'s loop against the functionality's), where the state is
-  compared with a value read from a map: `rw` with the two component facts.
-* GAP 9 (closed 2026-11-23): the closer left the guard of a split loop, `(a && b) = true` or
-  `= false` (also `decide p = !false`), as it was; `ec_progress` now takes it apart for `omega`
-  where that closes the goal.  (After `ec_prep` the guard is still decoded by hand, which
-  ConcreteF's lemmas over the guard need.)  EC's `seq` on a Hoare triple is `hoare_seq` since
-  2026-12-07: the `rcondf` side goals (`sponge_last_seq`), `equal1`'s invalid query.
-* GAP 10 (closed 2026-12-06): `splitwhile`'s condition read the variables of the code left
-  only; it reads those of the goal's conditions too (`p`, a parameter).
-* GAP 11 (closed 2026-11-17): `inline*` opens the calls of `Perm` behind EC's subtyping
-  `PRIMITIVE <: DPRIMITIVE` (`RealIndif(Sponge, Perm, D)` applies `Sponge` to that view).
-* GAP 12: `phoare_call` on an abstract module has the rule for lossless oracles (EC's
-  `call (: true)`), not the one with an invariant (`call (: invm Perm.m Perm.mi)`,
-  `Real_lossless`).  Hand-closed: `Perm.f`, `Perm.fi` are lossless in every state here.
-* GAP 13 (closed 2026-11-22): in a `phoare … = 1` goal, `phoare_auto` left a sampling's
-  expectation of `1` in the postcondition; it reads it off now (`@[ec_lossless]`).
-* GAP 14 (closed 2026-11-21): after `auto`'s `skip`, `glob D` read past initializations outside
-  `D` was not rewritten (`sp` does it); the strict `auto` rewrites it now
-  (`touched_set_of_le_compl` by `fp_disjoint`).
-* GAP 15 (closed 2026-12-06): EC's `conseq` without a specification (`conseq=> />`: the
-  postcondition simplified with what the precondition gives on unwritten variables) is
-  `equiv_conseq />` (`Logic/ECConseqAuto.lean`); the `sim` after it needs no invariant.
-* GAP 16 (closed 2026-11-21): inlining names the two sides' locals differently (`i`/`i0`), as
-  EC's does; `sim` relates them by position (EC's equality set of pairs).
-* GAP 17 (closed 2026-11-20): EC's theory `AdvAbsVal` is `Lib/EC/AdvAbsVal.lean`; `neg_D_concl`
-  is EC's script.
-* After `sp`, a goal prints as the plain `prhlStmt` term until the next tactic (the conditions
-  `x = e` it adds are not in read form); display only.
-* EC's `List` lemmas the scripts cite (`take0`, `size_take`, `nth_take`, `size_cat`, `last_nseq`,
-  …) were missing or in the first port's files under other names: `Lib/EC/ListLemmas.lean`.
-
-The equivalences, including `ideal_equiv`, use the strict tactics `equiv_auto`, `ec_close`,
-`ec_progress` and `ec_prep` from `Logic/ECAutoStrict.lean` and `Logic/ECProgress.lean`.
--/
+* `smt_close` takes explicit hints such as `FMap.domE` and `valid_spec`.
+* For a one-sided guard comparing a state to a map entry, rewrite with
+  the two component equalities. -/
 
 open GaudisCrypt.SHA3.BlockSponge
 open GaudisCrypt.SHA3.Gconcl (IF S)
@@ -572,9 +505,6 @@ theorem ideal_equiv : ∀ (D <: DISTINGUISHER {-SLCommon.C, -C, -IF, -S}),
       -- EC: if {1}; first last.
       --     + by auto=> |> &1 &2; smt(size_ge0).
       stmt_if{1}; rotate_left
-      --     (GAP 2: EC's `auto` knows `r <$ dout` lossless; ours leaves `bdistr`'s mass, and
-      --     `smt_close` with it as a hint fails on an unknown free variable: `simp` first.  EC's
-      --     `smt` selects `domE`, `valid_spec` and `<=`'s definition itself)
       · equiv_auto
         smt_close [size_ge0, «<=», FMap.domE, valid_spec]
       -- EC: if {1}; first last.
@@ -825,8 +755,7 @@ module IF' using (F : SLCommon.F.RO_T) : SLCommon.FUNCTIONALITY {
 }
 
 /-- EC's `local module (L (D : DISTINGUISHER) : F.RO_Distinguisher) (F : F.RO)`:
-`proc distinguish = SLCommon.IdealIndif(IF'(F), S, A(D)).main` (an alias, so that `proc` opens
-it; the old port's `L` is a `def`). -/
+`proc distinguish = SLCommon.IdealIndif(IF'(F), S, A(D)).main`. -/
 noncomputable abbrev L (D : DISTINGUISHER) (F : SLCommon.F.RO_T) : procmod () → Bool :=
   SLCommon.IdealIndif(IF'(F), S, A(D))
 
@@ -852,8 +781,7 @@ set_option maxHeartbeats 4000000 in
 /-- EC's `local equiv Ideal_equiv_valid (D <: DISTINGUISHER{-SLCommon.C, -C, -IF, -S}) :
 L(D,F.LRO).distinguish ~ L2(D,F.LRO).distinguish : ={glob D} ==> ={glob D, res}`.
 
-Deviations: after EC's `call (: I)` on two different concrete procedures, `equiv_proc` (EC's
-form opens the callees itself); GAP 3 of the file header. -/
+After `equiv_call`, `equiv_proc` opens the two concrete callees. -/
 theorem Ideal_equiv_valid : ∀ (D <: DISTINGUISHER {-SLCommon.C, -C, -IF, -S}),
     equiv[ L(D, SLCommon.F.LRO).distinguish ~ L2(D, SLCommon.F.LRO).distinguish :
       ={glob D} ==> ={glob D, res} ] := by
@@ -1066,8 +994,7 @@ module IF2 using (F : SLCommon.F.RO_T, F2 : F2.RO_T) : SLCommon.FUNCTIONALITY {
 }
 
 /-- EC's `local module (L3 (D : DISTINGUISHER) : F.RO_Distinguisher) (F : F.RO)`:
-`proc distinguish = SLCommon.IdealIndif(IF2(F,F2.RO), S, A(D)).main` (an alias; the old port's
-`L3` is a `def`). -/
+`proc distinguish = SLCommon.IdealIndif(IF2(F,F2.RO), S, A(D)).main`. -/
 noncomputable abbrev L3 (D : DISTINGUISHER) (F : SLCommon.F.RO_T) : procmod () → Bool :=
   SLCommon.IdealIndif(IF2(F, F2.RO), S, A(D))
 
@@ -1191,10 +1118,8 @@ set_option maxHeartbeats 8000000 in
 /-- EC's `local equiv Ideal_equiv3 (D <: DISTINGUISHER{-SLCommon.C, -C, -IF, -S, -F2.RO}) :
 L(D,F.RO).distinguish ~ L3(D,F.RO).distinguish : ={glob D} ==> ={glob D, res}`.
 
-Deviations: GAPs 5 and 6 of the file header.  EC's `smt(lemma1 lemma2 incl_dom parse_valid …)`
-calls are closed by hand with those lemmas and the old port's `inv_L_L3.dom_valid`, `get_valid`,
-`set_valid`, `dom_invalid`, `get_invalid` (the invariant on a query with a valid, or an invalid,
-prefix); the hypotheses are taken by type. -/
+The lemmas `inv_L_L3.dom_valid`, `get_valid`, `set_valid`, `dom_invalid` and
+`get_invalid` specialize the invariant to queries with valid and invalid prefixes. -/
 theorem Ideal_equiv3 : ∀ (D <: DISTINGUISHER {-SLCommon.C, -C, -IF, -S, -F2.RO}),
     equiv[ L(D, SLCommon.F.RO).distinguish ~ L3(D, SLCommon.F.RO).distinguish :
       ={glob D} ==> ={glob D, res} ] := by
@@ -1396,7 +1321,7 @@ theorem Ideal_equiv3 : ∀ (D <: DISTINGUISHER {-SLCommon.C, -C, -IF, -S, -F2.RO
   --       - by apply/fmap_eqP=>x;rewrite joinE mem_empty.
   --       - smt(mem_empty).
   --       - smt(mem_empty).
-  --     (the invariant on the empty maps: the old port's `inv_L_L3_empty`)
+  --     (the invariant on the empty maps: `inv_L_L3_empty`)
   · equiv_auto; ec_progress
     exact inv_L_L3_empty
   -- EC: proc;sp;if;auto;call(: ={glob S} /\ inv_L_L3 F.RO.m{1} F.RO.m{2} F2.RO.m{2});auto.
@@ -1448,7 +1373,7 @@ theorem Ideal_equiv3 : ∀ (D <: DISTINGUISHER {-SLCommon.C, -C, -IF, -S, -F2.RO
       --       case(format p{2} n{2} \in F2.RO.m{2})=>//=in_dom3.
       --       by have:=h2 _ in_dom3;rewrite parseK//=;smt(parse_gt0).
       --     (by hand: the invariant on a query with a valid prefix, `inv_L_L3.dom_valid`,
-      --     `get_valid`, `set_valid` of the old port)
+      --     `get_valid`, `set_valid`)
       · stmt_rcondf{1} 2
         on_goals 2 => stmt_rcondf{2} 2
         · hoare_auto
@@ -1510,7 +1435,7 @@ theorem Ideal_equiv3 : ∀ (D <: DISTINGUISHER {-SLCommon.C, -C, -IF, -S, -F2.RO
   rotate_left
   -- EC: + sp;case(x1{1} \in F.RO.m{1}).
   --     (by hand, as above: the invariant on a query with an invalid prefix,
-  --     `inv_L_L3.dom_invalid`, `get_invalid` of the old port, and EC's `lemma3`)
+  --     `inv_L_L3.dom_invalid`, `get_invalid`, and EC's `lemma3`)
   · stmt_sp
     equiv_case (FMap.dom §SLCommon.F.RO.m{1} §x2{1})
     -- EC: - rcondf{1}2;2:rcondf{2}2;auto;progress.
@@ -1672,10 +1597,7 @@ set_option maxHeartbeats 16000000 in
 -BIRO2.IRO}) : L3(D,F.RO).distinguish ~ L4(D,F.RO,F2.RO).distinguish : ={glob D} ==>
 ={glob D, res}`.
 
-Deviations: GAPs 5 and 7 of the file header.  EC's variables of inlined callees are named
-differently (noted at each use).  EC's `smt` calls with `parse_gt0`, `parseK`, `formatK`,
-`parse_valid` are by hand (`smt_close` fails on them with an unknown free variable, GAP 2); the two
-loop side goals EC repeats are the local macros `l3l4_round` and `l3l4_i_lt_n`. -/
+The local macros `l3l4_round` and `l3l4_i_lt_n` handle the repeated loop side goals. -/
 theorem equiv_L3_L4 :
     ∀ (D <: DISTINGUISHER {-SLCommon.C, -C, -IF, -S, -F2.RO, -BIRO.IRO, -BIRO2.IRO}),
     equiv[ L3(D, SLCommon.F.RO).distinguish ~
@@ -1735,7 +1657,7 @@ theorem equiv_L3_L4 :
       --       smt(DBlock.dunifin_ll nseq0 cats0 parse_valid);progress.
       --     (EC's `r3`, `x9` on the left and `r2`, `x4` on the right are our `r0`, `x2`)
       equiv_conseq (: _ ==> ={SLCommon.F.RO.m} ∧ §r0{1} = §r0{2} ∧ §x2{1} = §x2{2})
-      --     (GAP 2: `rnd{1}`'s mass of `bdistr`, in a postcondition `ec_progress` closes)
+      -- The postcondition includes the mass of `bdistr` from `rnd{1}`.
       case post =>
         ec_progress
         lossless_simp
@@ -1829,8 +1751,6 @@ theorem equiv_L3_L4 :
     --     (EC's `i` on the right is our `i0`)
     equiv_conseq (: _ ==> §n1{1} = §i0{2} ∧ ={SLCommon.F.RO.m} ∧ §i1{1} = §n1{1} ∧
       (∀ j : ℤ, 1 ≤ j ∧ j ≤ §i0{2} → FMap.dom §SLCommon.F.RO.m{1} (format §p1{1} j)))
-    --     (EC's `smt`, by hand: `smt_close` with these hints fails on an unknown free variable,
-    --     GAP 2)
     case post =>
       ec_progress
       · exact Handle0.bdistr_expected_one
@@ -2178,7 +2098,7 @@ theorem equiv_L4_ideal :
   --       auto; -1:(progress;split;smt(mem_empty in_fset0 emptyE)).
   equiv_call (_ : ={glob S, glob C} ∧
     INV_L4_ideal §SLCommon.F.RO.m{1} §BIRO.IRO.mp{2} §F2.RO.m{1} §BIRO2.IRO.mp{2})
-  --     (the invariant on the empty maps: the old port's `INV_L4_ideal_empty`)
+  --     (the invariant on the empty maps: `INV_L4_ideal_empty`)
   on_goals 4 =>
     equiv_auto; ec_progress
     exact INV_L4_ideal_empty
@@ -2707,9 +2627,7 @@ theorem INV_Real_mono {c1 c2 c2' : ℤ} {m mi : FMap state state} {p : FMap (Lis
   obtain ⟨hc, hm, hi⟩ := h
   exact ⟨hc.trans h2, hm, hi⟩
 
-/-- `Perm` where `SLCommon`'s `DPRIMITIVE` is expected (`SqueezelessSponge(Perm)`): EC's
-subtyping.  EC's `module P = Perm` is not declared: the old port's alias `P` is a `BlockSponge`
-primitive that `inline*` does not open, and EC's scripts are the same with `Perm` for `P`. -/
+/-- This coercion lets `SqueezelessSponge` take `Perm` as an `SLCommon.DPRIMITIVE`. -/
 module_subtype Common.PRPSec.PRP <: SLCommon.DPRIMITIVE
 
 /-! The absorbing loop of `equiv_sponge` extends `Redo.prefixes` by `take (i + 1) p`, a prefix
@@ -2857,9 +2775,8 @@ set_option maxHeartbeats 16000000 in
 equiv [ GReal(A(D)).main ~ NIndif(Squeeze(SqueezelessSponge(P)),P,DRestr(D)).main :
 ={glob D} ==> ={res, glob D, glob P, C.c} /\ SLCommon.C.c{1} <= C.c{2} <= max_size]`.
 
-Deviations: EC's `P` (`module P = Perm`) is written `Perm`, and `glob P` its two maps (GAP 3);
-the facts EC proves inline in the two branches of the permutation's test and at each `rcond` are
-the lemmas above (`absorb_*`, `squeeze_known_*`); GAPs 8 to 10 of the file header. -/
+The two maps `Perm.m` and `Perm.mi` represent EC's `glob P`. The `absorb_*` and
+`squeeze_known_*` lemmas handle the branches of the permutation test and the `rcond` goals. -/
 theorem equiv_sponge : ∀ (D <: DISTINGUISHER {-Perm, -SLCommon.Redo, -C, -SLCommon.C}),
     equiv[ SLCommon.GReal(A(D)).main ~
       NIndif(Squeeze(SLCommon.SqueezelessSponge(Perm)), Perm, DRestr(D)).main :
@@ -2879,7 +2796,7 @@ theorem equiv_sponge : ∀ (D <: DISTINGUISHER {-Perm, -SLCommon.Redo, -C, -SLCo
   --       by case:H2=>//=.
   · equiv_auto; ec_progress
     · exact SLCommon.max_ge0
-    --     (the old port's `INV_Real_init`)
+    --     (`INV_Real_init`)
     · exact INV_Real_init
     · obtain ⟨h, -, -⟩ := ‹INV_Real _ _ _ _ _›
       exact h
@@ -3670,10 +3587,9 @@ equiv [ NIndif(Squeeze(SqueezelessSponge(P)),P,DRestr(D)).main ~
 RealIndif(Sponge,P,DRestr(D)).main : ={glob D} ==> ={res, glob P, glob D, C.c} /\
 C.c{1} <= max_size]`.
 
-Deviations: `Perm` for EC's `P`, `glob P` its two maps (as `equiv_sponge`); GAP 11 of the file
-header (one bridge line after `inline*`); the facts EC proves inline at each use are the lemmas
-above (`INV_Real_known_step`, `squeeze_known`, `take_format_full`, `nth_format_pad`,
-`take_format_pred`); EC's one goal on the body of `while{1}` is our two. -/
+As in `equiv_sponge`, the proof tracks both permutation maps. The lemmas
+`INV_Real_known_step`, `squeeze_known`, `take_format_full`, `nth_format_pad` and
+`take_format_pred` factor out EasyCrypt's inline arguments. -/
 theorem squeeze_squeezeless :
     ∀ (D <: DISTINGUISHER {-Perm, -SLCommon.Redo, -C, -SLCommon.C}),
     equiv[ NIndif(Squeeze(SLCommon.SqueezelessSponge(Perm)), Perm, DRestr(D)).main ~
@@ -3692,7 +3608,7 @@ theorem squeeze_squeezeless :
   --       split=>//=;1:split=>//=;smt(get_setE mem_empty emptyE in_fset0 mem_set).
   · equiv_auto; ec_progress
     · exact SLCommon.max_ge0
-    --     (the old port's `INV_Real_init`)
+    --     (`INV_Real_init`)
     · exact INV_Real_init
   -- EC: + proc;inline*;auto;sp;if;auto;sp;if;auto;progress.
   --       - by rewrite INV_Real_addm_mi;2..:smt(supp_dexcepted);split;case:H0=>//=;smt().
@@ -3845,7 +3761,6 @@ theorem squeeze_squeezeless :
         exact decide_lt_size_drop _ _ (by omega)
     -- EC: sp=>//=.
     --     if;auto;progress.
-    --     (GAP 8: the guard, the same state on both sides)
     equiv_auto; stmt_sp; stmt_if
     · ec_prep
       have hi : 0 ≤ i0₁ ∧ i0₁ < size p0₁ := ⟨by assumption, by assumption⟩
@@ -4033,7 +3948,6 @@ theorem squeeze_squeezeless :
       · rw [h4]
         exact FMap.get_some _ _ (by rw [FMap.domE, ← h4, ← FMap.domE]; exact hd)
     -- EC: sp;if;auto;progress.
-    --     (GAP 8: the guard, the same state on both sides)
     equiv_auto; stmt_sp; stmt_if
     · ec_prep
       have h1 := ‹x2₁.1 = _›
@@ -4312,12 +4226,7 @@ theorem concl (m : VariableAssignment) :
 
 end Real_Ideal
 
-/-! ## Section `Real_Ideal_Abs`
-
-EC's section, complete.  Three deviations, each at its lemma: `Real_lossless` calls `D` with
-lossless oracles where EC keeps the invariant `invm Perm.m Perm.mi` (GAP 12); in
-`Ideal_lossless` the sampling behind a loop is passed by `phoare_auto`;
-`neg_D_concl` is EC's script with `AdvAbsVal`'s `Neg_A_Pr_minus`. -/
+/-! ## Section `Real_Ideal_Abs` -/
 
 section Real_Ideal_Abs
 
@@ -4358,13 +4267,9 @@ include D_lossless in
 /-- EC's `local lemma Real_lossless :
 islossless RealIndif(Sponge, P, DRestr(Neg_D(D))).main`.
 
-Deviation (GAP 12): EC calls `D` under the invariant `invm Perm.m Perm.mi`, under which the
-permutation's sampling is lossless (`useful`).  `phoare_call` on an abstract module has the rule
-for lossless oracles only, and here `Perm.f`, `Perm.fi` are lossless in every state (the first
-port's `P_f_ll`, `P_fi_ll`: a finite map missing a key misses a value).  So the call is EC's
-`call (: true)`, the oracles' proofs keep EC's steps without the invariant, and the calls of the
-permutation are not inlined: EC's `inline*` on the functionality's oracle is `stmt_inline 0`
-(the sponge's call only), so that `call P_f_ll` applies to the permutation's calls. -/
+EasyCrypt calls `D` under the invariant `invm Perm.m Perm.mi`. Here `Perm.f_ll` and
+`Perm.fi_ll` give losslessness in every state. The proof inlines the sponge and
+uses `phoare_call` for the permutation calls. -/
 theorem Real_lossless : islossless RealIndif(Sponge, Perm, DRestr(Neg_D(D))).main := by
   have p_ll : islossless Perm.f :=
     Perm.f_ll (dprod_fu BitWord.dunifin_fu BitWord.dunifin_fu)
@@ -4949,8 +4854,7 @@ set_option maxHeartbeats 4000000 in
 /-- EC's `local lemma equal2 &m : Pr [ IdealIndif(BIRO.IRO, Simulator, DRestr(D)).main() @ &m :
 res ] = Pr [ L(IRO2.LRO).distinguish() @ &m : res ]`.
 
-The section's `D` with the local clone's variable in its restriction (fresh in EC).
-Deviations: GAPs 5, 14, 16 of the file header. -/
+The restriction on `D` names the local clone's variable, which is fresh in EC. -/
 theorem equal2 : ∀ (D <: DISTINGUISHER {-Simulator, -SLCommon.F.RO, -BIRO.IRO, -C, -S,
       -BIRO2.IRO, -IRO2.RO.m}), ∀ m : VariableAssignment,
     Pr[ IdealIndif(BIRO.IRO, Simulator, DRestr(D)).main () @ &m : §res ] =
@@ -5034,7 +4938,7 @@ set_option maxHeartbeats 4000000 in
 
 The section's `D` with the local clone's variables in its restriction (fresh in EC).  Deviation:
 EC's `L` is an alias, and `RO_LRO_D` takes a module; the two probabilities are first moved to the
-first port's module `L D` (`LF`, exception E5). -/
+module `L D` (`LF`, exception E5). -/
 theorem Simplify_simulator : ∀ (D <: DISTINGUISHER {-Simulator, -SLCommon.F.RO, -BIRO.IRO, -C, -S,
       -BIRO2.IRO, -IRO2.RO.m, -IRO2.FRO.m}), ∀ m : VariableAssignment,
     Pr[ IdealIndif(BIRO.IRO, Simulator, DRestr(D)).main () @ &m : §res ] =

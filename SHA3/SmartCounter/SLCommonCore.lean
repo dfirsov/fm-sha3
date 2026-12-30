@@ -8,9 +8,9 @@ import GaudisCrypt.Lib.EC.Tuple
 # The squeezeless sponge's common operators (EasyCrypt `proof/smart_counter/SLCommon.ec`, the part
 without modules)
 
-The parameter class (`op max_size`), the state and handle types, permutations, handle paths, the
-`Prefix` theory and the handle operators: what both the port `SLCommon.lean` and its EC-fidelity
-port `Pilot/SLCommon.lean` use, under the same names (namespace `GaudisCrypt.SHA3.SLCommon`).
+The namespace `GaudisCrypt.SHA3.SLCommon` contains the parameter class for `max_size`,
+the state and handle types, permutations, handle paths, the `Prefix` theory and the handle
+operators used by `SLCommon.lean`.
 `prefix` is a Lean keyword, hence `«prefix»`.
 -/
 

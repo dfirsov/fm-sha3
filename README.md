@@ -63,9 +63,7 @@ does not establish that the concrete Keccak-f permutation behaves like a random 
 
 The [porting notes](notes/SHA3/README.md) describe the source revision,
 [dependency graph](notes/SHA3/Dependencies.md), [declaration map](notes/SHA3/Mapping.md)
-and [differences from EasyCrypt](notes/SHA3/Exceptions.md). The original
-[Gaudí source tree](https://github.com/dominique-unruh/gaudis-crypt/tree/89c3594d2e0c4d681e8052801ede8564a455c6c8/GaudisCrypt/Examples/SHA3)
-preserves the history before extraction.
+and [differences from EasyCrypt](notes/SHA3/Exceptions.md).
 
 ## Check the port
 

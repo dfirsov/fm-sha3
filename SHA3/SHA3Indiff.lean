@@ -225,30 +225,7 @@ theorem bound_eq : Gconcl_list.bound = bound := by
 
 end
 
--- strict mode: a tactic fallback is an error (`notes/SHA3/TacticReview.md`, step 3)
 set_option ec.strict true
-
-/-! Porting notes and resolved issues
-
-* (GAP 3, fixed: `glob IRO` read off its code as `={IRO.mp}`, `Logic/GlobWrites.lean`; the call's
-  frame through `RaiseSim(…)(IRO)`.)
-* GAP 4 (closed 2026-11-23): after `byequiv` (all globals equal) and `sp` over the
-  initializations, the two memories' equation (`X.set v (…σ₁.globals) = Y.set w (…σ₂.globals)`)
-  was not used for `glob D`'s equality; the closer's `mem_eq_reads` reads it off now.
-* GAP 5 (closed, found stale 2026-12-06): `RaiseSim(S)` views `S`'s block-level procedures at
-  the bit level; `inline*` opens `SimLast`'s procedures there as it stands (the three lemmas had
-  `set_option inline.defEqApply true in`).
-* GAP 2 (closed 2026-11-21): our inliner renames a callee's locals per side (`x2, n0` against
-  `x0, n` in `equiv_sim_f`'s IRO loops), as EC's does; `sim` relates them by position (EC's
-  equality set of pairs), so `equiv_sim_f` is EC's `last sim; smt(…)`.
-* GAP 6 (closed 2026-11-17): `LowerDist(D, F, P)` passes `P`, `BlockSponge`'s primitive, to the
-  bit sponge's `D` (one module type in EC); `equiv_proc` opens its procedures as EC's `proc`.
-* GAP 1 (closed 2026-12-05): the four `inline`s of `LowerDist_sponge`, `LowerDist_iro` are by
-  EC's paths (`BlockSponge.FC(BlockSponge.Sponge(Perm)).f`,
-  `BlockSponge.FC(BlockSponge.BIRO.IRO).f`): the declared subtyping reads `Perm` as a
-  `BlockSponge.DPRIMITIVE`, and a concrete module is taken at a module type it has the
-  procedures of (`Syntax/ModuleApplicationSyntax.lean`).
--/
 
 -- EasyCrypt names the final lemma like its file (`SHA3Indiff.SHA3Indiff`); kept (exception E1)
 
@@ -509,7 +486,7 @@ theorem security (m : VariableAssignment) :
   --     rewrite/=.
   --     have -> : … rewrite exprS // expr1 /#.
   --     rewrite -/SLCommon.dstate /limit.
-  --     (the bound as `Gconcl_list.Real_Ideal` states it: the first port's `bound_eq`)
+  --     (the bound as `Gconcl_list.Real_Ideal` states it: `bound_eq`)
   refine le_of_le_of_eq ?_ GaudisCrypt.SHA3.SHA3Indiff.bound_eq
   -- EC: have->:=conclusion (Gconcl_list.SimLast(Gconcl.S)) (DRestr(Dist)) &m.
   rw [Sponge.conclusion(Gconcl_list.SimLast(Gconcl.S), DRestr(Dist)) SimLast_init m]

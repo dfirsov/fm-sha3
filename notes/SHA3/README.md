@@ -1,16 +1,14 @@
 # Porting the EasyCrypt SHA-3 development
 
-The security proofs follow [the EasyCrypt SHA-3 project](https://gitlab.com/easycrypt/sha3)
-at `4315ef7` (2026-05-07), accompanying *Machine-Checked Proofs for Cryptographic
-Standards: Indifferentiability of Sponge and Secure High-Assurance Implementations of
-SHA-3* (CCS 2019). The source inventory covers 21 files from `proof/` and
+The security proofs follow [the EasyCrypt SHA-3 project at `4315ef7`](https://gitlab.com/easycrypt/sha3/-/tree/4315ef7).
+The source inventory covers 21 files from `proof/` and
 `proof/smart_counter/`. The Jasmin implementation proofs under `SHA3/Impl/Jasmin/` are
 separate from that inventory. The [SymCrypt Rust proofs](../../symcrypt/README.md)
-import this sponge from a separate Lake package on the same Lean toolchain. The inventory also excludes the unused `utils/DomainSeparation.eca`.
+import this sponge from a separate Lake package on the same Lean toolchain.
 
-For the general method see [Transferring EasyCrypt developments to Gaudí](https://github.com/dominique-unruh/gaudis-crypt/blob/2e41ec7752bd40de24dfd5e3e9904ccfc5254aff/.agents/skills/ec-transfer/SKILL.md).
+For the general method see [Transferring EasyCrypt developments to Gaudí](https://github.com/dominique-unruh/gaudis-crypt/blob/cd424b0d4d367c3c3a0ea3efa8636e7bf0807321/.agents/skills/ec-transfer/SKILL.md).
 It includes a small example in both languages and a tactic index. This directory
-records the decisions specific to SHA-3.
+covers the translation of SHA-3.
 
 ## Reading the port
 
@@ -24,13 +22,13 @@ All file names below are relative to [the SHA-3 source directory](../../SHA3).
 | How are preimage, second-preimage and collision resistance derived? | `SHA3Security.lean` and `SHA3OSecurity.lean`, with the generic results in `IndifRO_is_secure.lean`, `SecureRO.lean`, `SecureORO.lean` and `SecureHash.lean` |
 | Where did a particular source declaration go? | [Declaration map](Mapping.md) and [dependency graph](Dependencies.md) |
 | Which assumptions and proof steps differ? | [Exceptions](Exceptions.md) and the translation notes in each Lean file |
-| What changed in Gaudí? | [One-page framework recap](GaudiChanges.md) and [tactic log](Tooling.md) |
+| Where are the Gaudí definitions behind these proofs? | [Framework guide](Framework.md) |
 
 The two theorems in `MainTheorem.lean` use the parser proved in `Realization.lean`.
 Their numeric parameters include the rate, capacity and query budget. Distinguishers
 still have explicit restrictions and losslessness premises. The separate results in
 `SHA3Security` and `SHA3OSecurity` remain conditional on output encoding and
-distribution packages. See [E15](Exceptions.md#e15-two-unused-axioms-on-parse-are-not-carried-over-the-parameter-classes-have-instances).
+distribution packages. See [E15](Exceptions.md#e15-parser-and-output-assumptions).
 
 ## Conventions
 
@@ -64,7 +62,7 @@ distribution packages. See [E15](Exceptions.md#e15-two-unused-axioms-on-parse-ar
   argument. Intermediate losslessness lemmas use
   [explicit oracle restrictions](ExplicitRestrictions.md) of the form `{-D, -Z}`.
   The adversary `D` and the additional state `Z` share a named set of game
-  variables to avoid. [E14](Exceptions.md#e14--losslessness-for-a-wrapper-around-a-declared-module)
+  variables to avoid. [E14](Exceptions.md#e14-oracle-exclusions-for-wrappers)
   explains why this suffices without a separate transfer proof.
 - **Oracle access.** `Module.DependsOnlyOn` records a restriction on a particular
   entry point. `D_f` allows the hybrid distinguisher to query only `f`.
@@ -81,19 +79,6 @@ lake build SHA3.MainTheorem \
   SHA3.SHA3Security SHA3.SHA3OSecurity
 ```
 
-Run `lake build` for all SHA-3 modules, including Jasmin and clone regression tests.
-For theorem inspection see the Gaudí guide on
-[validation](https://github.com/dominique-unruh/gaudis-crypt/blob/2e41ec7752bd40de24dfd5e3e9904ccfc5254aff/.agents/skills/ec-transfer/references/validation.md).
-`scripts/ec_fidelity.py` is a syntactic report over the historical declaration
-map. Its counts can include superseded entries or miss renamed declarations.
-
-The original inventory recorded that EasyCrypt r2026.09-1-g311ba5d checked
-20 of the 21 source files. It reported `InvalidGoalShape` inside `sim` at line
-418 of `smart_counter/ConcreteF.eca`. That historical source run is separate
-from checking the Lean development.
-
-[Refactor.md](Refactor.md), [TacticReview.md](TacticReview.md) and
-[GlobGranularity.md](GlobGranularity.md) describe earlier designs and measurements.
-The historical paths `Examples/SHA3/` and `GaudisCrypt/Examples/SHA3/` now correspond to `SHA3/`.
-References there to pilot namespaces, explicit lens parameters and hand-written
-footprint bounds describe intermediate versions of the port.
+For the complete build, Jasmin proofs, axiom checks and declaration report,
+see [Check the port](../../README.md#check-the-port). The
+[SymCrypt package](../../symcrypt/README.md) has its own build and proof checks.

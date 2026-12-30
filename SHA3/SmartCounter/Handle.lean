@@ -29,10 +29,7 @@ import GaudisCrypt.Lib.EC.BitWordRing
 
 EC's `CF_G1` (the game-level equivalence of `CF` and `G1` up to the bad events, through EC's
 up-to-bad `call (_: bad, inv, inv')` over the distinguisher's three oracle procedures), stated and
-proven as EC does.  It drove the
-tactics the SmartCounter files need (`notes/SHA3/Refactor.md`, phase 3): `equiv_call (_ : bad, I,
-J)`, `glob D` in conditions, `equiv_conseq H`, `phoare_while I V`, `sp` keeping the precondition,
-`glob_simp`.
+proven with `equiv_call (_ : bad, I, J)`.
 
 Deviations from EC's proof:
 * the oracles' steps `eq_f`, `eq_fi`, `PFf_Cf` follow EC's scripts, with the deviations their
@@ -2393,7 +2390,6 @@ theorem f_path_inv (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi :
         · rw [FMap.get_set_neqE _ _ _ _ hh] at h2
           exact ⟨h, h1, h2⟩
 
--- strict mode: a tactic fallback is an error (`notes/SHA3/TacticReview.md`, step 3)
 set_option ec.strict true
 
 /-- EC's `Block.DBlock.dunifin_ll`, as the expectation of `1` (what `auto` leaves). -/
@@ -2413,7 +2409,7 @@ local macro "pf_bad_leaf" : tactic => `(tactic| (ec_prep; all_goals (simp_all [F
   FMap.mem_set, F.dout, bdistr_expected_one, cdistr_expected_one] <;>
   (intros; (try refine ⟨FMap.get_some _ _ ‹_›, ?_⟩); simp only [← Bool.not_eq_true] at *; tauto))))
 
--- EC's subtyping `PRIMITIVE <: DPRIMITIVE` (the old port's module types are abbreviations)
+-- EC's subtyping `PRIMITIVE <: DPRIMITIVE`
 module_subtype SLCommon.PRIMITIVE <: DPRIMITIVE
 
 set_option maxHeartbeats 4000000 in
@@ -2544,7 +2540,7 @@ DPRestr(G1(DRestr(D)).S).f : …`, its proof EC's: the call with its invariant, 
 ambient cases, `seq 2 2`/`seq 0 3`/`seq 0 1` with EC's conditions, `swap{2} 3 -2`, EC's
 `rcondt`/`rcondf` positions (`inline F.RO.get` between them), and EC's closers (`lemma1`,
 `lemma2`, `lemma3`, `m_p_of_INV`; EC's `smt` as `smt_close`).  Deviations: EC's inline closer of
-the path case (~100 lines) is the old port's `f_path_inv`; one `conseq` to `G1.bext{2}` before
+the path case (~100 lines) is `f_path_inv`; one `conseq` to `G1.bext{2}` before
 the last `auto` of the `Unknown` branch (`auto` with `INV_CF_G1` through the inlined oracle is
 too slow). -/
 theorem eq_f : equiv[ DPRestr(PF).f ~ DPRestr(G1.S).f :
@@ -2671,7 +2667,7 @@ theorem eq_f : equiv[ DPRestr(PF).f ~ DPRestr(G1.S).f :
       have hy : hinv hs0 y2 = none := by simp_all
       simp only [x2_in_pi, oget, Option.getD_some, FMap.get_set_sameE,
         huniq_hinvK_h hx2 _ _ inv0.1.1 hs_hx2, true_and]
-      -- EC's inline closer (~100 lines): the old port's lemma
+      -- EC's inline closer (~100 lines): lemma
       exact f_path_inv _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ inv0 PFm_x1x2 x2_in_pi hs_hx2 Hpath hy
     stmt_rcondf{1} 1; · hoare_auto; smt_close [FMap.domE]
     obtain ⟨hx2, fx2, hy2, fy2, hs_hx2, hs_hy2, G1mh_x1hx2⟩ := inv0.4.1 _ _ _ _ PFm_x1x2
@@ -3514,25 +3510,13 @@ theorem PFf_Cf_dom_next (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh 
   obtain ⟨c, hc⟩ := Iq _ hmem
   exact all_prefixes_of_m_p _ _ _ hmp _ ((FMap.domE _ _).2 (by simp [hc])) _
 
-/-! Porting notes and resolved issues
-
-* GAP 2 (closed 2026-11-23): the second loop used the older `equiv_while_raw` (four goals, no
-  frame); both loops are now EC's `while I` (`equiv_while`) with EC's `auto; progress`.
-* GAP 5 (closed, found stale 2026-12-06): `conseq (eq_f D)`, `conseq (eq_fi D)`,
-  `conseq (PFf_Cf D)` in `CF_G1` matched the oracles only by heavy unfolding (~2M heartbeats
-  each) while `CF`, `G1` were the first port's views; with the declarations in EC's form each
-  takes half a second (11k heartbeats, measured).
--/
-
 set_option maxHeartbeats 8000000 in
 /-- EC's `equiv PFf_Cf (D <: DISTINGUISHER) : DFRestr(SqueezelessSponge(PF)).f ~
 DFRestr(G1(DRestr(D)).M).f : …`, its proof EC's, block by block (EC's lines as comments): `proc;
 sp; inline*`, the `if`s with `1,3:auto`, `swap`, `wp 1 5`, `conseq`, `seq 1 1`, `splitwhile`,
 the two loops with EC's invariants, `alias`, `case`, `rcondt`/`rcondf` at EC's positions.
-Deviations: hand closers where `smt_close` fails (EC's `smt`); EC's long inline closers are the
-old port's lemmas (`PJ1_step`, `PJ1_PJ2`, `PJ2_known`, `PJ2_fresh`, `PJ2L_step`); `={bs}` added
-to the first loop's invariant and the left's samplings swapped for EC's `swap{2} -3` (the gaps
-listed above). -/
+The lemmas `PJ1_step`, `PJ1_PJ2`, `PJ2_known`, `PJ2_fresh` and `PJ2L_step` factor out
+the longer inline arguments in EasyCrypt. -/
 theorem PFf_Cf : equiv[ DFRestr(SqueezelessSponge(PF)).f ~ DFRestr(G1.M).f :
     ¬(§G1.bcol{2} ∨ §G1.bext{2}) ∧ ={arg} ∧ ={glob C} ∧
       INV_CF_G1 §FRO.m{2} §G1.chandle{2} §PF.m{1} §PF.mi{1} §G1.m{2} §G1.mi{2} §G1.mh{2}
@@ -3789,7 +3773,7 @@ theorem PFf_Cf : equiv[ DFRestr(SqueezelessSponge(PF)).f ~ DFRestr(G1.M).f :
         -- EC: auto;progress.
         equiv_auto
         --     (EC's twelve bullets, ~60 lines with `lemma5`, `m_mh_of_INV`, `mh_of_INV`,
-        --     `build_hpath_prefix`: the old port's `PJ1_step`, the loop's step — deviation)
+        --     `build_hpath_prefix`: `PJ1_step`, the loop's step — deviation)
         ec_intro
         rintro ⟨⟨hp, hi, ⟨hqq, hc⟩⟩, hbs2, hsa0, hi0, hiq, hpref, hq0, hq, hdom, hJ,
             ⟨hi1, hi1'⟩, -, -, hbad, hdom1, hsz⟩
@@ -3860,7 +3844,7 @@ theorem PFf_Cf : equiv[ DFRestr(SqueezelessSponge(PF)).f ~ DFRestr(G1.M).f :
         (§i{2} < size §p{2} → ¬FMap.dom §Redo.prefixes{1} (take (§i{2} + 1) §p{2}))))
   -- EC: + auto;progress.
   --     (fifteen bullets: `prefix_sizel`, `m_p_of_INV`, `mem_set`, `prefix_exchange_prefix_inv`,
-  --     `take_size`; the old port's `PJ1_PJ2`, the first loop's end as the second's start —
+  --     `take_size`; `PJ1_PJ2`, the first loop's end as the second's start —
   --     deviation)
   case hpre =>
     equiv_auto
@@ -3944,7 +3928,7 @@ theorem PFf_Cf : equiv[ DFRestr(SqueezelessSponge(PF)).f ~ DFRestr(G1.M).f :
         · simp [FMap.domE, hmh]
         · simp_all [FMap.domE]
       -- EC: + progress. … (the known block, ~60 lines: `m_p_of_INV`, `mem_set`, `get_setE`,
-      --     `take_take`, `nth_take`, `prefix_exchange_prefix_inv`, …) — the old port's
+      --     `take_take`, `nth_take`, `prefix_exchange_prefix_inv`, …) — the
       --     `PJ2_known` and `PJ2L_step` (deviation)
       equiv_auto
       ec_intro; ec_prep -splitPairs
@@ -3984,7 +3968,7 @@ theorem PFf_Cf : equiv[ DFRestr(SqueezelessSponge(PF)).f ~ DFRestr(G1.M).f :
       -- EC: rcondt{2}5;auto;progress.
       stmt_rcondt{2} 5
       -- EC: * rewrite(@take_nth witness);1:smt(prefix_ge0);rewrite domE. … (~20 lines:
-      --       `mh_of_INV`, `lemma5'`) — the old port's `PJ2_fresh` (deviation)
+      --       `mh_of_INV`, `lemma5'`) — `PJ2_fresh` (deviation)
       · hoare_auto; ec_prep
         rename' ‹block × capacity› => w
         have hI := ‹INV_CF_G1 _ _ _ _ _ _ _ _ _ _ _ _›
@@ -4007,7 +3991,7 @@ theorem PFf_Cf : equiv[ DFRestr(SqueezelessSponge(PF)).f ~ DFRestr(G1.M).f :
       stmt_swap{2} -3
       equiv_auto
       --     (EC's closer, ~200 lines: `hs_addh`, `inv_addm`, `m_mh_addh_addm`, `mi_mhi_addh_addmi`,
-      --     `build_hpath_up`, `build_hpath_upd_ch_iff`, `known_path_uniq`, … — the old port's
+      --     `build_hpath_up`, `build_hpath_upd_ch_iff`, `known_path_uniq`, … — the
       --     `PJ2_fresh` (with `f_fresh_inv`) and `PJ2L_step`: deviation)
       ec_intro; ec_prep -splitPairs
       rename' ‹block› => y1, ‹capacity› => y2

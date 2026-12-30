@@ -1,6 +1,6 @@
 # SHA-3: dependency graph
 
-The files of the development in dependency order, each with the files it `require`s:
+Each row lists an EasyCrypt source file and its direct project dependencies.
 
 ```
 proof/Common.ec                        <-
@@ -26,7 +26,7 @@ proof/SHA3Security.ec                  <- Common.ec, IndifRO_is_secure.ec, SHA3I
 proof/SHA3OSecurity.ec                 <- Common.ec, SHA3_OIndiff.ec, SLCommon.ec, SecureHash.eca, SecureORO.eca, Sponge.ec
 ```
 
-EasyCrypt standard-library theories `require`d directly:
+The source files import these EasyCrypt standard-library theories directly.
 
 `AdvAbsVal`, `AllCore`, `BitEncoding`, `BitWord`, `Bool`, `Core`, `DBool`, `DList`, `DProd`, `Dexcepted`, `Distr`, `FMap`, `FSet`, `FelTactic`, `FinType`, `Int`, `IntDiv`, `List`, `Monoid`, `Mu_mem`, `PROM`, `PRP`, `Real`, `Ring`, `StdBigop`, `StdOrder`, `StdRing`, `Strong_RP_RF`
 
@@ -64,7 +64,6 @@ existing `ROhandle` and supplies the losslessness proof where it uses the lemma.
 The game hops through `Gext.Real_G2` share `Gext.Gcol0.Handle0`. The copy
 `Gconcl_list.Handle0` owns different maps, including those of its nested
 `ConcreteF1` and `ROhandle`. The restrictions inherited from `Gconcl.Real_Ideal`
-refer to the first copy. [CloneSectionsTest](../../SHA3/CloneSectionsTest.lean)
-checks both paths and the counters of repeated security-theory clones.
+refer to the first copy.
 
-Local clones still follow the conventions in [E13](Exceptions.md#e13--freshness-of-the-local-clone-in-gconcl).
+For the local `Gext` clone, see [E13](Exceptions.md#e13-the-local-gext-clone).

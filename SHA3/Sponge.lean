@@ -46,10 +46,8 @@ import GaudisCrypt.Logic.FootprintSolver
 /-!
 # The sponge construction (EasyCrypt `proof/Sponge.ec`) — EC-fidelity port
 
-Ported on the strict tactics: `Sponge_is_StdSponge` (EC l. 99); the whole theory `HybridIRO`
-(EC l. 256–1909); `Sponge_Raise_BlockSponge_f` (EC l. 1922), which was the second tactic
-experiment and is described below; and the final section with `conclusion` (EC l. 1913–2163).
-Every declaration stands at EC's position among the lemmas.
+The proof relates `Sponge` to `StdSponge`, develops the hybrid oracles in `HybridIRO`,
+and uses `Sponge_Raise_BlockSponge_f` to connect the bit and block constructions.
 
 Translation:
 * a procedure whose EC parameters are the module type's single parameter takes them as one
@@ -59,46 +57,8 @@ Translation:
   `HybridIROEager.mp` are `global_var`s; the local clone `ERO` is a `clone` of `PROM.FullRO`;
 * a local clone's variables are fresh for a declared module in EC; here the restriction names
   them (`-ERO.RO.m, -ERO.FRO.m`).
-
-Porting notes and resolved issues
-
-* GAP 1 (closed 2026-11-17): a procedure of a module of one clone's module type, read at
-  another clone's (`LowerDist(Dist)` hands `BlockSponge`'s primitive to the bit sponge's
-  `Dist`), is opened by `equiv_proc` as EC's `proc` does.
-* GAP 2 (closed, found stale 2026-12-06): inside the library's `RO.sample` the callee is the
-  library's `RO.get` itself, not the procedure of the module `ERO.RO`; `stmt_inline
-  (ERO.RO.get)` names it since the inliner compares callees through the module steps.
-* GAP 3 (closed 2026-11-21): after a call whose result is discarded, the strict `auto` did not
-  read through the discarding write (`Setter.throwaway_set` is now among the reads' lemmas).
-* GAP 4 (closed): EC's `{HI.f}` is the hypothesis `D_f`. The two abstract calls use
-  `Module.DependsOnlyOn` to ask only for the equivalence of `f`.
-* GAP 5 (closed 2026-11-22): `equiv_conseq H` left its two implications when the goal's
-  conditions are not literally `H`'s; it closes them now when they are logic alone, as EC's.
-* GAP 6 (closed 2026-11-21): the strict `auto` ran out of recursion depth (in its closing
-  `simp_all`) on the body of a one-sided loop whose invariant reads the other memory; a closing
-  attempt that hits a runtime limit now leaves the goal as EC's `auto` does.
-* GAP 7 (closed 2026-11-21): the exit goal of a one-sided loop framed what the postcondition
-  reads, not what the invariant reads (`xs{1}` in `next_block_split_BlockSpongeTrans`, added to
-  EC's `conseq` there); its frame now has both.
-* GAP 8 (closed 2026-12-05): `transitivity N (P₁ ==> Q₁) (P₂ ==> Q₂)` on procedures is
-  `equiv_trans (N) (P₁ ==> Q₁) (P₂ ==> Q₂)` (`Logic/ECTransProc.lean`), goals in EC's order.  Its
-  side conditions are over the parameter tuples (hypotheses restated by `replace` before use).
-* GAP 9 (closed 2026-11-18): `BlockGen_loop_direct` is EC's `bypr` proof, no longer the first
-  port's restated by a rewrite.
-* GAP 10: after a loop, the guard's read of a local and the invariant's read of it can be
-  different atoms for `omega` (equal by `rfl`): `le_antisymm` on the two hypotheses instead.
-* GAP 11 (closed 2026-12-06): `bs` has one type on the left (bits) and another on the right
-  (blocks); it is `§bs{1}`, `§bs{2}` as in EC, also in the relations of `equiv_trans`, whose
-  names are those of each relation's own two programs (the 160 reads had the lens).
 * `call (_ : ={HybridIROEager.mp})` on the concrete `fill_in` uses the globals computed from
   its code. The tactic closes the callee's goal (EC's `if=> //; wp; rnd; auto`).
-* GAP 12 (closed 2026-11-21): the strict `auto` and `ec_skip` ran out of recursion depth on a
-  goal whose conditions have `bs{1} = take n1 bs{2}` next to `={bs}`; EC's `skip; smt(take_size)`
-  since the closers' runtime limits are caught (2026-11-21).
-* GAP 13 (closed 2026-11-22): `sim` did not pass an inlined call that copies its parameters and
-  has a loop (`inline HybridIROEagerTrans.next_block; sim`): the loops' callee is named through
-  the port's alias on one side, and `sim`'s pairs of locals now compare such callees by
-  definition.
 * A middle program of `transitivity` is over the variables the goal mentions, not the whole
   memory: where EC's condition names a variable that neither side reads any more
   (`n{2} = n1 %/ r`), the conjunct is dropped; an inlined parameter keeps its name when the
@@ -113,25 +73,9 @@ Porting notes and resolved issues
   (`r` is also the name of the rate: `§r{2}` is the variable, the bare `r` the rate).
 * A statement that names `HIRO(…).f`'s parameters `(xs, n)` as EC does gets a warning: the module
   type `HYBRID_IRO` declares them `(x, n)`.
-* GAP 14 (exception E2): EC's module type `SIMULATOR` lists the oracles of each procedure
-  (`init { }`, `f {F.f}`, `fi {F.f}`); a module type here has no such lists.  `f` and `fi` may
-  call all of the oracle, which needs no hypothesis.  `init` may call nothing: the final section
-  states that as `BlockSim_init`: the projection of `BlockSim` onto `init` depends only on
-  `Module.toUnit`, which keeps nothing. The abstract call has no oracle premises. EC's `proc (I)` on
-  `BlockSim(F).f`, `.fi` is `equiv_proc (I)` (`Logic/ECProcInv.lean`), as on any procedure of a
-  declared functor.
-  The restriction describes the behaviour of `init`. It does not justify reordering its code.
-  Keep the call in place and preserve the map equality in the call invariant
-  (`equiv_call (_ : ={glob Dist, glob BlockSim} ∧ §HybridIROLazy.mp{2} = FMap.empty)`).
-  The tactic uses `Module.DependsOnlyOn.representable_toUnit`.
-* GAP 15 (closed 2026-12-06): `sim` stopped at a call of `Dist` applied to oracles, the same on
-  both sides, with the precondition `={glob Dist, glob BlockSim, HybridIROLazy.mp}`; it takes
-  the equality set as the invariant of the oracles now and closes their judgments
-  (`Logic/ECSimAbstract.lean`), and its call rule keeps a `glob` the callee does not touch.
-* GAP 16 (closed 2026-12-07): the exit goal of the second loop of `Sponge_Raise_BlockSponge_f`
-  (the invariant at `z = []`, and the exit under the loops' frames) is EC's `auto`, `equiv_auto`:
-  what it left was `blocks2bits [] = []`, which EC's `auto` computes and ours reads off
-  `blocks2bits_nil`, a `simp` lemma now.
+* The restriction `BlockSim_init` states that the simulator's `init` is independent of
+  its oracle (E2). This behavioral guarantee leaves the call in place. The call
+  invariant preserves the equality of the freshly initialized map with `FMap.empty`.
 * EC's `call (_ : P ==> Q). proc (I)=> //.` on the declared `Dist` is one step,
   `equiv_call (_ : ={glob BlockSim} ∧ I)` (the `={…} ∧` without parentheses); the implication
   that EC proves next (`progress; apply lazy_invar0`) is then in the last goal, with the code
@@ -140,21 +84,6 @@ Porting notes and resolved issues
   (`Logic/ECProcInv.lean`), which frames what the procedures do not write and closes the two
   implications when they are trivial; a section's module that `H`'s procedures do not name is
   given (`RaiseHybridIRO_HybridIROEager_RaiseFun_BlockIRO_f BlockSim`).
-
-## `Sponge_Raise_BlockSponge_f` in EC's form — the second tactic experiment
-
-A procedure-level equivalence with two-sided loops, EC's `inline M.f`, `seq n m : P`, `rcondt{i}`,
-`case`, `call (_ : ={glob Perm})` on a concrete module and `auto`.  It drove `stmt_inline (M.f)`
-(`Logic/ECInline.lean`), EC's `equiv_seq` positions (`Logic/ECSeq.lean`), `equiv_auto`,
-`equiv_call (_ : ={glob P})` on a concrete callee, and the closers of `hoare_auto` and `equiv_auto`.
-
-Deviations, all from the old declarations or the closers:
-* the statement: `(bs, n)` as one parameter `x`, named at the triple; the old views as
-  coercions;
-* positions: one more statement on each side (`bs, n <- x`), a `skip` where `rcondt` left the
-  branch, `RaiseFun`'s `xs <- z0` taken by `stmt_wp`; EC's `swap{2} [3..5] -2`, `swap{2} 1 1`
-  and `seq 0 1` are not needed (the inlined code is already in that order);
-* EC's `smt`/`progress`/`rewrite` closers: `simp_all` with the `blocks2bits` lemmas.
 -/
 
 /-!
@@ -207,7 +136,6 @@ clone import GaudisCrypt.SHA3.IRO as BIRO with
   type «from» <- List Bool, type «to» <- Bool,
   op valid <- fun bs => decide (valid_toplevel bs), op dto <- dbool
 
--- strict mode: a tactic fallback is an error (`notes/SHA3/TacticReview.md`, step 3)
 set_option ec.strict true
 
 
@@ -390,9 +318,7 @@ module RaiseFun using (F : BlockSponge.DFUNCTIONALITY) : DFUNCTIONALITY {
   };
 }
 
--- EC's `LowerDist(D : DISTINGUISHER, F : BlockSponge.DFUNCTIONALITY) = D(RaiseFun(F))`, with `D`
--- a Lean parameter so that `LowerDist D` is a `BlockSponge.DISTINGUISHER`: its procedure is the
--- alias (since 2026-12-05; before, it called `D`, exception E5)
+-- The parameter `D` makes `LowerDist D` a `BlockSponge.DISTINGUISHER`.
 module LowerDist (D : DISTINGUISHER)
     using (F : BlockSponge.DFUNCTIONALITY, P : BlockSponge.DPRIMITIVE) : BlockSponge.DistResult {
   proc distinguish = D(RaiseFun(F), P).distinguish;
@@ -1713,8 +1639,7 @@ set_option maxHeartbeats 8000000 in
 -- one declaration: two cases, two one-sided loops and the two `transitivity{2}` steps
 /-- The second judgment of EC's `transitivity HybridIROEagerTrans.next_block_split …` in
 `HybridIROEagerTrans_BlockSpongeTrans_next_block` (EC l. 1332–1505: `proc=> /=; inline*; sp; wp.`
-to `qed`).  It is its own lemma because procedure-level transitivity is a rule here, not a tactic
-(GAP 8). -/
+to `qed`). -/
 theorem next_block_split_BlockSpongeTrans (i2 : ℤ) :
     equiv[ HybridIROEagerTrans.next_block_split (xs, i, m, bs) ~
       BlockSpongeTrans.next_block (x, i, bs) :
@@ -1808,7 +1733,7 @@ theorem next_block_split_BlockSpongeTrans (i2 : ℤ) :
     obtain ⟨hx, -, -⟩ := hfr
     obtain ⟨t1, t2, -, tsz, tm, tbs, td, tei⟩ := hI
     simp only [decide_eq_false_iff_not, not_lt] at hg
-    -- (GAP 10: the guard's read of `i` and the invariant's are different atoms for `omega`)
+    -- The guard and invariant give different atoms for `omega`, so use antisymmetry.
     have hi := (le_antisymm t2 hg).trans (sub_eq_iff_eq_add'.mp tm)
     have hr' : (i2 + 1) * r = i1 + r := by rw [add_mul, one_mul, ← h3]
     refine ⟨?_, by rw [hi, hr'], hsz2, by rw [tsz, hi, hr'], tei⟩
@@ -2007,7 +1932,6 @@ theorem next_block_split_BlockSpongeTrans (i2 : ℤ) :
       obtain ⟨hbs, -, -, -, -, hx, -⟩ := hfr
       obtain ⟨-, tm, -, t1, t2, tee, tran⟩ := hI
       simp only [decide_eq_false_iff_not, not_lt] at hg
-      -- (GAP 10, as in the first case)
       have hi := (le_antisymm t2 hg).trans (sub_eq_iff_eq_add'.mp tm)
       refine ⟨hbs.trans hb, by rw [hr', hi], ?_⟩
       refine eager_invar_eq_except_upd1 mp₂ _ _ _ i2 r₂ hi2 ei ?_ fun j hj => ?_
@@ -3124,7 +3048,7 @@ theorem HybridIROEager_BlockIRO_f :
 
 end HybridIRO
 
-/-! ## `Sponge_Raise_BlockSponge_f` (EC l. 1922), the second tactic experiment -/
+/-! ## `Sponge_Raise_BlockSponge_f` (EC l. 1922) -/
 
 /-- `Perm` (EC's `RP`, a `PRP`) where a `DPRIMITIVE` is expected: its `f`, `fi`. -/
 module_subtype Common.PRPSec.PRP <: DPRIMITIVE
@@ -3312,8 +3236,7 @@ theorem Experiment_HybridIROExper_Lazy (m : VariableAssignment) :
   -- EC: seq 2 2 : (={glob Dist, glob BlockSim, HIRO.HybridIROLazy.mp}).
   equiv_seq 2 2 : (={glob Dist, glob BlockSim, HybridIRO.HybridIROLazy.mp})
   · -- EC: swap{2} 1 1; wp; call (_ : true); auto.
-    --     (GAP 14: no `swap` past `init`, whose oracle list is known for its behaviour only;
-    --     the call's invariant says what the swap would: `init` keeps the map just emptied)
+    -- The call invariant keeps the lazy map empty across `init`.
     stmt_wp
     equiv_call (_ : ={glob Dist, glob BlockSim} ∧ §HybridIRO.HybridIROLazy.mp{2} = FMap.empty)
     equiv_auto
@@ -3336,7 +3259,7 @@ theorem HybridIROExper_Experiment_Eager (m : VariableAssignment) :
   -- EC: seq 2 2 : (={glob Dist, glob BlockSim, HIRO.HybridIROEager.mp}).
   equiv_seq 2 2 : (={glob Dist, glob BlockSim, HybridIRO.HybridIROEager.mp})
   · -- EC: swap{2} 1 1; wp; call (_ : true); auto.
-    --     (GAP 14, as in `Experiment_HybridIROExper_Lazy`)
+    -- The call invariant keeps the eager map empty across `init`.
     stmt_wp
     equiv_call (_ : ={glob Dist, glob BlockSim} ∧ §HybridIRO.HybridIROEager.mp{1} = FMap.empty)
     equiv_auto

@@ -12,7 +12,7 @@ It maps values of type `from` to infinite sequences of values of type `to`, each
 uniformly and independently; it is lazy.  Inputs not satisfying the validity predicate are mapped
 to the empty list.
 
-Translation (as the pilot `SecureRO`'s):
+Translation:
 * a cloneable theory (`Syntax/Theory.lean`): its types are section variables, its operators
   `valid`, `dto` the fields of `theory_params`;
 * the module variables `IRO.mp`, `IRO'.mp`, `IRO'.visible` are `module_var`s, each clone's its

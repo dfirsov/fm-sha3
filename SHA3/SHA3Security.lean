@@ -32,61 +32,15 @@ Translation:
 * `ec_exists_module` supplies the simulator and checks its restriction. In the three
   top-level statements, the oracle in `A_ll` excludes `A` directly.
   The reductions pass the underlying adversary's globals as extra exclusions.
-
 * `CSetSize(F)(P)`, `FSetSize(F)` alias `init` and `DSetSize(D)(F)(P)` is
-  `D(DFSetSize(F), P)`: EC's aliases (`proc f = c;`, since 2026-11-20; before, wrapped in a call,
-  exception E5); `CSetSize`'s `F` and `DSetSize`'s `D` are Lean parameters;
+  `D(DFSetSize(F), P)`. `CSetSize`'s `F` and `DSetSize`'s `D` are Lean parameters.
   `SimSetSize(S)(F) = S(FGetSize(F))` is `Module.comp S FGetSize`;
-* the sections' local lemmas about values (`invm_dom_rng`, `invmC'`, `invmC`, `useful`) are the
-  first port's (`SHA3Security.Preimage.*`).  EC states and proves them, and the local
-  `equiv_sponge_perm`, `equiv_ro_iro`, again in each section, word for word: here once, in
-  `Preimage`, and opened in `SecondPreimage` and `Collision`.
+* `Preimage` proves `invm_dom_rng`, `invmC'`, `invmC`, `useful`, `equiv_sponge_perm` and
+  `equiv_ro_iro`. `SecondPreimage` and `Collision` reuse these proofs.
 * EC's theory `Program` (`Sample`, `LoopSnoc`, `Sample_LoopSnoc_eq`) is `DList.Program`
   (`Lib/EC/DList.lean`, `DListSample.lean`); `equiv_ro_iro` goes through `Sample.sample` (EC's
   `rnd to_list (fun x => oget (of_list x))`) and `LoopSnoc.sample` by EC's two `transitivity`
   steps. Both use EC's intermediate relations on `glob SRO.RO.RO`.
-
-Porting notes and resolved issues
-
-* GAP 1 (closed 2026-11-17): `inline*` opens `Perm.f` behind the first port's views.
-* GAP 2 (closed 2026-11-21): the closers split `={sa, sc}` at `x <- (sa, sc)` into components and
-  did not put the pair's equation back; `ec_prep` does now (`pair_ext_hyps`).
-* GAP 3 (closed 2026-12-05): EC's `inline`s are by EC's paths and lists
-  (`inline FC(Sponge(Perm)).f`, `inline Perm.init CSetSize(Sponge, Perm).init …`): the paths
-  elaborate (a concrete module at a module type it has the procedures of), and a list is inlined
-  as EC's, until no call of its procedures is left, passing over those without a call
-  (`Logic/ECInline.lean`).  Where EC splits a list by `sp`s and `sim n m`s in between, the lists
-  follow one another here.  (`FInit(F).get` is `F.f`, EC's alias, since 2026-11-20.)
-* GAP 4 (closed 2026-11-21): the exit goal of a one-sided `while` did not frame a variable that
-  only the invariant reads (a conjunct was added to EC's invariant); its frame now has it.
-* GAP 6 (closed 2026-12-05): the clone's games apply `CSetSize(Sponge)`, `SimSetSize(Simulator)`
-  at the clone's module types; `inline` and the lemmas stated at the sponge's types see them
-  there (the rewrites after `proc` and their three lemmas went).
-* GAP 7 (closed 2026-11-21): after `sp` through a game's initializations, `DPre.h` and `glob A`
-  are equal in the two memories by the memories' equation, which was taken out by hand;
-  `ec_progress` reads it off now (`mem_eq_read`).
-* GAP 8 (closed 2026-11-21): `conseq (: _ ==> Q)` in front of the adversary's call did not keep
-  `DPre.h`, which neither the adversary nor its oracles write (EC's does); its frame now keeps a
-  global across a declared adversary's call by the oracles' writes (`Stmt.Keeps.call_app_writes`).
-* GAP 5 (closed 2026-11-21): the strict `auto` ran out of recursion depth (its closing
-  `simp_all`) on a goal with quantified invariant conjuncts over a map being set; a closing
-  attempt that hits a runtime limit now leaves the goal, as EC's `auto` does.
--/
-
-/-!
-## Translation notes on the declarations
-
-* The file-level abstract type `f_out`, operators `size_out`, `sigma`, `dout`, `to_list`,
-  `of_list` and their axioms are the parameter class `Params` (as `Common.Params`).
-* `clone IndifRO_is_secure as S` discharges EC's realizations with `proof *`. The separate
-  `open S` keeps the names in scope after the clone's local heartbeat setting ends.
-* `CSetSize(F)(P)`, `FSetSize(F)` alias `init` and are applied to module parameters, as
-  `DSetSize(D)(F)(P) = D(DFSetSize(F), P)` aliases `distinguish`: EC's aliases (`proc f = c;`).
-  `SimSetSize(S)(F) = S(FGetSize(F))` is `Module.comp S FGetSize`.
-* The sections' local lemmas, repeated in each section, go into namespaces named after the sections
-  (`Preimage.invmC` …).  Their `clone import Program as Prog` (`Prog2`, `Prog3`) are
-  clones of `DList.Program`.
-* `declare axiom A_ll` is the hypothesis `_A_ll` (`S.D_ll`).
 -/
 
 -- the clone `S.SRO.RO` contains the module `RO` (`S.SRO.RO.RO`); kept (exception E1)
@@ -244,7 +198,6 @@ clone import DList.Program as Prog3 with type t <- Bool, op d <- dbool
 
 end Collision
 
--- strict mode: a tactic fallback is an error (`notes/SHA3/TacticReview.md`, step 3)
 set_option ec.strict true
 
 -- the clone `S.SRO` contains a module named like its theory; kept (exception E1)

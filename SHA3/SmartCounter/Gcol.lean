@@ -58,30 +58,7 @@ theorem cdistr1E (x : capacity) : cdistr.1 {x} = 1 / (2 ^ c.toNat : ENNReal) := 
   rw [PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton x)]
   simp [capacity, BitWord.word, card_vector]
 
--- strict mode: a tactic fallback is an error (`notes/SHA3/TacticReview.md`, step 3)
 set_option ec.strict true
-
-/-! Porting notes and resolved issues
-
-* (GAP 1, fixed: EC's abstract `call (_: ={…} /\ inv)` asks the oracles `={arg} /\ inv ==>
-  ={res} /\ inv`; so does ours when it names no other `glob`, `={glob D}` framed by the oracles'
-  writes, `prhlProc_abstract_call_module_ec`.)
-* (GAP 2, closed 2026-12-05: `inline G1(DRestr(D)).S.fi Gcol.S.fi` is EC's: the path of an
-  inner module is read as the module's own, `G1.S`, and a callee spelled as the module type's
-  accessor on it is found by name.)
-* (GAP 3, fixed: `→` between booleans, EC's `G1.bcol{1} => G1.bcol{2}` — reads elaborated
-  without the expected type, then coerced.)
-* (GAP 4, closed 2026-12-05: `swap` past a call that reads, and does not write, what the moved
-  assignment reads: by what the callee's code writes, as EC's read and write sets —
-  `Stmt.CommutesWith.call_assign_global_keeps`.  `M.f`'s `swap 1;wp` is before the inlining.)
-* (GAP 5, fixed: `glob D` through an `if` — `touched_getter_get_ite` in `glob_simp`.)
-* (GAP 6, fixed: EC `while`'s exit frames — `subst_frames` drops symmetric twins.)
-* (GAP 7, fixed: `equiv_call (_ : ={x})` on a concrete callee keeps EC's frame —
-  `Logic/ECCallEquiv.lean`.)
-* (GAP 8, fixed: `swap` of a call past a deterministic `if`/sequence of writes — `callDet` in
-  `Logic/StmtSwap.lean`.)
-* (GAP 9, fixed: `fel … [M : pre]` over a procedure the oracles call — `Logic/FelInner.lean`.)
--/
 
 -- EC's `state` is `SLCommon.state`, written out: a local abbreviation for it types the
 -- procedures' variables at a second (reducibly equal) type, which reads of them do not match.
@@ -330,7 +307,7 @@ theorem Pr_col (m : VariableAssignment) :
     --       + move=>x _; rewrite DCapacity.dunifin1E;do !congr;smt(@Capacity).
     --       apply ler_wpmul2r;2:by rewrite le_fromint.
     --       by apply divr_ge0=>//;apply /c_ge0r.
-    --     (`Mu_mem.mu_mem` for `cdistr`: the old port's `cdistr_expected_mem`)
+    --     (`Mu_mem.mu_mem` for `cdistr`: `cdistr_expected_mem`)
     · phoare_proc; phoare_auto
       ec_intro
       rintro ⟨hb, hg⟩

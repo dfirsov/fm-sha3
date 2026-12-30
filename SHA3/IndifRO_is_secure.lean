@@ -6,7 +6,6 @@ import GaudisCrypt.Logic.ECModuleBinders
 import GaudisCrypt.Logic.ECCallOneSided
 import GaudisCrypt.Logic.ECCallAbstract
 
--- strict mode: a tactic fallback is an error (`notes/SHA3/TacticReview.md`, step 3)
 -- (off at three `sim`s: no equality set for their calls, all globals are asked equal,
 -- `set_option ec.strict false in`)
 set_option ec.strict true
@@ -19,7 +18,7 @@ Collision, preimage and second-preimage resistance of `FM(C, P)` (a construction
 primitive `P`), from the resistance of the random oracle (`SecureRO`) and the indifferentiability
 of `C(P)` from it, up to `bound`.
 
-Translation (as the pilot `SecureRO`'s):
+Translation:
 * the file is a cloneable theory (`Syntax/Theory.lean`): its types are section variables, its
   operators and their axioms the package `Params block f_in f_out` of `theory_params`
   (`SHA3Security`'s clone gives one);
@@ -30,8 +29,8 @@ Translation (as the pilot `SecureRO`'s):
   are disjoint);
 * `SRO.RO` is `SecureRO`'s clone of `PROM.FullRO`: `SRO.RO.RO`, `SRO.RO.RO.m`, `SRO.RO.FRO`,
   as in EC;
-* the procedure aliases of `FInit`, `GetF`, `SInit`, `FM`, `DColl` are EC's (`proc f = c;`, since
-  2026-11-20; `RO`'s are its procedures themselves); `FInit` and `FM` are declared at `SRO`'s
+* `FInit`, `GetF`, `SInit`, `FM` and `DColl` use procedure aliases.
+  `FInit` and `FM` are declared at `SRO`'s
   module type `RO_T` (EC's `RO`), their procedure `f`, which nothing calls, left out (EC types
   them structurally), `FM`'s `rem` before `sample` as the module type has them;
 * EC's `C(P)` is `«C»(P)`: `C(` is Mathlib's notation for continuous maps.

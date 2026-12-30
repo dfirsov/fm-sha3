@@ -38,9 +38,9 @@ EC-fidelity port
 The construction `SqueezelessSponge`, the counting and restricting wrappers `C`, `PC`, `DPRestr`,
 `FC`, `DFRestr`, `DRestr`, and their lemmas.  The operators without modules (the parameter class
 with `max_size`, `state`, the `Prefix` theory, the handle operators) are
-`SmartCounter/SLCommonCore.lean`, shared with the first port.
+`SmartCounter/SLCommonCore.lean`.
 
-Translation (as the pilots' `IndifRO_is_secure`):
+Translation:
 * `clone include Indifferentiability with type p <- state, … rename [module] "GReal" as
   "RealIndif" [module] "GIdeal" as "IdealIndif"` is `clone include … rename …`;
 * `clone import FullRO as F with …` is a `clone` of `PROM.FullRO` (`Lib/EC/PROM.lean`);
@@ -52,8 +52,6 @@ Translation (as the pilots' `IndifRO_is_secure`):
 
 * `op max_size : { int | 0 <= max_size } as max_ge0` extends the parameter class: `Params`.
 * `prefix` is a Lean keyword, hence `«prefix»`.
-* `clone include Indifferentiability with type p <- state …` and `clone import FullRO as F …`
-  are those clones (since 2026-11-30; the first port had abbreviations).
 * Modules whose procedures alias another module's (`PRestr`, `FRestr`: `proc f = DPRestr(P).f`)
   are Lean functions assembling the procedures with `T.mk`.
 * `DRestr(D : DISTINGUISHER, F, P)` takes `D` as a Lean parameter, so that `DRestr D` is a
@@ -247,7 +245,6 @@ module DRestr (D : DISTINGUISHER) using (F : DFUNCTIONALITY, P : DPRIMITIVE) : D
   };
 }
 
--- strict mode: a tactic fallback is an error (`notes/SHA3/TacticReview.md`, step 3)
 set_option ec.strict true
 
 open GaudisCrypt GaudisCrypt.EC GaudisCrypt.EC.FSet GaudisCrypt.EC.PROM

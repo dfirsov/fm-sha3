@@ -11,7 +11,7 @@ Preimage, second-preimage and collision games for a construction `F : OCONSTRUCT
 primitive `P : OPRIMITIVE`, against an adversary whose oracle calls are bounded by `bound`
 (`FBounder`, `PBounder`).  The file has no lemmas: `SHA3OSecurity` clones it.
 
-Translation (as the pilot `SecureRO`'s):
+Translation:
 * a cloneable theory (`Syntax/Theory.lean`): its types are section variables, its operators and
   axioms the fields of `theory_params`, so they are written without types, as in EC;
 * `clone import OptionIndifferentiability as OIndif with …` is `clone`;

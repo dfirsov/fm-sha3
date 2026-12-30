@@ -329,30 +329,17 @@ theorem inv_ext1_hit {b1 b2 : Bool} {m mi m' mi' : smap} {F : handles} {x : stat
       exact Finset.mem_image.mpr ⟨x', hx', rfl⟩
     · exact Or.inr ⟨x', z, hm hx', by rw [FMap.get_set_neqE _ _ _ _ hzy, hz]⟩
 
--- strict mode: a tactic fallback is an error (`notes/SHA3/TacticReview.md`, step 3)
 set_option ec.strict true
 
 -- EasyCrypt names the local module after the file (`Gext.Gext`); kept (exception E1)
 
-/-! Porting notes and resolved issues
+/-! ## Translation notes
 
-* (GAP 1, fixed as Gcol's: the oracles' judgments without `={glob D}`.)
-* (GAP 2, closed 2026-12-05, as Gcol's: the `inline`s are by EC's paths.)
-* GAP 3 (fixed): `sp` through an inlined call left whole-state existentials; now EC's
-  `exists x0, P[x0/x] /\ x = e[x0/x]` and `equiv_elim*` (`Logic/ECSp.lean`, `Logic/ECElim.lean`).
-* (GAP 4, fixed: a procedure's parameter, `x` of `S.f`, is a name of the conditions after `proc`
-  — `FrameVar.nameable`: a binder `x` elsewhere in the goal no longer hides it.)
-* GAP 5 (closed 2026-11-21): a call's frame (`equiv_call`) kept only variables outside the
-  callee's footprint; it is now by writes, as EC's (`RRO.allKnown` reads `FRO.m`).
-* (GAP 7, fixed: the local `h` in `G1_G2`'s `M.f` is a name of the conditions — as GAP 4.)
-* (GAP 6, fixed: `smt_close [size_ge0]` closes `0 ≤ size p` — when `grind` fails, the lemmas'
-  instances at the goal's terms are added, `ec_instances`.)
 * EC's two uses of `Eager_1_2` use `pr_rewrite` with the library's stronger equality
   `Eager.main2_eq_main1`. It applies to both the result and the event on the maps.
 * EC's `x` (the wrapper `DRestr`'s parameter) is not a program variable after our `sp`
   (it is substituted): `x{1} = x0{1}` dropped, `x` read as `x0`.
 -/
-
 
 /-! ## The first section: `G1` and the lazy `G2` -/
 
@@ -443,7 +430,7 @@ theorem G1_G2 : equiv[ G1((DRestr D)).main ~ Eager(G2.distinguish((DRestr D))).m
         --     + rewrite /inv_ext1=>/H{H}[->//|[|[[x1 x2] h [Hx Hh]]]]. … (the witness at `hy2`
         --       hits `G1.bext`'s update, any other stays)
         --     by move:H5 H2;rewrite /in_dom_with mem_set /#.
-        --     (the old port's `inv_ext1_hit`)
+        --     (`inv_ext1_hit`)
         equiv_auto; ec_prep
         refine ⟨
           GaudisCrypt.SHA3.Gext.inv_ext1_hit ‹_› (by simp [FMap.fdom_set]) (fun z hz => ?_) _,
@@ -455,7 +442,7 @@ theorem G1_G2 : equiv[ G1((DRestr D)).main ~ Eager(G2.distinguish((DRestr D))).m
           · exact ‹∀ (h : handle), FMap.dom _ h → h < _› _ ‹FMap.in_dom_with _ _ _›.1
       -- EC: inline *;auto;progress;last by move:H3;rewrite mem_set /#.
       --     rewrite /inv_ext1=> /H [->//|[|[x' h [Hx Hh]]]]. …
-      --     (the old port's `inv_ext1_of_weak`, `get_set_fresh`, `fresh_set`)
+      --     (`inv_ext1_of_weak`, `get_set_fresh`, `fresh_set`)
       · stmt_inline*; equiv_auto; ec_prep
         refine ⟨GaudisCrypt.SHA3.Gext.inv_ext1_of_weak ‹_› (by simp [FMap.fdom_set])
           (fun z hz => ?_) (GaudisCrypt.SHA3.Gext.get_set_fresh ‹_› _),
@@ -567,7 +554,7 @@ theorem G1_G2 : equiv[ G1((DRestr D)).main ~ Eager(G2.distinguish((DRestr D))).m
     --       exists x h;rewrite H_dom/= get_set_neqE //=.
     --       by move:(H0 h);rewrite domE Hh /#.
     --     + smt(mem_set).
-    --     (the old port's `inv_ext_set_fresh` and `fresh_set`)
+    --     (`inv_ext_set_fresh` and `fresh_set`)
     equiv_auto; ec_prep
     exact ⟨fun hb => (‹inv_ext1 _ _ _ _ _› hb).imp_right (Gext.inv_ext_set_fresh ‹_› _),
       Gext.fresh_set ‹_› _⟩
@@ -956,7 +943,7 @@ theorem Pr_ext (m : VariableAssignment) :
     --       rewrite imageU fcardU le_fromint.
     --       move:(fcard_image_leq snd (fdom G1.m{hr}))(fcard_image_leq snd (fdom G1.mi{hr})).
     --       smt(fcard_ge0).
-    --     (`Mu_mem.mu_mem` for `cdistr`: the old port's `cdistr_expected_mem`)
+    --     (`Mu_mem.mu_mem` for `cdistr`: `cdistr_expected_mem`)
     · phoare_proc; phoare_auto
       ec_intro
       rintro ⟨hb, hg⟩
@@ -1017,7 +1004,7 @@ theorem Pr_ext (m : VariableAssignment) :
 
 /-- EC's closer of `EG2_Gext`'s oracles when the unknown handle `k` is resampled
 (`rewrite … restr_set /= size_rem dom_restr Hin //=; smt w=size_set_le.`): the invariant steps
-from `inv_lt` to `inv_le` (`G2`'s update of `G1.bext` is `ReSample.f1`'s: the old port's
+from `inv_lt` to `inv_le` (`G2`'s update of `G1.bext` is `ReSample.f1`'s: the
 `bext_eq`). -/
 theorem ext_hit {m mi : smap} {F : handles} {k : handle} {a : capacity}
     {p q p' q' : SLCommon.state} {c count : ℤ}

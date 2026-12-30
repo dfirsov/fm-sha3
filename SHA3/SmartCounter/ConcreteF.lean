@@ -84,7 +84,6 @@ module PF : PRIMITIVE {
   };
 }
 
--- strict mode: a tactic fallback is an error (`notes/SHA3/TacticReview.md`, step 3)
 set_option ec.strict true
 
 open GaudisCrypt GaudisCrypt.EC GaudisCrypt.EC.FSet
@@ -446,7 +445,7 @@ module D' (D : DISTINGUISHER) using (P' : Switching.PRPSec.SPRP_Oracles) {
 section
 
 -- EC's `{-Perm, -C, -PF, -Redo}`, and the local clone's modules (declared after `D` in EC's
--- section, so fresh for it: EC's freshness, as the pilots' `SecureRO`)
+-- section, so fresh for it: EC's freshness, as in `SecureRO`)
 noncomputable abbrev concreteGameVars : Finset VariableName := by
   ec_region Perm, C, PF, Redo, DBounder.FBounder.c, ARP, PRPi.PRPi
 

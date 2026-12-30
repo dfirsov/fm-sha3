@@ -18,16 +18,14 @@ import GaudisCrypt.Syntax.ModuleVar
 import GaudisCrypt.Syntax.ModuleSubtype
 import GaudisCrypt.Syntax.Theory
 
--- strict mode: a tactic fallback is an error (`notes/SHA3/TacticReview.md`, step 3)
 set_option ec.strict true
 
 /-!
 # Random oracles are preimage, second-preimage and collision resistant — EC-fidelity port
 (EasyCrypt `proof/SecureRO.eca`)
 
-The refactor pilot of `notes/SHA3/Refactor.md`: EC's file transcribed one to one, its
-declarations and its proofs EC's (the first port of the file is gone).  The facts
-EC's `smt()` finds on maps and bounds are `Lib/EC/FMap.lean`'s and `Lib/EC/Mu.lean`'s.
+The map and probability bounds used by EasyCrypt's `smt()` come from
+`Lib/EC/FMap.lean` and `Lib/EC/Mu.lean`.
 
 Translation:
 * a cloneable theory (`Syntax/Theory.lean`): its types are section variables, its operators and
@@ -42,7 +40,7 @@ Translation:
 * EC's paths `M(A, B).f` are terms (`Syntax/ModuleApplicationSyntax.lean`), EC's subtyping of
   module types coercions (`module_subtype`), inserted on the arguments (`A(Bounder(F))`);
 * the proofs use EC's tactics under prefixed names: `proc`, `inline*`, `sim`, `auto`, `seq`,
-  `call (: …)`, `fel`, `rnd`, `byequiv`, `byphoare` (`notes/SHA3/Refactor.md`, phase 2).
+  `call (: …)`, `fel`, `rnd`, `byequiv`, `byphoare`.
 -/
 
 namespace GaudisCrypt.SHA3.SecureRO

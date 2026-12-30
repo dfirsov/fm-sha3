@@ -16,23 +16,9 @@ Translation:
   the files `security` goes through (fresh in EC).
 * EC's hypothesis on `Dist` leaves `F` and `P` unrestricted, so it also applies to the
   restricted oracles in `security`.
-
-Porting notes and resolved issues
-
-* GAP 1 (closed): `PSome(Perm).init` behind the first port's record was not opened by `inline*`;
-  it is since 2026-11-17 (procedures across clones' module types), and the hand unfolding left
-  over from before went on 2026-11-21.
-* GAP 2: `sim` does not go through the loops of the inlined `Sponge.f` (GAP 2 of
-  `SHA3Indiff.lean`): the `while` rule with the variables' equalities.  (`IRO.f`'s loop, whose relation after it reads
-  `x0{1}` against `x1{2}`, which the loops keep: EC's `sim` since 2026-11-21, its framed loop
-  rule.)
-* GAP 3: EC's `sim n m` and `sp` at the start of the two games are positions in EC's inlined
-  code; ours has the inliner's `reset_vars` statements: `wp` for the last assignments, and the
-  initializations stay before the call (EC's `auto` after it takes them).
-* GAP 4 (closed 2026-12-06): EC's `call (h (OFC(DFSome(F))) (OPC(DPSome(P))) _ _ _)` is
-  `phoare_call (h(OFC(DFSome(F)), OPC(DPSome(P))) ?_ ?_ ?_)`: a lemma applied to modules takes
-  each at its binder's module type, as a module application does (`Logic/ECModuleBinders.lean`),
-  so its callee is the call's as written.
+* The proof uses `equiv_while` with explicit equalities for the loops of `Sponge.f`.
+  After inlining, `stmt_wp` handles the last assignments and the initializations stay
+  before the call.
 -/
 
 /-!
@@ -42,12 +28,8 @@ Porting notes and resolved issues
   type f_in <- bool list * int` is that clone (of the port's theory), opened.
 * `require import SHA3Indiff` comes last, so its `state`, `parse` and `valid` win over the
   root-level `state` and `Sponge.BIRO.valid`; stated with `export`.
-* `FSome(F)` has `proc init = F.init` and is used as a functor (`CSome`): EC's alias (`proc f = c;`,
-  since 2026-11-20; before, its `init` called `F.init`, exception E5).  `PSome(P)` is EC's module
-  too,
-  `proc init = P.init` with its own `f`, `fi` (since 2026-12-05; before, a Lean function
-  assembling them).  `CSome(C)(P) = FSome(C(Poget(P)))` is
-  `Module.comp FSome (Module.comp C Poget)`.
+* `FSome(F)` aliases `F.init`. `PSome(P)` aliases `P.init` and defines its own `f` and `fi`.
+  `CSome(C)(P) = FSome(C(Poget(P)))` is `Module.comp FSome (Module.comp C Poget)`.
 * `OSimulator`, `OFC`, `OPC`, `DFSome`, `DPSome` have no type in EasyCrypt; they are declared at the
   types they are used as.
 * The section's `declare module Dist` is used by none of its lemmas: `SHA3OIndiff` quantifies its
@@ -281,7 +263,6 @@ The option games against the bit-level games of `SHA3Indiff` for `DRestr(OD(Dist
 
 end
 
--- strict mode: a tactic fallback is an error (`notes/SHA3/TacticReview.md`, step 3)
 set_option ec.strict true
 
 -- the clone `OIndif` contains the module `OIndif` (`OIndif.OIndif`); kept (exception E1)

@@ -34,18 +34,16 @@ import GaudisCrypt.Syntax.Theory
 the EC-fidelity port (EasyCrypt `proof/SecureORO.eca`)
 
 `SecureRO` (`SecureRO.lean`) for oracles returning `option`s: `Bounder` answers `None` once
-its `bound` queries are used up.  Translated as the pilot `SecureRO`:
+its `bound` queries are used up.  Translated as in `SecureRO`:
 * a cloneable theory (`Syntax/Theory.lean`): its types are section variables, its operators and
   axioms the fields of `theory_params`; the module types and modules are written as EC's (`RF`,
   `Bounder(F)`, `A(Bounder(F))`);
 * `clone import PROM.FullRO as RO` is a `clone` of the theory `PROM.FullRO`
-  (`Lib/EC/PROM.lean`), as the pilot `SecureRO`'s;
+  (`Lib/EC/PROM.lean`), as in `SecureRO`;
 * the procedure aliases of `RF(R)` (`proc init = R.init`, `proc sample = R.sample`) and of
-  `Bounder` (`proc sample = F.sample`) are EC's (`proc f = c;`, since 2026-11-20; before, they
-  were wrapped in a call, exception E5).
+  `Bounder` (`proc sample = F.sample`) use the same aliases as EasyCrypt.
 -/
 
--- strict mode: a tactic fallback is an error (`notes/SHA3/TacticReview.md`, step 3)
 set_option ec.strict true
 
 namespace GaudisCrypt.SHA3.SecureORO

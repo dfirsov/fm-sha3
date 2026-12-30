@@ -19,8 +19,7 @@ Translation:
 /-!
 ## Translation notes on the declarations
 
-* `module IF = { proc init = F.RO.init  proc f = F.RO.get }` is that module, of two aliases
-  (since 2026-12-05; the first port had a definition assembling the procedures).
+* `IF` aliases `F.RO.init` and `F.RO.get` as `init` and `f`.
 * The section opens `Gext` for EC's local clone `Gext0`. The restrictions on `D` exclude
   the globals of `G1`, `PF` and the other local games (exception E13).
 * `G3(RO : F.RO)` and `G4(RO : F.RO)` take the module type `F.RO` (`F.RO_T`, exception E3).  Their
@@ -243,26 +242,7 @@ module G3 (D : DISTINGUISHER) using (RO : F.RO_T) {
 
 /-! ## The oracles' steps -/
 
--- strict mode: a tactic fallback is an error (`notes/SHA3/TacticReview.md`, step 3)
 set_option ec.strict true
-
-/-! Porting notes and resolved issues
-
-* (GAP 1, fixed: EC's `sim` goes into calls of different concrete procedures, `G4.S(F.LRO).f`
-  against `S(IF).f`: where ours makes no progress, it inlines the callees and closes what is left
-  by `ec_close`.)
-* (GAP 3, fixed as Gext's GAP 4: a procedure's parameter, `x` of `G3.S.f`, is a name of the
-  conditions after `proc`.)
-* (GAP 4, closed 2026-12-06) EC's `swap{1} [3..7] -2;swap{2} [4..8] -3` in `G2_G3`'s `S.f` moves
-  `RRO`'s calls past the conditional calling `F.RO.get`, both reading `x`: `stmt_swap` exchanges
-  two calls of modules with disjoint footprints, and a statement with a conditional whose guard
-  it keeps (`Logic/StmtSwapCall.lean`); EC's script as it stands, its `seq`s at EC's positions.
-  (Until then EC's later `inline *` came first, and the positions were the inlined code's.)
-* (GAP 5, fixed: `sim` through two loops whose relation after them reads what they change: EC's
-  equality set as the invariant.)
-* (GAP 2, fixed: the one-sided `equiv_while{i}` keeps EC's frame, its exit in the precondition
-  goal: EC's invariant `true`.)
--/
 
 open GaudisCrypt.SHA3.Gext (G2 G2.M G2.S Eager Eager.main2 RRO)
 

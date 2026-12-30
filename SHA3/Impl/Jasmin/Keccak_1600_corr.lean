@@ -47,15 +47,6 @@ Translation:
   (`rintro`), the equations between variables substituted, and each of EasyCrypt's bullets is
   one step here, with its `rewrite` chain kept.
 * `W64.modulus` is `2 ^ 64`; `to_uint_shr` on Jasmin's shift by a byte is `W64.shr_div`.
-
-Gap list:
-* GAP 1 (closed 2026-12-07): EasyCrypt's `conseq st0_spec_ll st0_spec_h`, a `phoare … = 1` of a
-  procedure from its termination and its Hoare triple, is `phoare_conseq st0_spec_ll st0_spec_h`
-  (`Logic/PHoareConseqProc.lean`).
-* GAP 2 (closed 2026-12-07): EasyCrypt's `have Wbnds := W64.to_uint_cmp.` before `proc` made
-  `stmt_sp` and `equiv_auto` reach the recursion limit: their closers called Lean's `trivial`,
-  whose `contradiction` evaluates a closed hypothesis by `decide` (here over the `2 ^ 64` words).
-  They call `ec_trivial` now (`Logic/ECTrivial.lean`), and the fact is stated as in EasyCrypt.
 -/
 
 namespace GaudisCrypt.SHA3.Impl.Jasmin.Keccak_1600_corr

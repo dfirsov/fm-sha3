@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EasyCrypt-fidelity report for the SHA-3 port (refactor plan, phase 0).
+"""EasyCrypt-fidelity report for the SHA-3 port.
 
 Reads `notes/SHA3/Mapping.md` (EC declaration -> Lean declaration) and the Lean files it names,
 and reports, per file, how close the EC lemmas' Lean counterparts are to their EC form:

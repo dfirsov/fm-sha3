@@ -1,5 +1,4 @@
 import SHA3.BlockSponge
-import SHA3.CloneSectionsTest
 import SHA3.Common
 import SHA3.IRO
 import SHA3.Impl.Jasmin.Correctness
