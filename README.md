@@ -3,7 +3,8 @@
 This repository contains the [EasyCrypt SHA-3 development](https://gitlab.com/easycrypt/sha3/-/tree/4315ef7)
 ported to Lean with [Gaudí’s Crypt](https://github.com/dominique-unruh/gaudis-crypt).
 It also contains functional correctness and constant-time proofs for a Jasmin
-implementation of the Keccak sponge.
+implementation of the Keccak sponge. The [SymCrypt package](symcrypt/) connects
+Microsoft’s Rust implementation of SHA-3 and SHAKE to the sponge.
 
 ## Build
 
@@ -21,8 +22,21 @@ installation, Jasmin compiler or Rust toolchain is required. The repository
 includes the [Jasmin source](SHA3/Impl/Jasmin/keccak_1600_ref.jazz) and its Lean translation.
 
 For a smaller build, use `lake build SHA3.MainTheorem` or
-`lake build SHA3.Impl.Jasmin.Correctness`. Import `SHA3` for the whole library.
+`lake build SHA3.Impl.Jasmin.Correctness`. Import `SHA3` for the root library.
 The module prefix is `SHA3.` and theorem names retain their `GaudisCrypt.SHA3.` prefix.
+
+### SymCrypt Rust proofs
+
+The [Rust proofs](symcrypt/README.md) use a separate Lake package on Lean 4.31.0
+with pinned versions of Gaudí, Aeneas and SymCrypt. Run these commands from
+the repository root to build and check them independently.
+
+```sh
+cd symcrypt
+lake exe cache get GaudiSymcrypt.lean
+lake build
+lake env lean scripts/CheckProofs.lean
+```
 
 ## Read the results
 
@@ -32,6 +46,10 @@ The module prefix is `SHA3.` and theorem names retain their `GaudisCrypt.SHA3.` 
 | [SHA3Security](SHA3/SHA3Security.lean) and [SHA3OSecurity](SHA3/SHA3OSecurity.lean) | Preimage, second-preimage and collision resistance under the stated encoding, distribution and adversary hypotheses. |
 | [Jasmin correctness](SHA3/Impl/Jasmin/Correctness.lean) | The bytes written by the implementation agree with the sponge instantiated with the implementation’s Keccak-f function. |
 | [Jasmin constant time](SHA3/Impl/Jasmin/Keccak_1600_ref_CT_proof.lean) | Executions with equal public inputs produce equal leakage traces in the Jasmin model. |
+
+The [SymCrypt theorems](symcrypt/GaudiSymcrypt/SHA3/Sha3Family.lean) relate the
+Rust hash and extendable-output functions to the sponge for the four SHA-3
+digest sizes and both SHAKE variants. See the [Rust proof assumptions](symcrypt/README.md#assumptions).
 
 The security results assume an ideal permutation. The implementation proof
 does not establish that the concrete Keccak-f permutation behaves like a random one.
@@ -44,7 +62,7 @@ preserves the history before extraction.
 
 ## Check the port
 
-After the full build, run
+After building the root package, run these commands from the repository root.
 
 ```sh
 lake env lean scripts/CheckAxioms.lean

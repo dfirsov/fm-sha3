@@ -21,3 +21,22 @@ jobs:
       - run: lake build
       - run: lake env lean scripts/CheckAxioms.lean
       - run: python3 scripts/ec_fidelity.py
+
+  symcrypt:
+    runs-on: ubuntu-latest
+    env:
+      LEAN_NUM_THREADS: 4
+    defaults:
+      run:
+        working-directory: symcrypt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: symcrypt
+          auto-config: false
+          use-mathlib-cache: false
+          build: false
+      - run: lake exe cache get GaudiSymcrypt.lean
+      - run: lake build
+      - run: lake env lean scripts/CheckProofs.lean
