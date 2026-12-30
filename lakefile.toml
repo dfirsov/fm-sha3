@@ -1,0 +1,22 @@
+name = "fm-sha3"
+version = "0.1.0"
+keywords = ["cryptography", "formalization", "sha3"]
+defaultTargets = ["SHA3"]
+allowNonModules = true
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false
+maxSynthPendingDepth = 3
+# Match Gaudí's type transparency for rewriting under dependent lenses and kernels.
+backward.isDefEq.respectTransparency.types = false
+
+[[require]]
+name = "gaudis-crypt"
+git = "https://github.com/dominique-unruh/gaudis-crypt.git"
+rev = "2e41ec7752bd40de24dfd5e3e9904ccfc5254aff"
+
+[[lean_lib]]
+name = "SHA3"

@@ -1,0 +1,23 @@
+name: Lean
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      LEAN_NUM_THREADS: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: false
+          build: false
+      - run: lake exe cache get SHA3.lean
+      - run: lake build
+      - run: lake env lean scripts/CheckAxioms.lean
+      - run: python3 scripts/ec_fidelity.py
