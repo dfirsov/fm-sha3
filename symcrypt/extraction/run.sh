@@ -55,6 +55,10 @@ cp "$aeneas/backends/lean/lean-toolchain" "$rust/lean/lean-toolchain"
 cmp "$here/../../lean-toolchain" "$rust/lean/lean-toolchain"
 cmp "$here/../lean-toolchain" "$rust/lean/lean-toolchain"
 
+# Lake reads this path dependency's manifest when updating the bridge.
+# Keep SymCRust's inherited Mathlib revision in sync with the pinned Aeneas backend.
+cp "$here/symcrust-manifest.json" "$rust/lean/lake-manifest.json"
+
 if [[ $prepare == true ]]; then
     apply_patch_once generated.patch
     check_generated
@@ -101,6 +105,7 @@ cd "$rust/lean"
 check_generated
 export MATHLIB_NO_CACHE_ON_UPDATE=1
 lake update
+cmp "$here/symcrust-manifest.json" lake-manifest.json
 lake exe cache get Symcrust/Code/Funs.lean
 lake --log-level=error build Symcrust.Code.Funs
 lake env lean "$here/CheckExtraction.lean"

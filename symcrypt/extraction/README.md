@@ -8,6 +8,13 @@ The [normal proof build](../README.md#build) uses
 diff contains the changes in `Types.lean` and `Funs.lean` produced by Aeneas.
 Both paths check the same SHA-256 hashes before compiling.
 
+Preparation installs the [SymCRust Lake manifest](symcrust-manifest.json)
+alongside the Lean toolchain from the pinned Aeneas backend. Lake reads this
+manifest when updating the bridge. To refresh it after changing Aeneas, run
+`MATHLIB_NO_CACHE_ON_UPDATE=1 lake update` in the prepared
+`SymCrypt/SymCRust/lean/` directory and copy its `lake-manifest.json` here as
+`symcrust-manifest.json`. The Rust extraction checks that Lake reproduces it.
+
 To generate these files from Rust instead, run
 
 ```sh

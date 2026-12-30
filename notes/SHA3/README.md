@@ -6,7 +6,7 @@ The source inventory covers 21 files from `proof/` and
 separate from that inventory. The [SymCrypt Rust proofs](../../symcrypt/README.md)
 import this sponge from a separate Lake package on the same Lean toolchain.
 
-For the general method see [Transferring EasyCrypt developments to Gaudí](https://github.com/dominique-unruh/gaudis-crypt/blob/cd424b0d4d367c3c3a0ea3efa8636e7bf0807321/.agents/skills/ec-transfer/SKILL.md).
+For the general method see [Transferring EasyCrypt developments to Gaudí](https://github.com/dominique-unruh/gaudis-crypt/blob/d04eacc3cdae74d2deb4db0cc4bebf8044f24ba1/.agents/skills/ec-transfer/SKILL.md).
 It includes a small example in both languages and a tactic index. This directory
 covers the translation of SHA-3.
 

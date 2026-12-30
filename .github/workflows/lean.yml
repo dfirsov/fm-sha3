@@ -38,6 +38,10 @@ jobs:
           auto-config: false
           use-mathlib-cache: false
           build: false
+      - name: Check that refreshing the parent preserves the bridge toolchain and dependencies
+        run: |
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake update fm-sha3
+          git diff --exit-code -- lean-toolchain lake-manifest.json
       - run: lake exe cache get GaudiSymcrypt.lean
       - run: lake --log-level=error build
       - run: lake env lean extraction/CheckExtraction.lean
