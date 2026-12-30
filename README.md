@@ -38,6 +38,10 @@ lake build
 lake env lean scripts/CheckProofs.lean
 ```
 
+To [regenerate and check the Rust definitions on Lean 4.37.1](symcrypt/extraction/README.md),
+run `./symcrypt/extraction/run.sh` from the repository root. The extraction
+and the 4.31.0 correctness proofs are independent builds.
+
 ## Read the results
 
 | File | What it establishes |

@@ -1,0 +1,166 @@
+diff --git a/SymCRust/lean/Intrinsics/Axioms/Aarch64/Aes.lean b/SymCRust/lean/Intrinsics/Axioms/Aarch64/Aes.lean
+index 6c1b32f..29fb416 100644
+--- a/SymCRust/lean/Intrinsics/Axioms/Aarch64/Aes.lean
++++ b/SymCRust/lean/Intrinsics/Axioms/Aarch64/Aes.lean
+@@ -92,8 +92,9 @@ theorem neonToAesBlock_aesBlockToNeon (b : AES.Block) :
+ @[simp]
+ theorem aesBlockToNeon_neonToAesBlock (a : uint8x16_t) :
+   aesBlockToNeon (neonToAesBlock a) = a := by
+-  apply Vector.ext; intro i hi
+-  simp only [neonToAesBlock, aesBlockToNeon, Vector.getElem_map]
++  unfold neonToAesBlock aesBlockToNeon
++  erw [Vector.map_map]
++  exact Vector.map_id a
+
+ /-! ### Phase-B bridge: `neonToAesBlock` factored through the `u8x16` lane view
+
+diff --git a/SymCRust/lean/Intrinsics/Simd.lean b/SymCRust/lean/Intrinsics/Simd.lean
+index a0c52fc..3f2cc4a 100644
+--- a/SymCRust/lean/Intrinsics/Simd.lean
++++ b/SymCRust/lean/Intrinsics/Simd.lean
+@@ -143,7 +143,7 @@ def Std.Array.ofFn {α : Type} {n : Usize}
+ @[simp] theorem Std.Array.getElem_ofFn {α : Type} {n : Usize}
+     (f : Fin n.val → α) (k : ℕ) (hk : k < n.val) :
+     (Std.Array.ofFn f)[k] = f ⟨k, hk⟩ := by
+-  grind [Std.Array.ofFn, Std.Array.make, _root_.Array.toList_ofFn]
++  grind [Std.Array.ofFn, Std.Array.make_val, _root_.Array.toList_ofFn]
+
+ /-- `(Array.repeat n x)[k] = x` -/
+ @[simp] theorem Std.Array.getElem_repeat {α : Type} (n : Usize) (x : α)
+@@ -167,12 +167,12 @@ theorem Std.Array.getElem_repeat_eq {α : Type} {n : Usize} {x y : α} {k : Nat}
+     `Array.bv` to talk about the bit-packing of a loaded window. -/
+ def Aeneas.Std.Slice.subArray {α : Type} (s : Aeneas.Std.Slice α) (at1 n : Usize)
+     (h : at1.val + n.val ≤ s.length) : Aeneas.Std.Array α n :=
+-  ⟨s.val.slice at1.val (at1.val + n.val), by
+-    rw [List.slice_length]; have hs : s.length = s.val.length := rfl; omega⟩
++  .from (s.val.slice at1.val (at1.val + n.val)) (by
++    rw [List.slice_length]; have hs : s.length = s.val.length := rfl; omega)
+
+ @[simp] theorem Aeneas.Std.Slice.subArray_val {α : Type} (s : Aeneas.Std.Slice α)
+     (at1 n : Usize) (h : at1.val + n.val ≤ s.length) :
+-    (s.subArray at1 n h).val = s.val.slice at1.val (at1.val + n.val) := rfl
++    (s.subArray at1 n h).val = s.val.slice at1.val (at1.val + n.val) := by simp only [subArray, Array.from_val]
+
+ -- ╔══════════════════════════════════════════════════════════════════════════╗
+ -- ║  LAYER 1 — BitVec split / concat                                       ║
+@@ -346,8 +346,8 @@ def Aeneas.Std.Array.bv {t : Type} {k : Nat} {n : Usize}
+
+ @[simp] theorem Std.Array.ofFn_eta {α : Type} {n : Usize}
+     (a : Array α n) : Std.Array.ofFn (fun i => a[i.val]) = a := by
+-  apply Subtype.ext
+-  simp only [Std.Array.ofFn, Std.Array.make, _root_.Array.toList_ofFn]
++  apply Std.Array.ext
++  simp only [Std.Array.ofFn, Std.Array.make_val, _root_.Array.toList_ofFn]
+   apply List.ext_getElem (by rw [List.length_ofFn, a.property])
+   intro i h1 h2; rw [List.getElem_ofFn]; rfl
+
+@@ -659,11 +659,11 @@ theorem U32_from_le_bytes_bv (a : Array U8 4#usize) :
+ /-- **u32 → [u8; 4] preserves the bits**: packing `to_le_bytes x` recovers `x.bv`.
+     (Bits confined to `Array_bv_eq_fromLEBytes` + library `fromLEBytes_toLEBytes`.) -/
+ theorem U32_to_le_bytes_bv (x : U32) : (core.num.U32.to_le_bytes x).bv (·.bv) = x.bv := by
+-  have key : List.map U8.bv (List.map UScalar.mk x.bv.toLEBytes) = x.bv.toLEBytes := by
+-    simp [List.map_map]
++  have key : List.map U8.bv (core.num.U32.to_le_bytes x).val = x.bv.toLEBytes := by
++    simp [core.num.U32.to_le_bytes, List.map_map]
+   rw [Array_bv_eq_fromLEBytes]
+   apply BitVec.eq_of_getLsbD_eq; intro j hj
+-  simp only [BitVec.getLsbD_cast, core.num.U32.to_le_bytes]
++  simp only [BitVec.getLsbD_cast]
+   rw [fromLEBytes_congr key]
+   simp only [BitVec.getLsbD_cast]
+   rw [BitVec.fromLEBytes_toLEBytes (by decide)]
+@@ -683,11 +683,11 @@ theorem U64_from_le_bytes_bv (a : Array U8 8#usize) :
+
+ /-- **u16 → [u8; 2] preserves the bits.** -/
+ theorem U16_to_le_bytes_bv (x : U16) : (core.num.U16.to_le_bytes x).bv (·.bv) = x.bv := by
+-  have key : List.map U8.bv (List.map UScalar.mk x.bv.toLEBytes) = x.bv.toLEBytes := by
+-    simp [List.map_map]
++  have key : List.map U8.bv (core.num.U16.to_le_bytes x).val = x.bv.toLEBytes := by
++    simp [core.num.U16.to_le_bytes, List.map_map]
+   rw [Array_bv_eq_fromLEBytes]
+   apply BitVec.eq_of_getLsbD_eq; intro j hj
+-  simp only [BitVec.getLsbD_cast, core.num.U16.to_le_bytes]
++  simp only [BitVec.getLsbD_cast]
+   rw [fromLEBytes_congr key]
+   simp only [BitVec.getLsbD_cast]
+   rw [BitVec.fromLEBytes_toLEBytes (by decide)]
+@@ -695,11 +695,11 @@ theorem U16_to_le_bytes_bv (x : U16) : (core.num.U16.to_le_bytes x).bv (·.bv) =
+
+ /-- **u64 → [u8; 8] preserves the bits.** -/
+ theorem U64_to_le_bytes_bv (x : U64) : (core.num.U64.to_le_bytes x).bv (·.bv) = x.bv := by
+-  have key : List.map U8.bv (List.map UScalar.mk x.bv.toLEBytes) = x.bv.toLEBytes := by
+-    simp [List.map_map]
++  have key : List.map U8.bv (core.num.U64.to_le_bytes x).val = x.bv.toLEBytes := by
++    simp [core.num.U64.to_le_bytes, List.map_map]
+   rw [Array_bv_eq_fromLEBytes]
+   apply BitVec.eq_of_getLsbD_eq; intro j hj
+-  simp only [BitVec.getLsbD_cast, core.num.U64.to_le_bytes]
++  simp only [BitVec.getLsbD_cast]
+   rw [fromLEBytes_congr key]
+   simp only [BitVec.getLsbD_cast]
+   rw [BitVec.fromLEBytes_toLEBytes (by decide)]
+diff --git a/SymCRust/lean/Spec/AES/ArrayBridge.lean b/SymCRust/lean/Spec/AES/ArrayBridge.lean
+index 44bcc27..df30da1 100644
+--- a/SymCRust/lean/Spec/AES/ArrayBridge.lean
++++ b/SymCRust/lean/Spec/AES/ArrayBridge.lean
+@@ -23,7 +23,7 @@ theorem arrayToAesBlock_index (tag : Array Std.U8 16#usize) (i : Nat) (hi : i <
+
+ /-- Convert a spec `AES.Block` back to an `Array U8 16`. Inverse of `arrayToAesBlock`. -/
+ def aesBlockToArray (b : AES.Block) : Array Std.U8 16#usize :=
+-  ⟨(_root_.Array.ofFn fun (i : Fin 16) => (⟨b[i.val]⟩ : Std.U8)).toList, by simp⟩
++  Std.Array.from (_root_.Array.ofFn fun (i : Fin 16) => (⟨b[i.val]⟩ : Std.U8)).toList (by simp)
+
+ -- UScalar eta: reconstructing from .bv gives back the original
+ @[simp] private theorem UScalar.eta {ty : UScalarTy} (x : UScalar ty) :
+@@ -34,8 +34,8 @@ def aesBlockToArray (b : AES.Block) : Array Std.U8 16#usize :=
+ theorem aesBlockToArray_arrayToAesBlock (a : Std.Array U8 16#usize) :
+     aesBlockToArray (arrayToAesBlock a) = a := by
+   simp only [aesBlockToArray, arrayToAesBlock]
+-  apply Subtype.ext
+-  simp only [Vector.getElem_ofFn, _root_.Array.toList_ofFn, UScalar.eta]
++  apply Std.Array.ext
++  simp only [Std.Array.from_val, Vector.getElem_ofFn, _root_.Array.toList_ofFn, UScalar.eta]
+   apply List.ext_getElem
+   · simp [a.property]
+   · intro i h1 h2
+@@ -48,7 +48,7 @@ theorem arrayToAesBlock_aesBlockToArray (b : AES.Block) :
+   simp only [arrayToAesBlock, aesBlockToArray]
+   apply Vector.ext
+   intro i hi
+-  simp only [Vector.getElem_ofFn, _root_.Array.toList_ofFn, List.getElem_ofFn]
++  simp only [Std.Array.from_val, Vector.getElem_ofFn, _root_.Array.toList_ofFn, List.getElem_ofFn]
+
+ /-- Byte-wise XOR of two AES blocks (FIPS-197 §5.1.4 `AddRoundKey`). -/
+ def blockXor (a b : AES.Block) : AES.Block :=
+diff --git a/SymCRust/lean/Symcrust/Code/FunsExternal.lean b/SymCRust/lean/Symcrust/Code/FunsExternal.lean
+index 809fba1..e7c32ed 100644
+--- a/SymCRust/lean/Symcrust/Code/FunsExternal.lean
++++ b/SymCRust/lean/Symcrust/Code/FunsExternal.lean
+@@ -22,6 +22,27 @@ set_option maxHeartbeats 1000000
+ set_option maxRecDepth 2048
+ open symcrust
+
++/-- Rust's derived Debug formatter for C-like enums. Select the variant at the
++given UTF-8 byte offset and delegate to Aeneas's model of Formatter.write_str.
++Rust's get(start..).unwrap() panics on an invalid offset or a continuation byte. -/
++@[rust_fun "core::fmt::{core::fmt::Formatter<'a>}::debug_c_like_enum_write_str"]
++def Aeneas.Std.core.fmt.Formatter.debug_c_like_enum_write_str
++    (fmt : core.fmt.Formatter) (names : Str) (start : Std.Usize) :
++    Result (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
++  let bytes : Slice U8 := names
++  let suffix := bytes.val.drop start.val
++  if start.val > bytes.val.length ||
++      suffix.head?.any (fun b => 128 ≤ b.val && b.val < 192) then
++    .fail .panic
++  else
++    let variantBytes := suffix.takeWhile (fun b => b.val != 32)
++    have h : variantBytes.length ≤ Usize.max := by
++      calc
++        variantBytes.length ≤ suffix.length := (List.takeWhile_prefix _).length_le
++        _ ≤ bytes.val.length := by simp [suffix]
++        _ ≤ Usize.max := bytes.property
++    core.fmt.Formatter.write_str fmt (Slice.from variantBytes h)
++
+ /-- [symcrust::common::try_new_box_zeroed]:
+     Source: 'src/common.rs', lines 322:0-327:1
+     Visibility: public -/

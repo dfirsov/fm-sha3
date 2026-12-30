@@ -25,6 +25,12 @@ Use `import GaudiSymcrypt` in this package. The declarations retain the namespac
 revision. The [root package](../README.md) builds independently with Lean 4.37.1.
 The two builds do not link their Lean declarations across toolchains.
 
+## Regenerate the Rust definitions
+
+[Extraction on Lean 4.37.1](extraction/README.md) runs Charon and Aeneas on
+the pinned Rust source and checks the regenerated SHA-3 and SHAKE definitions.
+The proofs below use the original Lean 4.31.0 extraction.
+
 ## Proofs
 
 | File | Result |
