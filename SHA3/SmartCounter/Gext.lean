@@ -358,7 +358,7 @@ set_option ec.strict true
 
 section
 
-declare module D <: DISTINGUISHER {-G1, -G2, -FRO.m, -C.c, -C.queries}
+declare module D <: DISTINGUISHER {-G1Vars, -FRO.m, -C.c, -C.queries}
 
 set_option maxHeartbeats 8000000 in
 -- one declaration: EC's call over three oracles, the eleven-variable invariant
@@ -767,7 +767,7 @@ module Gext (D : DISTINGUISHER) {
 
 section EXT
 
-declare module D <: DISTINGUISHER {-C.c, -C.queries, -PF, -G1, -G2, -Perm, -ROhandle.RO.m, -Redo,
+declare module D <: DISTINGUISHER {-C.c, -C.queries, -PF, -G1Vars, -Perm, -ROhandle.RO.m, -Redo,
   -ReSample.count}
 
 def inv_lt (m2 mi2 : smap) (c1 : ℤ) (Fm2 : handles) (count2 : ℤ) : Prop :=
@@ -1351,8 +1351,8 @@ modules of `Gcol` and `ConcreteF` (fresh in EC) that `Pr_G1col` and `Real_G1` ex
 section REAL
 
 noncomputable abbrev extendedGameVars : Finset VariableName := by
-  ec_region C.c, C.queries, PF, G1, G2, Perm, ROhandle.RO.m, Redo, ReSample.count, F.RO,
-    ROhandle.RO, Gcol0.Gcol.sample_c, ConcreteF1.Switching.DBounder, ConcreteF1.Switching.ARP,
+  ec_region C.c, C.queries, PF, G1Vars, Perm, ROhandle.RO.m, Redo, ReSample.count, F.RO,
+    ROhandle.RO, Gcol0.Gcol.sample_c, ConcreteF1.Switching.DBounder.FBounder.c, ConcreteF1.Switching.ARP,
     ConcreteF1.Switching.PRPi.PRPi
 
 variable (D : DISTINGUISHER) [Module.Declared D extendedGameVars]

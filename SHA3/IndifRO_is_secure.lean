@@ -193,11 +193,11 @@ module DPre (A : AdvPreimage) using (F : DFUNCTIONALITY, P : DPRIMITIVE) : DistR
 
 section Preimage
 
-declare module A <: AdvPreimage {-Bounder, -SRO.RO.RO, -SRO.RO.FRO, -DPre}
+declare module A <: AdvPreimage {-Bounder, -SRO.RO.RO, -SRO.RO.FRO, -DPre.h}
 
 section
-declare module «C» <: CONSTRUCTION {-A, -Bounder, -DPre}
-declare module P <: PRIMITIVE {-«C», -A, -Bounder, -DPre}
+declare module «C» <: CONSTRUCTION {-A, -Bounder, -DPre.h}
+declare module P <: PRIMITIVE {-«C», -A, -Bounder, -DPre.h}
 
 set_option maxHeartbeats 1000000 in -- one declaration: EC's two `have`s, their `byequiv`s
 /-- EC's `preimage_resistant_if_indifferentiable (C <: CONSTRUCTION{-A, -Bounder, -DPre})
@@ -205,7 +205,7 @@ set_option maxHeartbeats 1000000 in -- one declaration: EC's two `have`s, their 
 theorem preimage_resistant_if_indifferentiable [Countable f_in] (m : VariableAssignment)
     (hash : f_out) :
     DPre.h.get m = hash →
-    (∃ (S <: SIMULATOR {-Bounder, -A, -DPre}),
+    (∃ (S <: SIMULATOR {-Bounder, -A, -DPre.h}),
       (∀ (F <: FUNCTIONALITY), islossless F.f → islossless S(F).init) ∧
       |Pr[ GReal(«C», P, DPre(A)).main () @ &m : §res ] -
         Pr[ GIdeal(RO, S, DPre(A)).main () @ &m : §res ]| ≤ bound) →
@@ -254,12 +254,12 @@ section SecondPreimage
 -- EC: `{-Bounder, -SRO.RO.RO, -SRO.RO.FRO, -D2Pre}`; `SRO`'s section-local modules' variables are
 -- fresh in EC, here a restriction (as in `SecureRO`'s section)
 declare module A <: AdvSecondPreimage
-  {-Bounder, -SRO.RO.RO, -SRO.RO.FRO, -D2Pre, -SRO.SecondPreimage.SecondPreimage2,
-   -SRO.SecondPreimage.D1}
+  {-Bounder, -SRO.RO.RO, -SRO.RO.FRO, -D2Pre.m2, -SRO.SecondPreimage.SecondPreimage2,
+   -SRO.SecondPreimage.D1.m1}
 
 section
-declare module «C» <: CONSTRUCTION {-A, -Bounder, -D2Pre}
-declare module P <: PRIMITIVE {-«C», -A, -Bounder, -D2Pre}
+declare module «C» <: CONSTRUCTION {-A, -Bounder, -D2Pre.m2}
+declare module P <: PRIMITIVE {-«C», -A, -Bounder, -D2Pre.m2}
 
 set_option maxHeartbeats 1000000 in -- one declaration: EC's two `have`s, their `byequiv`s
 /-- EC's `second_preimage_resistant_if_indifferentiable (C <: CONSTRUCTION{-A, -Bounder, -D2Pre})
@@ -267,7 +267,7 @@ set_option maxHeartbeats 1000000 in -- one declaration: EC's two `have`s, their 
 theorem second_preimage_resistant_if_indifferentiable [Countable f_in] [Countable f_out]
     (m : VariableAssignment) (mess : f_in) :
     D2Pre.m2.get m = mess →
-    (∃ (S <: SIMULATOR {-Bounder, -A, -D2Pre}),
+    (∃ (S <: SIMULATOR {-Bounder, -A, -D2Pre.m2}),
       (∀ (F <: FUNCTIONALITY), islossless F.f → islossless S(F).init) ∧
       |Pr[ GReal(«C», P, D2Pre(A)).main () @ &m : §res ] -
         Pr[ GIdeal(RO, S, D2Pre(A)).main () @ &m : §res ]| ≤ bound) →

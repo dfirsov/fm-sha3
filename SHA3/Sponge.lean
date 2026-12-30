@@ -517,7 +517,7 @@ set_option hygiene false in
 section
 
 -- (the local clone `ERO`'s variables are fresh for `D` in EC; here `D`'s restriction names them)
-declare module D <: HYBRID_IRO_DIST {-HybridIROEager, -HybridIROLazy, -ERO.RO.m, -ERO.FRO.m}
+declare module D <: HYBRID_IRO_DIST {-HybridIROEager.mp, -HybridIROLazy.mp, -ERO.RO.m, -ERO.FRO.m}
 
 module EROExper using (O : ERO.RO_T, D : ERO.RO_Distinguisher) {
   proc main () : Bool {
@@ -788,7 +788,7 @@ end
 Pr[HybridIROExper(HybridIROEager, D).main() @ &m : res]`; the local clone `ERO`'s variables in
 `D`'s restriction (fresh in EC). -/
 theorem HybridIROExper_Lazy_Eager :
-    ∀ (D <: HYBRID_IRO_DIST {-HybridIROEager, -HybridIROLazy, -ERO.RO.m, -ERO.FRO.m}),
+    ∀ (D <: HYBRID_IRO_DIST {-HybridIROEager.mp, -HybridIROLazy.mp, -ERO.RO.m, -ERO.FRO.m}),
     Module.DependsOnlyOn D HYBRID_IRO.f.utilities.accessorModule →
     ∀ m : VariableAssignment,
     Pr[ HybridIROExper(HybridIROLazy, D).main () @ &m : §res ] =

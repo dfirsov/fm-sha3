@@ -4233,9 +4233,9 @@ theorem dstate1E_toReal (x : state) :
 -- their sections or defined after `D`'s restriction is checked)
 noncomputable abbrev comparisonGameVars : Finset VariableName := by
   ec_region SLCommon.C, C, Perm, SLCommon.Redo, SLCommon.F.RO, SLCommon.F.FRO.m, S, BIRO.IRO,
-    BIRO2.IRO, F2.RO, F2.FRO.m, Gext.Gcol0.Handle0.G1, Gext.G2, Gext.Gcol0.Handle0.ConcreteF1.PF,
+    BIRO2.IRO, F2.RO, F2.FRO.m, Gext.Gcol0.Handle0.G1Vars, Gext.Gcol0.Handle0.ConcreteF1.PF,
     Gext.Gcol0.Handle0.ROhandle.FRO.m, Gext.Gcol0.Handle0.ROhandle.RO, Gext.ReSample.count,
-    Gext.Gcol0.Gcol.sample_c, Gext.Gcol0.Handle0.ConcreteF1.Switching.DBounder,
+    Gext.Gcol0.Gcol.sample_c, Gext.Gcol0.Handle0.ConcreteF1.Switching.DBounder.FBounder.c,
     Gext.Gcol0.Handle0.ConcreteF1.Switching.ARP, Gext.Gcol0.Handle0.ConcreteF1.Switching.PRPi.PRPi
 
 variable (D : DISTINGUISHER) [Module.Declared D comparisonGameVars]
@@ -5062,10 +5062,10 @@ section Real_Ideal
 noncomputable abbrev simulationGameVars : Finset VariableName := by
   ec_region SLCommon.C, C, Perm, SLCommon.Redo, SLCommon.F.RO, SLCommon.F.FRO.m, S, BIRO.IRO,
     BIRO2.IRO, F2.RO, F2.FRO.m, Simulator, Simplify_Simulator.IRO2.RO.m,
-    Simplify_Simulator.IRO2.FRO.m, Gext.Gcol0.Handle0.G1, Gext.G2,
+    Simplify_Simulator.IRO2.FRO.m, Gext.Gcol0.Handle0.G1Vars,
     Gext.Gcol0.Handle0.ConcreteF1.PF, Gext.Gcol0.Handle0.ROhandle.FRO.m,
     Gext.Gcol0.Handle0.ROhandle.RO, Gext.ReSample.count, Gext.Gcol0.Gcol.sample_c,
-    Gext.Gcol0.Handle0.ConcreteF1.Switching.DBounder, Gext.Gcol0.Handle0.ConcreteF1.Switching.ARP,
+    Gext.Gcol0.Handle0.ConcreteF1.Switching.DBounder.FBounder.c, Gext.Gcol0.Handle0.ConcreteF1.Switching.ARP,
     Gext.Gcol0.Handle0.ConcreteF1.Switching.PRPi.PRPi
 
 variable (D : DISTINGUISHER) [Module.Declared D simulationGameVars]

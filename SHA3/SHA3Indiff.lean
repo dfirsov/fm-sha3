@@ -257,15 +257,15 @@ section
 -- (after EC's list: the modules of the files `security` goes through, fresh for `Dist` in EC,
 -- where they are local to their sections or defined after `Dist`'s restriction is checked)
 noncomputable abbrev indiffGameVars : Finset VariableName := by
-  ec_region Perm, Gconcl_list.SimLast, IRO, Cntr, BlockSponge.BIRO.IRO, Simulator, BlockSponge.C,
+  ec_region Perm, IRO, Cntr, BlockSponge.BIRO.IRO, Simulator, BlockSponge.C,
     Gconcl.S, SLCommon.F.RO, SLCommon.F.FRO, SLCommon.Redo, SLCommon.C, Gconcl_list.BIRO2.IRO,
     Gconcl_list.F2.RO, Gconcl_list.F2.FRO, Gconcl_list.Simulator,
     Sponge.HybridIRO.HybridIROLazy.mp, Sponge.HybridIRO.HybridIROEager.mp,
     Sponge.HybridIRO.ERO.RO.m, Sponge.HybridIRO.ERO.FRO.m,
     Gconcl_list.Simplify_Simulator.IRO2.RO.m, Gconcl_list.Simplify_Simulator.IRO2.FRO.m,
-    Gext.Gcol0.Handle0.G1, Gext.G2, Gext.Gcol0.Handle0.ConcreteF1.PF,
+    Gext.Gcol0.Handle0.G1Vars, Gext.Gcol0.Handle0.ConcreteF1.PF,
     Gext.Gcol0.Handle0.ROhandle.FRO.m, Gext.Gcol0.Handle0.ROhandle.RO, Gext.ReSample.count,
-    Gext.Gcol0.Gcol.sample_c, Gext.Gcol0.Handle0.ConcreteF1.Switching.DBounder,
+    Gext.Gcol0.Gcol.sample_c, Gext.Gcol0.Handle0.ConcreteF1.Switching.DBounder.FBounder.c,
     Gext.Gcol0.Handle0.ConcreteF1.Switching.ARP, Gext.Gcol0.Handle0.ConcreteF1.Switching.PRPi.PRPi
 
 variable (Dist : DISTINGUISHER) [Module.Declared Dist indiffGameVars]

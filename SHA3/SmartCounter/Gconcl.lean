@@ -268,7 +268,7 @@ open GaudisCrypt.SHA3.Gext (G2 G2.M G2.S Eager Eager.main2 RRO)
 
 section
 
-declare module D <: DISTINGUISHER {-C, -Perm, -F.RO, -F.FRO, -S.m, -S.mi, -S.paths, -Redo, -G1,
+declare module D <: DISTINGUISHER {-C, -Perm, -F.RO, -F.FRO, -S.m, -S.mi, -S.paths, -Redo, -G1Vars,
   -FRO.m}
 
 set_option maxHeartbeats 8000000 in
@@ -616,8 +616,8 @@ that `Real_G2` excludes. -/
 section REAL
 
 noncomputable abbrev conclusionGameVars : Finset VariableName := by
-  ec_region C, Perm, F.RO, F.FRO, S.m, S.mi, S.paths, Redo, G1, G2, PF, FRO.m, ROhandle.RO,
-    Gext.ReSample.count, Gext.Gcol0.Gcol.sample_c, ConcreteF1.Switching.DBounder,
+  ec_region C, Perm, F.RO, F.FRO, S.m, S.mi, S.paths, Redo, G1Vars, PF, FRO.m, ROhandle.RO,
+    Gext.ReSample.count, Gext.Gcol0.Gcol.sample_c, ConcreteF1.Switching.DBounder.FBounder.c,
     ConcreteF1.Switching.ARP, ConcreteF1.Switching.PRPi.PRPi
 
 variable (D : DISTINGUISHER) [Module.Declared D conclusionGameVars]

@@ -238,6 +238,11 @@ module G1 (D : DISTINGUISHER) {
   };
 }
 
+-- The state shared by all G1(D) instances. G2 uses a subset of this state.
+noncomputable abbrev G1Vars : Finset VariableName := by
+  ec_region F.RO.m, G1.m, G1.mi, G1.mh, G1.mhi, G1.bext, G1.bcol, C.queries,
+    FRO.m, G1.paths, G1.chandle
+
 /-! ## The invariant
 
 The state of `CF` contains the map `PF.m` (the primitive's map) and `Redo.prefixes` (all the prefix
@@ -4035,7 +4040,7 @@ section AUX
 -- (`Real_G1` uses `ConcreteF`'s `Real_Concrete`, whose `D` stays outside the section's local
 -- `clone Strong_RP_RF as Switching`: in EC a local clone is fresh, here its modules are named)
 noncomputable abbrev handleGameVars : Finset VariableName := by
-  ec_region PF, F.RO, ROhandle.RO, G1, Redo, C, Perm, ConcreteF1.Switching.DBounder,
+  ec_region PF, F.RO, ROhandle.RO, G1Vars, Redo, C, Perm, ConcreteF1.Switching.DBounder.FBounder.c,
     ConcreteF1.Switching.ARP, ConcreteF1.Switching.PRPi.PRPi
 
 variable (D : DISTINGUISHER) [Module.Declared D handleGameVars]

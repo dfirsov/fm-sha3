@@ -397,7 +397,7 @@ section SecondPreimageSection
 
 -- EC: `{-Bounder, -RO, -FRO}`; the local modules' variables are fresh in EC, here a restriction
 declare module A <: AdvSecondPreimage
-  {-Bounder, -RO, -FRO, -SecondPreimage.SecondPreimage2, -SecondPreimage.D1}
+  {-Bounder, -RO, -FRO, -SecondPreimage.SecondPreimage2, -SecondPreimage.D1.m1}
 
 set_option maxHeartbeats 2000000 in -- one declaration: EC's `have`s, its `byphoare`, its `fel`
 open SecondPreimage in

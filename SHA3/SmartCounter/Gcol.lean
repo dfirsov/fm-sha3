@@ -244,7 +244,7 @@ module Gcol (D : DISTINGUISHER) {
 
 section PROOF
 
-declare module D <: DISTINGUISHER {-C, -PF, -G1, -Gcol.sample_c}
+declare module D <: DISTINGUISHER {-C, -PF, -G1Vars, -Gcol.sample_c}
 
 -- EC's `declare axiom D_ll`
 variable (D_ll : ∀ (F <: DFUNCTIONALITY {-D}), ∀ (P <: DPRIMITIVE {-D}),

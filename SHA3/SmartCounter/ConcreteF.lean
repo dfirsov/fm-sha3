@@ -448,7 +448,7 @@ section
 -- EC's `{-Perm, -C, -PF, -Redo}`, and the local clone's modules (declared after `D` in EC's
 -- section, so fresh for it: EC's freshness, as the pilots' `SecureRO`)
 noncomputable abbrev concreteGameVars : Finset VariableName := by
-  ec_region Perm, C, PF, Redo, DBounder, ARP, PRPi.PRPi
+  ec_region Perm, C, PF, Redo, DBounder.FBounder.c, ARP, PRPi.PRPi
 
 variable (D : DISTINGUISHER) [Module.Declared D concreteGameVars]
 
@@ -459,7 +459,7 @@ set_option maxHeartbeats 8000000 in
 -- one declaration: EC's call over three oracles, with the loops of `SqueezelessSponge`
 /-- EC's `local lemma DoubleBounding (P <: PRPSec.PRP {-D, -C, -DBounder, -Redo}) &m:
 Pr[PRPSec.IND(P,D').main() @ &m: res] = Pr[PRPSec.IND(P,DBounder(D')).main() @ &m: res]`. -/
-theorem DoubleBounding : ∀ (P <: Switching.PRPSec.PRP {-D, -C, -DBounder, -Redo}),
+theorem DoubleBounding : ∀ (P <: Switching.PRPSec.PRP {-D, -C, -DBounder.FBounder.c, -Redo}),
     ∀ m : VariableAssignment,
     Pr[ Switching.PRPSec.IND(P, D'.distinguish(D)).main () @ &m : §res ] =
       Pr[ Switching.PRPSec.IND(P, DBounder.distinguish(D'.distinguish(D))).main () @ &m : §res ] := by
