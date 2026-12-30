@@ -74,11 +74,12 @@ FIPS 202. -/
 theorem hash_eq (data : Slice U8) (result : Array U8 32#usize) :
     ∃ r, OneShotSha3.Insts.SymcrustHashOneShotHash.hash 136#u32 data result = ok r ∧
       r.val.map (·.bv) = sha3_256 data.val :=
-  WP.spec_imp_exists (hash_spec data result)
+  spec_success (hash_spec data result)
 
 /-- The value of a computation of Aeneas: its result, or a default if it fails. -/
-def value {α : Type} [Inhabited α] : Result α → α
-  | ok x => x
+noncomputable def value {α : Type} [Inhabited α] (r : Result α) : α :=
+  match r.match with
+  | .ok x => x
   | _ => default
 
 /-- **The Rust SHA3-256 as a function**: the bytes the extracted code returns on `data` (it
@@ -90,7 +91,7 @@ noncomputable def rustSha3_256 (data : Slice U8) : List (BitVec 8) :=
 /-- The Rust function is SHA3-256 of FIPS 202. -/
 theorem rustSha3_256_eq (data : Slice U8) : rustSha3_256 data = sha3_256 data.val := by
   obtain ⟨r, hr, h⟩ := hash_eq data (Array.repeat 32#usize 0#u8)
-  rw [rustSha3_256, hr]
+  rw [rustSha3_256, hr, value, Result.match.ok]
   exact h
 
 end GaudisCrypt.SHA3.Impl.Rust

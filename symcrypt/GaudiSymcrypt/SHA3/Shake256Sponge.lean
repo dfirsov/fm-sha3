@@ -46,8 +46,7 @@ theorem extractOutput_shake256 (data : List U8) (m : ℕ) :
   have hsmall : (4 : Nat) + 1 < 8 := by decide
   have hr : (0 : Nat) < 136 ∧ 8 * 136 < Spec.SHA3.b := by decide
   have hpad : (31#u8 : U8) = encodePadVal Spec.SHA3.xofSuffix hs := by
-    -- (SymCrypt's step, as in its proof: `decide` does not reduce the byte)
-    unfold encodePadVal Spec.SHA3.xofSuffix; native_decide
+    unfold encodePadVal Spec.SHA3.xofSuffix; decide +kernel
   let msg : Vector U8 data.length := ⟨data.toArray, by simp⟩
   have hbits : bytesU8ToBits msg = Spec.bytesToBits (specBytes data) := by
     unfold bytesU8ToBits
@@ -81,16 +80,16 @@ theorem xof_spec (R : Usize) (data out : Slice U8) :
 /-- **The Rust SHAKE256 as a function**: the bytes the extracted code writes into the buffer
 `out` on `data` (the buffer's length is the output length; its contents do not matter). -/
 noncomputable def rustShake256 (data out : Slice U8) : List (BitVec 8) :=
-  match OneShotShake.Insts.SymcrustHashOneShotXof.xof 0#usize 136#u32 data out with
-  | ok r => r.val.map (·.bv)
+  match Result.match (OneShotShake.Insts.SymcrustHashOneShotXof.xof 0#usize 136#u32 data out) with
+  | .ok r => r.val.map (·.bv)
   | _ => []
 
 /-- The Rust function is SHAKE256 of FIPS 202: it does not fail, and it returns the bytes of
 `Spec.SHA3.shake256`. -/
 theorem rustShake256_eq (data out : Slice U8) :
     rustShake256 data out = shake256 data.val out.length := by
-  obtain ⟨r, hr, h⟩ := WP.spec_imp_exists (xof_spec 0#usize data out)
-  rw [rustShake256, hr]
+  obtain ⟨r, hr, h⟩ := spec_success (xof_spec 0#usize data out)
+  rw [rustShake256, hr, Result.match.ok]
   exact h
 
 /-- The output of the Rust function, in bits, is the bit-level SHAKE256 of FIPS 202. -/

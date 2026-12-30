@@ -1,4 +1,4 @@
-import GaudisCrypt.Examples.SHA3.SpongeFun
+import SHA3.SpongeFun
 import GaudisCrypt.Lib.EC.BitWordNth
 import Spec.SHA3.Properties
 
@@ -7,7 +7,7 @@ import Spec.SHA3.Properties
 
 Two pure functions are compared here, with no program logic:
 
-* `SpongeFun.spongeFun p` (`Examples/SHA3/SpongeFun.lean`): what `Sponge(P).f`, the sponge of
+* `SpongeFun.spongeFun p` (`SHA3/SpongeFun.lean`): what `Sponge(P).f`, the sponge of
   the indifferentiability theorem, computes when its primitive computes `p`.  Its state is a
   block of `r` bits and a capacity of `c` bits; its input a list of bits.
 * `Spec.SHA3.SPONGE f R N d` (SymCrypt's Lean specification of FIPS 202, Algorithm 8): the
@@ -155,10 +155,10 @@ theorem enc_zero (hR : r = (R : ℤ)) (hC : c = 1600 - (R : ℤ)) (hRb : R < 160
   by_cases h : i < R
   · rw [enc_getElem_lt hR hRb _ i h]
     change (List.replicate _ false)[i]'_ = false
-    simp
+    apply List.getElem_replicate
   · rw [enc_getElem_ge hR hC _ i (by omega) hi]
     change (List.replicate _ false)[i - R]'_ = false
-    simp
+    apply List.getElem_replicate
 
 omit [BlockSponge.Params] in
 /-- Adding a block to the state's block is the exclusive or with the block, zero-extended. -/

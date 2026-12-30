@@ -31,6 +31,7 @@ jobs:
         working-directory: symcrypt
     steps:
       - uses: actions/checkout@v4
+      - run: ./extraction/run.sh --prepare
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: symcrypt
@@ -38,5 +39,6 @@ jobs:
           use-mathlib-cache: false
           build: false
       - run: lake exe cache get GaudiSymcrypt.lean
-      - run: lake build
+      - run: lake --log-level=error build
+      - run: lake env lean extraction/CheckExtraction.lean
       - run: lake env lean scripts/CheckProofs.lean

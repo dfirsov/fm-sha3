@@ -2,6 +2,7 @@ name = "gaudi-symcrypt"
 version = "0.1.0"
 keywords = ["math", "cryptography", "formalization"]
 defaultTargets = ["GaudiSymcrypt"]
+allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -10,23 +11,16 @@ weak.linter.mathlibStandardSet = true
 # TODO: re-enable this (remove the line) once files have proper copyright headers
 weak.linter.style.header = false
 maxSynthPendingDepth = 3
+# Match the parent development when rewriting procedure signatures.
+backward.isDefEq.respectTransparency.types = false
 
 [[require]]
-name = "gaudis-crypt"
-git = "https://github.com/dominique-unruh/gaudis-crypt.git"
-rev = "98ff6bf767f76813659c80beadb215a80d6e876d"
-
-[[require]]
-name = "aeneas"
-git = "https://github.com/AeneasVerif/aeneas.git"
-rev = "74a460a2f80ecea481bbdf1a08f881633c3bb097"
-subDir = "backends/lean"
+name = "fm-sha3"
+path = ".."
 
 [[require]]
 name = "symcrust"
-git = "https://github.com/microsoft/SymCrypt.git"
-rev = "c2e575ace0ea4b6b7a4184c1f19b81d1d5b2b5be"
-subDir = "SymCRust/lean"
+path = ".lake/extract-437/SymCrypt/SymCRust/lean"
 
 [[lean_lib]]
 name = "GaudiSymcrypt"

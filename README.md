@@ -27,20 +27,23 @@ The module prefix is `SHA3.` and theorem names retain their `GaudisCrypt.SHA3.` 
 
 ### SymCrypt Rust proofs
 
-The [Rust proofs](symcrypt/README.md) use a separate Lake package on Lean 4.31.0
-with pinned versions of Gaudí, Aeneas and SymCrypt. Run these commands from
-the repository root to build and check them independently.
+The [Rust proofs](symcrypt/README.md) import this repository’s sponge and
+use the same Lean 4.37.1 toolchain and Gaudí revision. Their separate Lake
+package keeps Aeneas and SymCrypt out of the main SHA-3 dependency graph.
+From the repository root, run
 
 ```sh
 cd symcrypt
+./extraction/run.sh --prepare
 lake exe cache get GaudiSymcrypt.lean
-lake build
+lake --log-level=error build
+lake env lean extraction/CheckExtraction.lean
 lake env lean scripts/CheckProofs.lean
 ```
 
-To [regenerate and check the Rust definitions on Lean 4.37.1](symcrypt/extraction/README.md),
-run `./symcrypt/extraction/run.sh` from the repository root. The extraction
-and the 4.31.0 correctness proofs are independent builds.
+The preparation step reproduces the pinned Lean files without a Rust compiler.
+See [regenerating them from Rust](symcrypt/extraction/README.md) for the full
+Charon and Aeneas workflow.
 
 ## Read the results
 

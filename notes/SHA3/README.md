@@ -6,7 +6,7 @@ Standards: Indifferentiability of Sponge and Secure High-Assurance Implementatio
 SHA-3* (CCS 2019). The source inventory covers 21 files from `proof/` and
 `proof/smart_counter/`. The Jasmin implementation proofs under `SHA3/Impl/Jasmin/` are
 separate from that inventory. The [SymCrypt Rust proofs](../../symcrypt/README.md)
-use a separate Lake package on Lean 4.31.0. The inventory also excludes the unused `utils/DomainSeparation.eca`.
+import this sponge from a separate Lake package on the same Lean toolchain. The inventory also excludes the unused `utils/DomainSeparation.eca`.
 
 For the general method see [Transferring EasyCrypt developments to Gaudí](https://github.com/dominique-unruh/gaudis-crypt/blob/2e41ec7752bd40de24dfd5e3e9904ccfc5254aff/.agents/skills/ec-transfer/SKILL.md).
 It includes a small example in both languages and a tactic index. This directory

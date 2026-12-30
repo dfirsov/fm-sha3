@@ -1,6 +1,14 @@
 # Regenerate SymCrypt on Lean 4.37.1
 
-From the repository root, run
+## Two ways to prepare the bridge
+
+The [normal proof build](../README.md#build) uses
+`./symcrypt/extraction/run.sh --prepare` from the repository root. This applies
+[the generated diff](generated.patch) to the pinned SymCrypt checkout. The
+diff contains the changes in `Types.lean` and `Funs.lean` produced by Aeneas.
+Both paths check the same SHA-256 hashes before compiling.
+
+To generate these files from Rust instead, run
 
 ```sh
 ./symcrypt/extraction/run.sh
@@ -15,10 +23,12 @@ pinned revisions below.
 and SHAKE functions are definitions and rejects axiom dependencies outside
 `propext`, `Quot.sound`, `Classical.choice` and SymCrypt’s `common.wipe_slice`.
 
-This checks the translation and its Lean definitions. The handwritten
-correctness proofs still use the [Lean 4.31.0 package](../README.md).
+After extraction, follow the [bridge build](../README.md#build) starting
+with `lake exe cache get GaudiSymcrypt.lean` in `symcrypt/`. This compiles
+the handwritten SymCrypt proof dependencies and the five bridge files
+against the newly generated definitions.
 
-## Requirements
+## Requirements for regeneration from Rust
 
 Use a Linux x86-64 host with Git, Bash, Make, Python 3, a C/C++ toolchain,
 pkg-config, GMP development headers, rustup, opam 2 and elan on your PATH.
@@ -48,8 +58,16 @@ Aeneas uses `-use-lean-modules false` for compatibility with the handwritten
 external definitions. [The compatibility patch](lean437.patch) updates the
 SIMD and AES support libraries for the current array representation and
 provides Rust’s enum debug formatter using Aeneas’s formatter model.
-It leaves the Rust sources and generated `Types.lean` and `Funs.lean` untouched.
+[The proof patch](proofs.patch) adapts the SHA-3 and SHAKE proof dependencies
+to the new arrays, slice operations, step specifications and result type.
+It isolates the standard library lemmas used by these proofs and removes
+the optional upstream `SHA3` Lake alias so the parent project owns that
+module prefix. The Rust sources are unchanged. The build covers the
+dependencies of this bridge, including the SHA3-256 specification lemma
+in `Symcrust.Properties.MLKEM.Hash`. Other SymCrypt targets are outside its scope.
+The SymCrypt material in the patches is covered by the
+[Microsoft MIT license](LICENSE-SymCrypt.txt).
 
-Within the workspace, see `SymCrypt/SymCRust/symcrust.llbc` for Charon’s output
+After a full Rust extraction, see `SymCrypt/SymCRust/symcrust.llbc` for Charon’s output
 and `SymCrypt/SymCRust/lean/Symcrust/Code/` for the generated Lean files and
 `EXTRACTION.md` provenance record.

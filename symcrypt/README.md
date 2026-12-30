@@ -3,33 +3,33 @@
 This package relates Microsoft’s Rust implementation of SHA-3 and SHAKE to
 Gaudí’s sponge, using the FIPS 202 specification that ships with SymCrypt.
 The five proof files come from [Gaudí at 98ff6bf](https://github.com/dominique-unruh/gaudis-crypt/tree/98ff6bf767f76813659c80beadb215a80d6e876d/GaudisCrypt/Examples/SHA3/Impl/Rust).
-Only their local import paths changed.
+This port uses the result type of the current Aeneas backend and imports
+[`SHA3.SpongeFun`](../SHA3/SpongeFun.lean) directly from the parent package.
+The [Lake configuration](lakefile.toml) inherits the parent’s Gaudí revision.
+Both packages use Lean 4.37.1.
 
 ## Build
 
-Install [elan](https://github.com/leanprover/elan) and run the following commands
-from this directory.
+On Linux, install [elan](https://github.com/leanprover/elan), Bash, Git and
+`sha256sum`. Run these commands from `symcrypt/`.
 
 ```sh
+./extraction/run.sh --prepare
 lake exe cache get GaudiSymcrypt.lean
-lake build
+lake --log-level=error build
+lake env lean extraction/CheckExtraction.lean
 lake env lean scripts/CheckProofs.lean
 ```
 
-The [toolchain](lean-toolchain) selects Lean 4.31.0. The [Lake configuration](lakefile.toml)
-pins Gaudí, Aeneas and SymCrypt. SymCrypt includes the extracted Lean code, so
-building the proofs requires neither a Rust compiler nor the Aeneas executable.
+The preparation step checks out SymCrypt and Aeneas under
+`.lake/extract-437/`, applies the Lean compatibility patches and verifies
+the hashes of the extracted definitions. Repeat it after clearing `.lake/`.
+The [extraction guide](extraction/README.md) explains how to regenerate
+those same definitions directly from Rust. Both routes use the same proofs.
 
-Use `import GaudiSymcrypt` in this package. The declarations retain the namespace
-`GaudisCrypt.SHA3.Impl.Rust`. The bridge imports the sponge from the pinned Gaudí
-revision. The [root package](../README.md) builds independently with Lean 4.37.1.
-The two builds do not link their Lean declarations across toolchains.
-
-## Regenerate the Rust definitions
-
-[Extraction on Lean 4.37.1](extraction/README.md) runs Charon and Aeneas on
-the pinned Rust source and checks the regenerated SHA-3 and SHAKE definitions.
-The proofs below use the original Lean 4.31.0 extraction.
+Use `import GaudiSymcrypt` in this package. The declarations retain the
+namespace `GaudisCrypt.SHA3.Impl.Rust`. The bridge depends on the root
+project. Building the root project alone requires no SymCrypt checkout.
 
 ## Proofs
 
@@ -47,9 +47,11 @@ The two family theorems require a primitive that computes Keccak-f and matching
 rate and capacity parameters. They establish functional correctness. The
 ideal-permutation assumption used in security proofs remains separate.
 
-The Rust results rely on the Charon and Aeneas extraction, SymCrypt’s memory
-wipe operation and its specification, an opaque Aeneas formatter type, and
-native computation in Lean proofs. [CheckProofs.lean](scripts/CheckProofs.lean)
-checks that both family results are theorems, rejects a dependency on
-`sorryAx` and prints the full axiom lists. The root package’s stricter axiom
-check applies only to its own selected theorems.
+The Rust results rely on the Charon and Aeneas translation, SymCrypt’s
+memory wipe operation and its specification, and native computation in
+SymCrypt’s Lean proofs. The bridge checks its padding constants in the kernel.
+[CheckProofs.lean](scripts/CheckProofs.lean) audits seven theorems. It permits
+the standard logical axioms, the wipe operation and its specification, and
+native decision axioms from the upstream `Symcrust` and `Spec` modules.
+It rejects `sorryAx` and other unexpected dependencies. The root package
+retains its separate [axiom check](../scripts/CheckAxioms.lean).

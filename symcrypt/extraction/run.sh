@@ -2,6 +2,17 @@
 # Regenerate the upstream SymCRust verification target in a dedicated checkout.
 set -euo pipefail
 
+# --prepare materializes the exact same Lean files without requiring Rust or OCaml.
+prepare=false
+if [[ ${1:-} == --prepare ]]; then
+    prepare=true
+    shift
+fi
+if (( $# > 1 )) || [[ ${1:-} == -* ]]; then
+    echo "Usage: $0 [--prepare] [workspace]" >&2
+    exit 2
+fi
+
 here=$(cd "$(dirname "$0")" && pwd)
 work=${1:-"$here/../.lake/extract-437"}
 mkdir -p "$work"
@@ -10,13 +21,6 @@ aeneas="$work/aeneas"
 charon="$aeneas/charon"
 symcrypt="$work/SymCrypt"
 rust="$symcrypt/SymCRust"
-export OPAMROOT=${EXTRACT_OPAMROOT:-"$work/opam"}
-export RUSTUP_HOME=${EXTRACT_RUSTUP_HOME:-"$work/rustup"}
-export OPAMJOBS=${OPAMJOBS:-6}
-export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-6}
-export LEAN_NUM_THREADS=${LEAN_NUM_THREADS:-5}
-unset OPAMSWITCH OPAM_SWITCH_PREFIX OCAMLPATH CAML_LD_LIBRARY_PATH OCAML_TOPLEVEL_PATH
-
 checkout() {
     local path=$1 url=$2 revision=$3
     if [[ ! -e "$path" ]]; then
@@ -33,6 +37,38 @@ checkout() {
 
 checkout "$symcrypt" https://github.com/microsoft/SymCrypt.git c2e575ace0ea4b6b7a4184c1f19b81d1d5b2b5be
 checkout "$aeneas" https://github.com/AeneasVerif/aeneas.git 5a1b6eb7abc81e3ec82724c23a4b027d5b7c0a91
+apply_patch_once() {
+    local patch="$here/$1"
+    if ! git -C "$symcrypt" apply --reverse --check "$patch" 2>/dev/null; then
+        git -C "$symcrypt" apply "$patch"
+    fi
+}
+
+check_generated() {
+    (cd "$rust/lean/Symcrust/Code" && sha256sum --check "$here/generated.sha256")
+}
+
+# Apply handwritten compatibility changes only in the dedicated dependency.
+apply_patch_once lean437.patch
+apply_patch_once proofs.patch
+cp "$aeneas/backends/lean/lean-toolchain" "$rust/lean/lean-toolchain"
+cmp "$here/../../lean-toolchain" "$rust/lean/lean-toolchain"
+cmp "$here/../lean-toolchain" "$rust/lean/lean-toolchain"
+
+if [[ $prepare == true ]]; then
+    apply_patch_once generated.patch
+    check_generated
+    echo "Prepared the Lean dependencies in $work"
+    exit 0
+fi
+
+export OPAMROOT=${EXTRACT_OPAMROOT:-"$work/opam"}
+export RUSTUP_HOME=${EXTRACT_RUSTUP_HOME:-"$work/rustup"}
+export OPAMJOBS=${OPAMJOBS:-6}
+export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-6}
+export LEAN_NUM_THREADS=${LEAN_NUM_THREADS:-5}
+unset OPAMSWITCH OPAM_SWITCH_PREFIX OCAMLPATH CAML_LD_LIBRARY_PATH OCAML_TOPLEVEL_PATH
+
 checkout "$charon" https://github.com/AeneasVerif/charon.git "$(tail -1 "$aeneas/charon-pin")"
 git -C "$charon" submodule update --init --recursive
 git -C "$rust" diff --exit-code HEAD -- src Cargo.toml Cargo.lock build.rs .cargo Makefile scripts
@@ -58,17 +94,11 @@ make -C "$charon" charon-ml/src/CharonVersion.ml
 (cd "$aeneas/src" && opam exec -- dune build -j "$OPAMJOBS" main.exe)
 install -m 755 "$aeneas/src/_build/default/main.exe" "$aeneas/bin/aeneas"
 
-# The patch only changes the handwritten models imported by the generated code.
-if ! git -C "$symcrypt" apply --reverse --check "$here/lean437.patch" 2>/dev/null; then
-    git -C "$symcrypt" apply "$here/lean437.patch"
-fi
-cp "$aeneas/backends/lean/lean-toolchain" "$rust/lean/lean-toolchain"
-cmp "$here/../../lean-toolchain" "$rust/lean/lean-toolchain"
 make -C "$rust" extract AENEAS_HOME="$aeneas" CHARON_HOME="$charon" \
     AENEAS_OPTIONS="-use-lean-modules false"
 
 cd "$rust/lean"
-(cd Symcrust/Code && sha256sum --check "$here/generated.sha256")
+check_generated
 export MATHLIB_NO_CACHE_ON_UPDATE=1
 lake update
 lake exe cache get Symcrust/Code/Funs.lean

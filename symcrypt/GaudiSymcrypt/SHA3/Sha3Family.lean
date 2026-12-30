@@ -75,32 +75,31 @@ theorem extractOutput_keccakBytes {B : ℕ} (hB : IsRate B) {s : ℕ} (suffix : 
 
 /-- The padding byte of the hashes: the suffix `01` and the first bit of the padding. -/
 theorem sha3_padding : SHA3_PADDING_VALUE = encodePadVal Spec.SHA3.hashSuffix (by decide) := by
-  -- (SymCrypt's step, as in its proofs: `decide` does not reduce the byte)
-  unfold SHA3_PADDING_VALUE encodePadVal Spec.SHA3.hashSuffix; native_decide
+  unfold SHA3_PADDING_VALUE encodePadVal Spec.SHA3.hashSuffix; decide +kernel
 
 /-- The padding byte of the extendable-output functions: the suffix `1111` and the first bit of
 the padding. -/
 theorem shake_padding :
     SHAKE_PADDING_VALUE = encodePadVal Spec.SHA3.xofSuffix (by decide) := by
-  unfold SHAKE_PADDING_VALUE encodePadVal Spec.SHA3.xofSuffix; native_decide
+  unfold SHAKE_PADDING_VALUE encodePadVal Spec.SHA3.xofSuffix; decide +kernel
 
 /-! ## The Rust functions -/
 
 /-- **A Rust hash of the SHA-3 family as a function**: the bytes `OneShotSha3::hash` returns
 at the rate of `B` bytes and the digest size `R`. -/
 noncomputable def rustSha3 (B : U32) (R : Usize) (data : Slice U8) : List (BitVec 8) :=
-  match OneShotSha3.Insts.SymcrustHashOneShotHash.hash (RESULT_SIZE := R) B data
-    (Array.repeat R 0#u8) with
-  | ok r => r.val.map (·.bv)
+  match Result.match (OneShotSha3.Insts.SymcrustHashOneShotHash.hash (RESULT_SIZE := R) B data
+    (Array.repeat R 0#u8)) with
+  | .ok r => r.val.map (·.bv)
   | _ => []
 
 /-- The Rust hash does not fail and returns the bytes of the sponge of FIPS 202 with the suffix
 `01`. -/
 theorem rustSha3_eq (B : U32) (R : Usize) (hB : IsRate B.val) (data : Slice U8) :
     rustSha3 B R data = keccakBytes hB Spec.SHA3.hashSuffix data.val R.val := by
-  obtain ⟨r, hr, h⟩ := WP.spec_imp_exists
+  obtain ⟨r, hr, h⟩ := spec_success
     (OneShotSha3.hash.spec (R := R) B data (Array.repeat R 0#u8) hB)
-  rw [rustSha3, hr]
+  rw [rustSha3, hr, Result.match.ok]
   simp only [h]
   rw [← extractOutput_keccakBytes hB Spec.SHA3.hashSuffix (by decide) (by decide) _
     sha3_padding, Vector.toList_map]
@@ -108,16 +107,16 @@ theorem rustSha3_eq (B : U32) (R : Usize) (hB : IsRate B.val) (data : Slice U8) 
 /-- **A Rust extendable-output function of the SHA-3 family as a function**: the bytes
 `OneShotShake::xof` writes into the buffer `out` at the rate of `B` bytes. -/
 noncomputable def rustShake (B : U32) (data out : Slice U8) : List (BitVec 8) :=
-  match OneShotShake.Insts.SymcrustHashOneShotXof.xof 0#usize B data out with
-  | ok r => r.val.map (·.bv)
+  match Result.match (OneShotShake.Insts.SymcrustHashOneShotXof.xof 0#usize B data out) with
+  | .ok r => r.val.map (·.bv)
   | _ => []
 
 /-- The Rust function does not fail and fills the buffer with the bytes of the sponge of
 FIPS 202 with the suffix `1111`. -/
 theorem rustShake_eq (B : U32) (hB : IsRate B.val) (data out : Slice U8) :
     rustShake B data out = keccakBytes hB Spec.SHA3.xofSuffix data.val out.length := by
-  obtain ⟨r, hr, -, h⟩ := WP.spec_imp_exists (OneShotShake.xof.spec 0#usize B data out hB)
-  rw [rustShake, hr]
+  obtain ⟨r, hr, -, h⟩ := spec_success (OneShotShake.xof.spec 0#usize B data out hB)
+  rw [rustShake, hr, Result.match.ok]
   simp only [h]
   rw [← extractOutput_keccakBytes hB Spec.SHA3.xofSuffix (by decide) (by decide) _
     shake_padding, Vector.toList_map]

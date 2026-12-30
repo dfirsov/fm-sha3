@@ -1,0 +1,2132 @@
+diff --git a/SymCRust/lean/Spec/SHA3/Properties.lean b/SymCRust/lean/Spec/SHA3/Properties.lean
+index 300e450..687cc3c 100644
+--- a/SymCRust/lean/Spec/SHA3/Properties.lean
++++ b/SymCRust/lean/Spec/SHA3/Properties.lean
+@@ -568,7 +568,7 @@ theorem absorbBlocks_eq_f_preFinalState {r k} (f : Vector Bool b → Vector Bool
+   unfold preFinalState
+   conv_lhs => rw [show Bs = Bs.pop.push Bs.back from (Vector.push_pop_back _).symm]
+   unfold absorbBlocks
+-  simp [Vector.foldl_push]
++  rw [Vector.foldl_push]
+
+ /-! ## Layer 2: Step-mapping bridge lemmas
+
+diff --git a/SymCRust/lean/Symcrust/Properties/Iterators.lean b/SymCRust/lean/Symcrust/Properties/Iterators.lean
+index 264e090..6dcc737 100644
+--- a/SymCRust/lean/Symcrust/Properties/Iterators.lean
++++ b/SymCRust/lean/Symcrust/Properties/Iterators.lean
+@@ -235,7 +235,7 @@ theorem core.slice.Slice.iter_mut.spec {T : Type} (s : Slice T) :
+   simp [core.slice.Slice.iter_mut]
+
+ @[step]
+-theorem core.slice.iter.IteratorIterMut.next.spec {T : Type}
++theorem core.slice.iter.IteratorIterMut.next_spec_some {T : Type}
+   (it : core.slice.iter.IterMut T)
+   (h : it.i < it.slice.len) :
+   core.slice.iter.IteratorIterMut.next it
+@@ -312,8 +312,7 @@ theorem core.slice.Slice.chunks_exact.spec
+   unfold core.slice.Slice.chunks_exact
+   simp only [dif_pos h, WP.spec_ok]
+   rw [List.map_map]
+-  show List.unattach (List.toChunksExact chunk_size.val h s.val).1.attach = _
+-  rw [List.unattach_attach]
++  simp [Function.comp_def]
+ end Aeneas.Std
+
+ /-! ## Range<U8> iterator (project-local `Step` instance)
+@@ -398,10 +397,10 @@ private theorem range_next_I32 (range : core.ops.range.Range Std.I32)
+     -- `start.val < end.val ≤ I32.max` gives `start.val + 1 ≤ I32.max`.
+     have hfwd : range.start.val + (1#usize).val ≤ IScalar.max .I32 := by
+       simp only [IScalar.max_IScalarTy_I32_eq]; scalar_tac
+-    simp only [bind_tc_ok]
++    simp only [bind_ok]
+     simp only [h, hfwd, WP.spec_ok, IScalar.ofInt_val_eq, decide_true, if_true,
+       dif_pos, ↓reduceIte]
+-    simp only [bind_tc_ok]
++    simp only [bind_ok]
+     simp only [WP.spec_ok, IScalar.ofInt_val_eq]
+     refine ⟨trivial, ?_, trivial⟩
+     scalar_tac
+diff --git a/SymCRust/lean/Symcrust/Properties/MLKEM/Hash.lean b/SymCRust/lean/Symcrust/Properties/MLKEM/Hash.lean
+index 258c46e..29af4d0 100644
+--- a/SymCRust/lean/Symcrust/Properties/MLKEM/Hash.lean
++++ b/SymCRust/lean/Symcrust/Properties/MLKEM/Hash.lean
+@@ -181,7 +181,7 @@ on `self.alg`, discharge the panic, in each arm the body is literally
+     step with sha3.sha3_impl.KeccakState.init.spec
+     simp only [MlKemHashState.absorbing, MlKemHashState.algParams]
+     refine ⟨?_, ?_⟩
+-    · convert i_post1 using 2 <;>
++    · convert i_post using 2 <;>
+         simp [sha3.shake_variants.SHAKE_PADDING_VALUE, ← hrate, ← hpad]
+     · simp [GhostState.init, ← hrate, ← hpad]
+   case Sha3_256 | Sha3_512 =>
+@@ -192,7 +192,7 @@ on `self.alg`, discharge the panic, in each arm the body is literally
+     step with sha3.sha3_impl.KeccakState.init.spec
+     simp only [MlKemHashState.absorbing, MlKemHashState.algParams]
+     refine ⟨?_, ?_⟩
+-    · convert i_post1 using 2 <;>
++    · convert i_post using 2 <;>
+         simp [sha3.sha3_variants.SHA3_PADDING_VALUE, ← hrate, ← hpad]
+     · simp [GhostState.init, ← hrate, ← hpad]
+
+diff --git a/SymCRust/lean/Symcrust/Properties/SHA3/Keccak/Fold.lean b/SymCRust/lean/Symcrust/Properties/SHA3/Keccak/Fold.lean
+index 6afb2c6..ec78105 100644
+--- a/SymCRust/lean/Symcrust/Properties/SHA3/Keccak/Fold.lean
++++ b/SymCRust/lean/Symcrust/Properties/SHA3/Keccak/Fold.lean
+@@ -81,6 +81,7 @@ private theorem keccak_permute_opt_loop.body_fused_eq
+         r.l20, r.l21, r.l22, r.l23, r.l24, r.l0) := by
+   unfold keccak_permute_opt_loop.body_fused
+   rw [Array_index_usize_ok KECCAK_IOTA_K round hround]
++  simp only [lift, bind_ok]
+   rfl
+
+ /-! ## `@[step]` spec for `body_fused`
+@@ -153,6 +154,7 @@ theorem keccak_permute_opt_prefix_eq (state : Keccak1600) :
+           state.val[24]) := by
+   unfold keccak_permute_opt_prefix
+   repeat rw [Array_index_usize_ok state _ (by scalar_tac)]
++  simp only [bind_ok]
+   rfl
+
+ end symcrust
+diff --git a/SymCRust/lean/Symcrust/Properties/SHA3/Keccak/Textbook.lean b/SymCRust/lean/Symcrust/Properties/SHA3/Keccak/Textbook.lean
+index 542f3c8..f477ed3 100644
+--- a/SymCRust/lean/Symcrust/Properties/SHA3/Keccak/Textbook.lean
++++ b/SymCRust/lean/Symcrust/Properties/SHA3/Keccak/Textbook.lean
+@@ -1,5 +1,6 @@
+ import Symcrust.Properties.SHA3.Keccak.Loop
+ import Mathlib.Tactic.IntervalCases
++import Symcrust.Properties.Sha3Stdlib
+
+ /-!
+ # Keccak-f[1600] Textbook Implementation — FIPS 202 §3.3 Direct Form
+@@ -242,18 +243,6 @@ theorem keccak_column_sum.spec (state : Keccak1600) (c : Usize) (hc : c.val < 5)
+              state.val[c.val + 20].bv ⦄ := by
+   unfold sha3.sha3_impl.keccak_column_sum
+   step*
+-  have hlen : state.val.length = 25 := by simp
+-  have h_i   : i.val   < state.val.length := by rw [hlen]; scalar_tac
+-  have h_i2  : i2.val  < state.val.length := by rw [hlen]; scalar_tac
+-  have h_i5  : i5.val  < state.val.length := by rw [hlen]; scalar_tac
+-  have h_i8  : i8.val  < state.val.length := by rw [hlen]; scalar_tac
+-  have h_i11 : i11.val < state.val.length := by rw [hlen]; scalar_tac
+-  simp only [show i.val   = c.val      from by scalar_tac] at i1_post
+-  simp only [show i2.val  = c.val + 5  from by scalar_tac] at i3_post
+-  simp only [show i5.val  = c.val + 10 from by scalar_tac] at i6_post
+-  simp only [show i8.val  = c.val + 15 from by scalar_tac] at i9_post
+-  simp only [show i11.val = c.val + 20 from by scalar_tac] at i12_post
+-  bv_tac 64
+
+ /-! ### Helper spec: column-update
+
+@@ -313,11 +302,11 @@ theorem keccak_column_update.spec (state : Keccak1600) (c : Usize) (w : U64)
+   have e13 : i13 = state.val[c.val + 20] := by
+     rw [i13_post]
+     simp_lists [hi12, hi9, hi6, hi3, hi, h20_15, h20_10, h20_5, h20_0]
+-  have v2  : i2  = state.val[c.val]      ^^^ w := by apply U64.bv_eq_imp_eq; simp [i2_post2, e1]
+-  have v5  : i5  = state.val[c.val + 5]  ^^^ w := by apply U64.bv_eq_imp_eq; simp [i5_post2, e4]
+-  have v8  : i8  = state.val[c.val + 10] ^^^ w := by apply U64.bv_eq_imp_eq; simp [i8_post2, e7]
+-  have v11 : i11 = state.val[c.val + 15] ^^^ w := by apply U64.bv_eq_imp_eq; simp [i11_post2, e10]
+-  have v14 : i14 = state.val[c.val + 20] ^^^ w := by apply U64.bv_eq_imp_eq; simp [i14_post2, e13]
++  have v2  : i2  = state.val[c.val]      ^^^ w := by apply U64.bv_eq_imp_eq; simp [i2_post1, e1]
++  have v5  : i5  = state.val[c.val + 5]  ^^^ w := by apply U64.bv_eq_imp_eq; simp [i5_post1, e4]
++  have v8  : i8  = state.val[c.val + 10] ^^^ w := by apply U64.bv_eq_imp_eq; simp [i8_post1, e7]
++  have v11 : i11 = state.val[c.val + 15] ^^^ w := by apply U64.bv_eq_imp_eq; simp [i11_post1, e10]
++  have v14 : i14 = state.val[c.val + 20] ^^^ w := by apply U64.bv_eq_imp_eq; simp [i14_post1, e13]
+   simp only [v2, v5, v8, v11, v14, hi, hi3, hi6, hi9, hi12]
+   -- Goal: chain[k] = if k%5 = c.val then state.val[k] ^^^ w else state.val[k]
+   by_cases hkmod : k % 5 = c.val
+@@ -371,12 +360,12 @@ theorem keccak_theta.spec (state : Keccak1600) :
+     rw [i18_post, h_i9_eq]; rfl
+   apply Lanes25.ext <;>
+     (dsimp only [Lanes25.ofArray, thetaCore]
+-     rw [result_post2 _ (by decide), state4_post2 _ (by decide),
+-         state3_post2 _ (by decide), state2_post2 _ (by decide),
+-         state1_post2 _ (by decide)]
++     rw [result_post1 _ (by decide), state4_post1 _ (by decide),
++         state3_post1 _ (by decide), state2_post1 _ (by decide),
++         state1_post1 _ (by decide)]
+      simp only [Nat.reduceMod, Nat.reduceEqDiff, ↓reduceIte]
+      apply U64.bv_eq_imp_eq
+-     simp only [UScalar.bv_xor, i8_post2, i12_post2, i15_post2, i17_post2, i19_post2,
++     simp only [UScalar.bv_xor, i8_post1, i12_post1, i15_post1, i17_post1, i19_post1,
+                 h_i5_eq, h_i6_eq, h_i9_eq, h_i10_eq, h_i13_eq,
+                 h_i7_bv, h_i11_bv, h_i14_bv, h_i16_bv, h_i18_bv,
+                 i_post, i1_post, i2_post, i3_post, i4_post,
+@@ -726,13 +715,13 @@ private theorem keccak_rho_row.spec (state : Keccak1600) (r : Usize) (hr : r.val
+            else state.val[k]) ⦄ := by
+   rw [keccak_rho_row.fold5]
+   step*
+-  refine ⟨result_post1, fun k hk => ?_⟩
++  refine ⟨result_post, fun k hk => ?_⟩
+   have hi : i.val = 5 * r.val := i_post
+-  have h1 := state1_post2 k hk
+-  have h2 := state2_post2 k hk
+-  have h3 := state3_post2 k hk
+-  have h4 := state4_post2 k hk
+-  have hres := result_post2 k hk
++  have h1 := state1_post1 k hk
++  have h2 := state2_post1 k hk
++  have h3 := state3_post1 k hk
++  have h4 := state4_post1 k hk
++  have hres := result_post1 k hk
+   by_cases hk0 : k = i.val
+   · -- k = i+0 (hit)
+     have h_win : 5 * r.val ≤ k ∧ k < 5 * r.val + 5 := by
+@@ -819,91 +808,91 @@ theorem keccak_rho.spec (state : Keccak1600) :
+   -- by projecting from state1_post (which is in explicit Lanes25 form).
+   apply Lanes25.ext <;> dsimp only [Lanes25.ofArray, rhoCore]
+   case h0 =>
+-    rw [result_post2 0 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 0 ∧ 0 < 5*4+5)),
+-        state4_post2 0 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 0 ∧ 0 < 5*3+5)),
+-        state3_post2 0 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 0 ∧ 0 < 5*2+5)),
+-        state2_post2 0 (by decide), if_neg (by decide : ¬((5*1:Nat) ≤ 0 ∧ 0 < 5*1+5))]
++    rw [result_post1 0 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 0 ∧ 0 < 5*4+5)),
++        state4_post1 0 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 0 ∧ 0 < 5*3+5)),
++        state3_post1 0 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 0 ∧ 0 < 5*2+5)),
++        state2_post1 0 (by decide), if_neg (by decide : ¬((5*1:Nat) ≤ 0 ∧ 0 < 5*1+5))]
+     have := congrArg Lanes25.l0 state1_post; simp only [Lanes25.ofArray] at this; exact this
+   case h1 =>
+-    rw [result_post2 1 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 1 ∧ 1 < 5*4+5)),
+-        state4_post2 1 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 1 ∧ 1 < 5*3+5)),
+-        state3_post2 1 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 1 ∧ 1 < 5*2+5)),
+-        state2_post2 1 (by decide), if_neg (by decide : ¬((5*1:Nat) ≤ 1 ∧ 1 < 5*1+5))]
++    rw [result_post1 1 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 1 ∧ 1 < 5*4+5)),
++        state4_post1 1 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 1 ∧ 1 < 5*3+5)),
++        state3_post1 1 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 1 ∧ 1 < 5*2+5)),
++        state2_post1 1 (by decide), if_neg (by decide : ¬((5*1:Nat) ≤ 1 ∧ 1 < 5*1+5))]
+     have := congrArg Lanes25.l1 state1_post; simp only [Lanes25.ofArray] at this; exact this
+   case h2 =>
+-    rw [result_post2 2 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 2 ∧ 2 < 5*4+5)),
+-        state4_post2 2 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 2 ∧ 2 < 5*3+5)),
+-        state3_post2 2 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 2 ∧ 2 < 5*2+5)),
+-        state2_post2 2 (by decide), if_neg (by decide : ¬((5*1:Nat) ≤ 2 ∧ 2 < 5*1+5))]
++    rw [result_post1 2 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 2 ∧ 2 < 5*4+5)),
++        state4_post1 2 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 2 ∧ 2 < 5*3+5)),
++        state3_post1 2 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 2 ∧ 2 < 5*2+5)),
++        state2_post1 2 (by decide), if_neg (by decide : ¬((5*1:Nat) ≤ 2 ∧ 2 < 5*1+5))]
+     have := congrArg Lanes25.l2 state1_post; simp only [Lanes25.ofArray] at this; exact this
+   case h3 =>
+-    rw [result_post2 3 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 3 ∧ 3 < 5*4+5)),
+-        state4_post2 3 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 3 ∧ 3 < 5*3+5)),
+-        state3_post2 3 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 3 ∧ 3 < 5*2+5)),
+-        state2_post2 3 (by decide), if_neg (by decide : ¬((5*1:Nat) ≤ 3 ∧ 3 < 5*1+5))]
++    rw [result_post1 3 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 3 ∧ 3 < 5*4+5)),
++        state4_post1 3 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 3 ∧ 3 < 5*3+5)),
++        state3_post1 3 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 3 ∧ 3 < 5*2+5)),
++        state2_post1 3 (by decide), if_neg (by decide : ¬((5*1:Nat) ≤ 3 ∧ 3 < 5*1+5))]
+     have := congrArg Lanes25.l3 state1_post; simp only [Lanes25.ofArray] at this; exact this
+   case h4 =>
+-    rw [result_post2 4 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 4 ∧ 4 < 5*4+5)),
+-        state4_post2 4 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 4 ∧ 4 < 5*3+5)),
+-        state3_post2 4 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 4 ∧ 4 < 5*2+5)),
+-        state2_post2 4 (by decide), if_neg (by decide : ¬((5*1:Nat) ≤ 4 ∧ 4 < 5*1+5))]
++    rw [result_post1 4 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 4 ∧ 4 < 5*4+5)),
++        state4_post1 4 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 4 ∧ 4 < 5*3+5)),
++        state3_post1 4 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 4 ∧ 4 < 5*2+5)),
++        state2_post1 4 (by decide), if_neg (by decide : ¬((5*1:Nat) ≤ 4 ∧ 4 < 5*1+5))]
+     have := congrArg Lanes25.l4 state1_post; simp only [Lanes25.ofArray] at this; exact this
+   case h5 =>
+-    rw [result_post2 5 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 5 ∧ 5 < 5*4+5)),
+-        state4_post2 5 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 5 ∧ 5 < 5*3+5)),
+-        state3_post2 5 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 5 ∧ 5 < 5*2+5)),
+-        state2_post2 5 (by decide), if_pos (by decide : (5*1:Nat) ≤ 5 ∧ 5 < 5*1+5)]
++    rw [result_post1 5 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 5 ∧ 5 < 5*4+5)),
++        state4_post1 5 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 5 ∧ 5 < 5*3+5)),
++        state3_post1 5 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 5 ∧ 5 < 5*2+5)),
++        state2_post1 5 (by decide), if_pos (by decide : (5*1:Nat) ≤ 5 ∧ 5 < 5*1+5)]
+     have hs : state1.val[5] = state.val[5] := by
+       have := congrArg Lanes25.l5 state1_post; simp only [Lanes25.ofArray] at this; exact this
+     have hK : (sha3.sha3_impl.KECCAK_RHO_K).val[5] = 36#u32 := by
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs, hK]
+   case h6 =>
+-    rw [result_post2 6 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 6 ∧ 6 < 5*4+5)),
+-        state4_post2 6 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 6 ∧ 6 < 5*3+5)),
+-        state3_post2 6 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 6 ∧ 6 < 5*2+5)),
+-        state2_post2 6 (by decide), if_pos (by decide : (5*1:Nat) ≤ 6 ∧ 6 < 5*1+5)]
++    rw [result_post1 6 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 6 ∧ 6 < 5*4+5)),
++        state4_post1 6 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 6 ∧ 6 < 5*3+5)),
++        state3_post1 6 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 6 ∧ 6 < 5*2+5)),
++        state2_post1 6 (by decide), if_pos (by decide : (5*1:Nat) ≤ 6 ∧ 6 < 5*1+5)]
+     have hs : state1.val[6] = state.val[6] := by
+       have := congrArg Lanes25.l6 state1_post; simp only [Lanes25.ofArray] at this; exact this
+     have hK : (sha3.sha3_impl.KECCAK_RHO_K).val[6] = 44#u32 := by
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs, hK]
+   case h7 =>
+-    rw [result_post2 7 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 7 ∧ 7 < 5*4+5)),
+-        state4_post2 7 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 7 ∧ 7 < 5*3+5)),
+-        state3_post2 7 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 7 ∧ 7 < 5*2+5)),
+-        state2_post2 7 (by decide), if_pos (by decide : (5*1:Nat) ≤ 7 ∧ 7 < 5*1+5)]
++    rw [result_post1 7 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 7 ∧ 7 < 5*4+5)),
++        state4_post1 7 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 7 ∧ 7 < 5*3+5)),
++        state3_post1 7 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 7 ∧ 7 < 5*2+5)),
++        state2_post1 7 (by decide), if_pos (by decide : (5*1:Nat) ≤ 7 ∧ 7 < 5*1+5)]
+     have hs : state1.val[7] = state.val[7] := by
+       have := congrArg Lanes25.l7 state1_post; simp only [Lanes25.ofArray] at this; exact this
+     have hK : (sha3.sha3_impl.KECCAK_RHO_K).val[7] = 6#u32 := by
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs, hK]
+   case h8 =>
+-    rw [result_post2 8 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 8 ∧ 8 < 5*4+5)),
+-        state4_post2 8 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 8 ∧ 8 < 5*3+5)),
+-        state3_post2 8 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 8 ∧ 8 < 5*2+5)),
+-        state2_post2 8 (by decide), if_pos (by decide : (5*1:Nat) ≤ 8 ∧ 8 < 5*1+5)]
++    rw [result_post1 8 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 8 ∧ 8 < 5*4+5)),
++        state4_post1 8 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 8 ∧ 8 < 5*3+5)),
++        state3_post1 8 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 8 ∧ 8 < 5*2+5)),
++        state2_post1 8 (by decide), if_pos (by decide : (5*1:Nat) ≤ 8 ∧ 8 < 5*1+5)]
+     have hs : state1.val[8] = state.val[8] := by
+       have := congrArg Lanes25.l8 state1_post; simp only [Lanes25.ofArray] at this; exact this
+     have hK : (sha3.sha3_impl.KECCAK_RHO_K).val[8] = 55#u32 := by
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs, hK]
+   case h9 =>
+-    rw [result_post2 9 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 9 ∧ 9 < 5*4+5)),
+-        state4_post2 9 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 9 ∧ 9 < 5*3+5)),
+-        state3_post2 9 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 9 ∧ 9 < 5*2+5)),
+-        state2_post2 9 (by decide), if_pos (by decide : (5*1:Nat) ≤ 9 ∧ 9 < 5*1+5)]
++    rw [result_post1 9 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 9 ∧ 9 < 5*4+5)),
++        state4_post1 9 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 9 ∧ 9 < 5*3+5)),
++        state3_post1 9 (by decide), if_neg (by decide : ¬((5*2:Nat) ≤ 9 ∧ 9 < 5*2+5)),
++        state2_post1 9 (by decide), if_pos (by decide : (5*1:Nat) ≤ 9 ∧ 9 < 5*1+5)]
+     have hs : state1.val[9] = state.val[9] := by
+       have := congrArg Lanes25.l9 state1_post; simp only [Lanes25.ofArray] at this; exact this
+     have hK : (sha3.sha3_impl.KECCAK_RHO_K).val[9] = 20#u32 := by
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs, hK]
+   case h10 =>
+-    rw [result_post2 10 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 10 ∧ 10 < 5*4+5)),
+-        state4_post2 10 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 10 ∧ 10 < 5*3+5)),
+-        state3_post2 10 (by decide), if_pos (by decide : (5*2:Nat) ≤ 10 ∧ 10 < 5*2+5)]
++    rw [result_post1 10 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 10 ∧ 10 < 5*4+5)),
++        state4_post1 10 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 10 ∧ 10 < 5*3+5)),
++        state3_post1 10 (by decide), if_pos (by decide : (5*2:Nat) ≤ 10 ∧ 10 < 5*2+5)]
+     have hs2 : state2.val[10] = state1.val[10] := by
+-      have h := state2_post2 10 (by decide)
++      have h := state2_post1 10 (by decide)
+       rw [if_neg (by decide : ¬((5*1:Nat) ≤ 10 ∧ 10 < 5*1+5))] at h; exact h
+     have hs1 : state1.val[10] = state.val[10] := by
+       have := congrArg Lanes25.l10 state1_post; simp only [Lanes25.ofArray] at this; exact this
+@@ -911,11 +900,11 @@ theorem keccak_rho.spec (state : Keccak1600) :
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs2, hs1, hK]
+   case h11 =>
+-    rw [result_post2 11 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 11 ∧ 11 < 5*4+5)),
+-        state4_post2 11 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 11 ∧ 11 < 5*3+5)),
+-        state3_post2 11 (by decide), if_pos (by decide : (5*2:Nat) ≤ 11 ∧ 11 < 5*2+5)]
++    rw [result_post1 11 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 11 ∧ 11 < 5*4+5)),
++        state4_post1 11 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 11 ∧ 11 < 5*3+5)),
++        state3_post1 11 (by decide), if_pos (by decide : (5*2:Nat) ≤ 11 ∧ 11 < 5*2+5)]
+     have hs2 : state2.val[11] = state1.val[11] := by
+-      have h := state2_post2 11 (by decide)
++      have h := state2_post1 11 (by decide)
+       rw [if_neg (by decide : ¬((5*1:Nat) ≤ 11 ∧ 11 < 5*1+5))] at h; exact h
+     have hs1 : state1.val[11] = state.val[11] := by
+       have := congrArg Lanes25.l11 state1_post; simp only [Lanes25.ofArray] at this; exact this
+@@ -923,11 +912,11 @@ theorem keccak_rho.spec (state : Keccak1600) :
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs2, hs1, hK]
+   case h12 =>
+-    rw [result_post2 12 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 12 ∧ 12 < 5*4+5)),
+-        state4_post2 12 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 12 ∧ 12 < 5*3+5)),
+-        state3_post2 12 (by decide), if_pos (by decide : (5*2:Nat) ≤ 12 ∧ 12 < 5*2+5)]
++    rw [result_post1 12 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 12 ∧ 12 < 5*4+5)),
++        state4_post1 12 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 12 ∧ 12 < 5*3+5)),
++        state3_post1 12 (by decide), if_pos (by decide : (5*2:Nat) ≤ 12 ∧ 12 < 5*2+5)]
+     have hs2 : state2.val[12] = state1.val[12] := by
+-      have h := state2_post2 12 (by decide)
++      have h := state2_post1 12 (by decide)
+       rw [if_neg (by decide : ¬((5*1:Nat) ≤ 12 ∧ 12 < 5*1+5))] at h; exact h
+     have hs1 : state1.val[12] = state.val[12] := by
+       have := congrArg Lanes25.l12 state1_post; simp only [Lanes25.ofArray] at this; exact this
+@@ -935,11 +924,11 @@ theorem keccak_rho.spec (state : Keccak1600) :
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs2, hs1, hK]
+   case h13 =>
+-    rw [result_post2 13 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 13 ∧ 13 < 5*4+5)),
+-        state4_post2 13 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 13 ∧ 13 < 5*3+5)),
+-        state3_post2 13 (by decide), if_pos (by decide : (5*2:Nat) ≤ 13 ∧ 13 < 5*2+5)]
++    rw [result_post1 13 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 13 ∧ 13 < 5*4+5)),
++        state4_post1 13 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 13 ∧ 13 < 5*3+5)),
++        state3_post1 13 (by decide), if_pos (by decide : (5*2:Nat) ≤ 13 ∧ 13 < 5*2+5)]
+     have hs2 : state2.val[13] = state1.val[13] := by
+-      have h := state2_post2 13 (by decide)
++      have h := state2_post1 13 (by decide)
+       rw [if_neg (by decide : ¬((5*1:Nat) ≤ 13 ∧ 13 < 5*1+5))] at h; exact h
+     have hs1 : state1.val[13] = state.val[13] := by
+       have := congrArg Lanes25.l13 state1_post; simp only [Lanes25.ofArray] at this; exact this
+@@ -947,11 +936,11 @@ theorem keccak_rho.spec (state : Keccak1600) :
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs2, hs1, hK]
+   case h14 =>
+-    rw [result_post2 14 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 14 ∧ 14 < 5*4+5)),
+-        state4_post2 14 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 14 ∧ 14 < 5*3+5)),
+-        state3_post2 14 (by decide), if_pos (by decide : (5*2:Nat) ≤ 14 ∧ 14 < 5*2+5)]
++    rw [result_post1 14 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 14 ∧ 14 < 5*4+5)),
++        state4_post1 14 (by decide), if_neg (by decide : ¬((5*3:Nat) ≤ 14 ∧ 14 < 5*3+5)),
++        state3_post1 14 (by decide), if_pos (by decide : (5*2:Nat) ≤ 14 ∧ 14 < 5*2+5)]
+     have hs2 : state2.val[14] = state1.val[14] := by
+-      have h := state2_post2 14 (by decide)
++      have h := state2_post1 14 (by decide)
+       rw [if_neg (by decide : ¬((5*1:Nat) ≤ 14 ∧ 14 < 5*1+5))] at h; exact h
+     have hs1 : state1.val[14] = state.val[14] := by
+       have := congrArg Lanes25.l14 state1_post; simp only [Lanes25.ofArray] at this; exact this
+@@ -959,13 +948,13 @@ theorem keccak_rho.spec (state : Keccak1600) :
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs2, hs1, hK]
+   case h15 =>
+-    rw [result_post2 15 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 15 ∧ 15 < 5*4+5)),
+-        state4_post2 15 (by decide), if_pos (by decide : (5*3:Nat) ≤ 15 ∧ 15 < 5*3+5)]
++    rw [result_post1 15 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 15 ∧ 15 < 5*4+5)),
++        state4_post1 15 (by decide), if_pos (by decide : (5*3:Nat) ≤ 15 ∧ 15 < 5*3+5)]
+     have hs3 : state3.val[15] = state2.val[15] := by
+-      have h := state3_post2 15 (by decide)
++      have h := state3_post1 15 (by decide)
+       rw [if_neg (by decide : ¬((5*2:Nat) ≤ 15 ∧ 15 < 5*2+5))] at h; exact h
+     have hs2 : state2.val[15] = state1.val[15] := by
+-      have h := state2_post2 15 (by decide)
++      have h := state2_post1 15 (by decide)
+       rw [if_neg (by decide : ¬((5*1:Nat) ≤ 15 ∧ 15 < 5*1+5))] at h; exact h
+     have hs1 : state1.val[15] = state.val[15] := by
+       have := congrArg Lanes25.l15 state1_post; simp only [Lanes25.ofArray] at this; exact this
+@@ -973,13 +962,13 @@ theorem keccak_rho.spec (state : Keccak1600) :
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs3, hs2, hs1, hK]
+   case h16 =>
+-    rw [result_post2 16 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 16 ∧ 16 < 5*4+5)),
+-        state4_post2 16 (by decide), if_pos (by decide : (5*3:Nat) ≤ 16 ∧ 16 < 5*3+5)]
++    rw [result_post1 16 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 16 ∧ 16 < 5*4+5)),
++        state4_post1 16 (by decide), if_pos (by decide : (5*3:Nat) ≤ 16 ∧ 16 < 5*3+5)]
+     have hs3 : state3.val[16] = state2.val[16] := by
+-      have h := state3_post2 16 (by decide)
++      have h := state3_post1 16 (by decide)
+       rw [if_neg (by decide : ¬((5*2:Nat) ≤ 16 ∧ 16 < 5*2+5))] at h; exact h
+     have hs2 : state2.val[16] = state1.val[16] := by
+-      have h := state2_post2 16 (by decide)
++      have h := state2_post1 16 (by decide)
+       rw [if_neg (by decide : ¬((5*1:Nat) ≤ 16 ∧ 16 < 5*1+5))] at h; exact h
+     have hs1 : state1.val[16] = state.val[16] := by
+       have := congrArg Lanes25.l16 state1_post; simp only [Lanes25.ofArray] at this; exact this
+@@ -987,13 +976,13 @@ theorem keccak_rho.spec (state : Keccak1600) :
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs3, hs2, hs1, hK]
+   case h17 =>
+-    rw [result_post2 17 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 17 ∧ 17 < 5*4+5)),
+-        state4_post2 17 (by decide), if_pos (by decide : (5*3:Nat) ≤ 17 ∧ 17 < 5*3+5)]
++    rw [result_post1 17 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 17 ∧ 17 < 5*4+5)),
++        state4_post1 17 (by decide), if_pos (by decide : (5*3:Nat) ≤ 17 ∧ 17 < 5*3+5)]
+     have hs3 : state3.val[17] = state2.val[17] := by
+-      have h := state3_post2 17 (by decide)
++      have h := state3_post1 17 (by decide)
+       rw [if_neg (by decide : ¬((5*2:Nat) ≤ 17 ∧ 17 < 5*2+5))] at h; exact h
+     have hs2 : state2.val[17] = state1.val[17] := by
+-      have h := state2_post2 17 (by decide)
++      have h := state2_post1 17 (by decide)
+       rw [if_neg (by decide : ¬((5*1:Nat) ≤ 17 ∧ 17 < 5*1+5))] at h; exact h
+     have hs1 : state1.val[17] = state.val[17] := by
+       have := congrArg Lanes25.l17 state1_post; simp only [Lanes25.ofArray] at this; exact this
+@@ -1001,13 +990,13 @@ theorem keccak_rho.spec (state : Keccak1600) :
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs3, hs2, hs1, hK]
+   case h18 =>
+-    rw [result_post2 18 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 18 ∧ 18 < 5*4+5)),
+-        state4_post2 18 (by decide), if_pos (by decide : (5*3:Nat) ≤ 18 ∧ 18 < 5*3+5)]
++    rw [result_post1 18 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 18 ∧ 18 < 5*4+5)),
++        state4_post1 18 (by decide), if_pos (by decide : (5*3:Nat) ≤ 18 ∧ 18 < 5*3+5)]
+     have hs3 : state3.val[18] = state2.val[18] := by
+-      have h := state3_post2 18 (by decide)
++      have h := state3_post1 18 (by decide)
+       rw [if_neg (by decide : ¬((5*2:Nat) ≤ 18 ∧ 18 < 5*2+5))] at h; exact h
+     have hs2 : state2.val[18] = state1.val[18] := by
+-      have h := state2_post2 18 (by decide)
++      have h := state2_post1 18 (by decide)
+       rw [if_neg (by decide : ¬((5*1:Nat) ≤ 18 ∧ 18 < 5*1+5))] at h; exact h
+     have hs1 : state1.val[18] = state.val[18] := by
+       have := congrArg Lanes25.l18 state1_post; simp only [Lanes25.ofArray] at this; exact this
+@@ -1015,13 +1004,13 @@ theorem keccak_rho.spec (state : Keccak1600) :
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs3, hs2, hs1, hK]
+   case h19 =>
+-    rw [result_post2 19 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 19 ∧ 19 < 5*4+5)),
+-        state4_post2 19 (by decide), if_pos (by decide : (5*3:Nat) ≤ 19 ∧ 19 < 5*3+5)]
++    rw [result_post1 19 (by decide), if_neg (by decide : ¬((5*4:Nat) ≤ 19 ∧ 19 < 5*4+5)),
++        state4_post1 19 (by decide), if_pos (by decide : (5*3:Nat) ≤ 19 ∧ 19 < 5*3+5)]
+     have hs3 : state3.val[19] = state2.val[19] := by
+-      have h := state3_post2 19 (by decide)
++      have h := state3_post1 19 (by decide)
+       rw [if_neg (by decide : ¬((5*2:Nat) ≤ 19 ∧ 19 < 5*2+5))] at h; exact h
+     have hs2 : state2.val[19] = state1.val[19] := by
+-      have h := state2_post2 19 (by decide)
++      have h := state2_post1 19 (by decide)
+       rw [if_neg (by decide : ¬((5*1:Nat) ≤ 19 ∧ 19 < 5*1+5))] at h; exact h
+     have hs1 : state1.val[19] = state.val[19] := by
+       have := congrArg Lanes25.l19 state1_post; simp only [Lanes25.ofArray] at this; exact this
+@@ -1029,15 +1018,15 @@ theorem keccak_rho.spec (state : Keccak1600) :
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs3, hs2, hs1, hK]
+   case h20 =>
+-    rw [result_post2 20 (by decide), if_pos (by decide : (5*4:Nat) ≤ 20 ∧ 20 < 5*4+5)]
++    rw [result_post1 20 (by decide), if_pos (by decide : (5*4:Nat) ≤ 20 ∧ 20 < 5*4+5)]
+     have hs4 : state4.val[20] = state3.val[20] := by
+-      have h := state4_post2 20 (by decide)
++      have h := state4_post1 20 (by decide)
+       rw [if_neg (by decide : ¬((5*3:Nat) ≤ 20 ∧ 20 < 5*3+5))] at h; exact h
+     have hs3 : state3.val[20] = state2.val[20] := by
+-      have h := state3_post2 20 (by decide)
++      have h := state3_post1 20 (by decide)
+       rw [if_neg (by decide : ¬((5*2:Nat) ≤ 20 ∧ 20 < 5*2+5))] at h; exact h
+     have hs2 : state2.val[20] = state1.val[20] := by
+-      have h := state2_post2 20 (by decide)
++      have h := state2_post1 20 (by decide)
+       rw [if_neg (by decide : ¬((5*1:Nat) ≤ 20 ∧ 20 < 5*1+5))] at h; exact h
+     have hs1 : state1.val[20] = state.val[20] := by
+       have := congrArg Lanes25.l20 state1_post; simp only [Lanes25.ofArray] at this; exact this
+@@ -1045,15 +1034,15 @@ theorem keccak_rho.spec (state : Keccak1600) :
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs4, hs3, hs2, hs1, hK]
+   case h21 =>
+-    rw [result_post2 21 (by decide), if_pos (by decide : (5*4:Nat) ≤ 21 ∧ 21 < 5*4+5)]
++    rw [result_post1 21 (by decide), if_pos (by decide : (5*4:Nat) ≤ 21 ∧ 21 < 5*4+5)]
+     have hs4 : state4.val[21] = state3.val[21] := by
+-      have h := state4_post2 21 (by decide)
++      have h := state4_post1 21 (by decide)
+       rw [if_neg (by decide : ¬((5*3:Nat) ≤ 21 ∧ 21 < 5*3+5))] at h; exact h
+     have hs3 : state3.val[21] = state2.val[21] := by
+-      have h := state3_post2 21 (by decide)
++      have h := state3_post1 21 (by decide)
+       rw [if_neg (by decide : ¬((5*2:Nat) ≤ 21 ∧ 21 < 5*2+5))] at h; exact h
+     have hs2 : state2.val[21] = state1.val[21] := by
+-      have h := state2_post2 21 (by decide)
++      have h := state2_post1 21 (by decide)
+       rw [if_neg (by decide : ¬((5*1:Nat) ≤ 21 ∧ 21 < 5*1+5))] at h; exact h
+     have hs1 : state1.val[21] = state.val[21] := by
+       have := congrArg Lanes25.l21 state1_post; simp only [Lanes25.ofArray] at this; exact this
+@@ -1061,15 +1050,15 @@ theorem keccak_rho.spec (state : Keccak1600) :
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs4, hs3, hs2, hs1, hK]
+   case h22 =>
+-    rw [result_post2 22 (by decide), if_pos (by decide : (5*4:Nat) ≤ 22 ∧ 22 < 5*4+5)]
++    rw [result_post1 22 (by decide), if_pos (by decide : (5*4:Nat) ≤ 22 ∧ 22 < 5*4+5)]
+     have hs4 : state4.val[22] = state3.val[22] := by
+-      have h := state4_post2 22 (by decide)
++      have h := state4_post1 22 (by decide)
+       rw [if_neg (by decide : ¬((5*3:Nat) ≤ 22 ∧ 22 < 5*3+5))] at h; exact h
+     have hs3 : state3.val[22] = state2.val[22] := by
+-      have h := state3_post2 22 (by decide)
++      have h := state3_post1 22 (by decide)
+       rw [if_neg (by decide : ¬((5*2:Nat) ≤ 22 ∧ 22 < 5*2+5))] at h; exact h
+     have hs2 : state2.val[22] = state1.val[22] := by
+-      have h := state2_post2 22 (by decide)
++      have h := state2_post1 22 (by decide)
+       rw [if_neg (by decide : ¬((5*1:Nat) ≤ 22 ∧ 22 < 5*1+5))] at h; exact h
+     have hs1 : state1.val[22] = state.val[22] := by
+       have := congrArg Lanes25.l22 state1_post; simp only [Lanes25.ofArray] at this; exact this
+@@ -1077,15 +1066,15 @@ theorem keccak_rho.spec (state : Keccak1600) :
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs4, hs3, hs2, hs1, hK]
+   case h23 =>
+-    rw [result_post2 23 (by decide), if_pos (by decide : (5*4:Nat) ≤ 23 ∧ 23 < 5*4+5)]
++    rw [result_post1 23 (by decide), if_pos (by decide : (5*4:Nat) ≤ 23 ∧ 23 < 5*4+5)]
+     have hs4 : state4.val[23] = state3.val[23] := by
+-      have h := state4_post2 23 (by decide)
++      have h := state4_post1 23 (by decide)
+       rw [if_neg (by decide : ¬((5*3:Nat) ≤ 23 ∧ 23 < 5*3+5))] at h; exact h
+     have hs3 : state3.val[23] = state2.val[23] := by
+-      have h := state3_post2 23 (by decide)
++      have h := state3_post1 23 (by decide)
+       rw [if_neg (by decide : ¬((5*2:Nat) ≤ 23 ∧ 23 < 5*2+5))] at h; exact h
+     have hs2 : state2.val[23] = state1.val[23] := by
+-      have h := state2_post2 23 (by decide)
++      have h := state2_post1 23 (by decide)
+       rw [if_neg (by decide : ¬((5*1:Nat) ≤ 23 ∧ 23 < 5*1+5))] at h; exact h
+     have hs1 : state1.val[23] = state.val[23] := by
+       have := congrArg Lanes25.l23 state1_post; simp only [Lanes25.ofArray] at this; exact this
+@@ -1093,15 +1082,15 @@ theorem keccak_rho.spec (state : Keccak1600) :
+       unfold sha3.sha3_impl.KECCAK_RHO_K; decide
+     rw [hs4, hs3, hs2, hs1, hK]
+   case h24 =>
+-    rw [result_post2 24 (by decide), if_pos (by decide : (5*4:Nat) ≤ 24 ∧ 24 < 5*4+5)]
++    rw [result_post1 24 (by decide), if_pos (by decide : (5*4:Nat) ≤ 24 ∧ 24 < 5*4+5)]
+     have hs4 : state4.val[24] = state3.val[24] := by
+-      have h := state4_post2 24 (by decide)
++      have h := state4_post1 24 (by decide)
+       rw [if_neg (by decide : ¬((5*3:Nat) ≤ 24 ∧ 24 < 5*3+5))] at h; exact h
+     have hs3 : state3.val[24] = state2.val[24] := by
+-      have h := state3_post2 24 (by decide)
++      have h := state3_post1 24 (by decide)
+       rw [if_neg (by decide : ¬((5*2:Nat) ≤ 24 ∧ 24 < 5*2+5))] at h; exact h
+     have hs2 : state2.val[24] = state1.val[24] := by
+-      have h := state2_post2 24 (by decide)
++      have h := state2_post1 24 (by decide)
+       rw [if_neg (by decide : ¬((5*1:Nat) ≤ 24 ∧ 24 < 5*1+5))] at h; exact h
+     have hs1 : state1.val[24] = state.val[24] := by
+       have := congrArg Lanes25.l24 state1_post; simp only [Lanes25.ofArray] at this; exact this
+@@ -1191,8 +1180,8 @@ private theorem chi_row_t1.spec (state : Keccak1600) (i : Usize) (hi : i.val + 4
+   have h_i2 : i2 = state.val[i.val]     := by simp only [i2_post, hi1]
+   have h_i4 : i4 = state.val[i.val + 1] := by simp only [i4_post, hi3]
+   have h_i7 : i7 = state.val[i.val + 2] := by simp only [i7_post, hi6]
+-  have h_i8 : i8 = i5 &&& i7 := UScalar.eq_of_val_eq i8_post1
+-  have h_t1 : t1 = i2 ^^^ i8 := UScalar.eq_of_val_eq t1_post1
++  have h_i8 : i8 = i5 &&& i7 := UScalar.eq_of_val_eq i8_post
++  have h_t1 : t1 = i2 ^^^ i8 := UScalar.eq_of_val_eq t1_post
+   rw [h_t1, h_i8, i5_post, h_i2, h_i4, h_i7]
+
+ @[local step]
+@@ -1212,8 +1201,8 @@ private theorem chi_row_t2.spec (state : Keccak1600) (i : Usize) (hi : i.val + 4
+   have h_i10 : i10 = state.val[i.val + 1] := by simp only [i10_post, hi9]
+   have h_i12 : i12 = state.val[i.val + 2] := by simp only [i12_post, hi11]
+   have h_i15 : i15 = state.val[i.val + 3] := by simp only [i15_post, hi14]
+-  have h_i16 : i16 = i13 &&& i15 := UScalar.eq_of_val_eq i16_post1
+-  have h_t2 : t2 = i10 ^^^ i16 := UScalar.eq_of_val_eq t2_post1
++  have h_i16 : i16 = i13 &&& i15 := UScalar.eq_of_val_eq i16_post
++  have h_t2 : t2 = i10 ^^^ i16 := UScalar.eq_of_val_eq t2_post
+   rw [h_t2, h_i16, i13_post, h_i10, h_i12, h_i15]
+
+ @[local step]
+@@ -1238,9 +1227,9 @@ private theorem chi_row_w2.spec (state : Keccak1600) (i : Usize) (hi : i.val + 4
+   have h_i18 : i18 = state.val[i.val + 3] := by simp only [i18_post, hi17]
+   have h_i21 : i21 = state.val[i.val + 4] := by simp only [i21_post, hi20]
+   have h_i24 : i24 = state.val[i.val + 2] := by simp only [i24_post, hi23]
+-  have h_i22 : i22 = i19 &&& i21 := UScalar.eq_of_val_eq i22_post1
++  have h_i22 : i22 = i19 &&& i21 := UScalar.eq_of_val_eq i22_post
+   have h_i25 : i25 = state.val[i.val + 2] ^^^ (~~~ state.val[i.val + 3] &&& state.val[i.val + 4]) := by
+-    have eq25 : i25 = i24 ^^^ i22 := UScalar.eq_of_val_eq i25_post1
++    have eq25 : i25 = i24 ^^^ i22 := UScalar.eq_of_val_eq i25_post
+     rw [eq25, h_i22, i19_post, h_i24, h_i18, h_i21]
+   refine ⟨?_, ?_⟩
+   · rw [result_post]; simp [Aeneas.Std.Array.set_val_eq]
+@@ -1279,9 +1268,9 @@ private theorem chi_row_w3.spec (i : Usize) (state : Keccak1600)
+   have h_i27 : i27 = state.val[i.val + 4] := by simp only [i27_post, hi26]
+   have h_i30 : i30 = state.val[i.val]     := by simp only [i30_post, hi29]
+   have h_i33 : i33 = state.val[i.val + 3] := by simp only [i33_post, hi32]
+-  have h_i31 : i31 = i28 &&& i30 := UScalar.eq_of_val_eq i31_post1
++  have h_i31 : i31 = i28 &&& i30 := UScalar.eq_of_val_eq i31_post
+   have h_i34 : i34 = state.val[i.val + 3] ^^^ (~~~ state.val[i.val + 4] &&& state.val[i.val]) := by
+-    have eq34 : i34 = i33 ^^^ i31 := UScalar.eq_of_val_eq i34_post1
++    have eq34 : i34 = i33 ^^^ i31 := UScalar.eq_of_val_eq i34_post
+     rw [eq34, h_i31, i28_post, h_i33, h_i27, h_i30]
+   refine ⟨?_, ?_⟩
+   · rw [result_post]; simp [Aeneas.Std.Array.set_val_eq]
+@@ -1320,9 +1309,9 @@ private theorem chi_row_w4.spec (i : Usize) (state : Keccak1600)
+   have h_i36 : i36 = state.val[i.val]     := by simp only [i36_post, hi35]
+   have h_i39 : i39 = state.val[i.val + 1] := by simp only [i39_post, hi38]
+   have h_i42 : i42 = state.val[i.val + 4] := by simp only [i42_post, hi41]
+-  have h_i40 : i40 = i37 &&& i39 := UScalar.eq_of_val_eq i40_post1
++  have h_i40 : i40 = i37 &&& i39 := UScalar.eq_of_val_eq i40_post
+   have h_i43 : i43 = state.val[i.val + 4] ^^^ (~~~ state.val[i.val] &&& state.val[i.val + 1]) := by
+-    have eq43 : i43 = i42 ^^^ i40 := UScalar.eq_of_val_eq i43_post1
++    have eq43 : i43 = i42 ^^^ i40 := UScalar.eq_of_val_eq i43_post
+     rw [eq43, h_i40, i37_post, h_i42, h_i36, h_i39]
+   refine ⟨?_, ?_⟩
+   · rw [result_post]; simp [Aeneas.Std.Array.set_val_eq]
+@@ -1359,12 +1348,11 @@ private theorem chi_row_w01.spec (i : Usize) (t1 t2 : U64) (state : Keccak1600)
+     have := hi; exact Nat.lt_of_succ_lt (Nat.lt_of_succ_lt (Nat.lt_of_succ_lt this))
+   refine ⟨?_, ?_⟩
+   · rw [result_post, state4_post]
+-    show ((state.val.set i44.val t1).set i45.val t2).length = 25
++    simp only [Std.Array.set_val_eq]
+     rw [List.length_set, List.length_set, hL]
+   intro k hk
+   rw [result_post, state4_post]
+-  show ((state.val.set i44.val t1).set i45.val t2)[k] = _
+-  rw [hi44, hi45]
++  simp only [Std.Array.set_val_eq, hi44, hi45]
+   by_cases hk0 : k = i.val
+   · subst hk0
+     have hne1 : i.val + 1 ≠ i.val := Nat.succ_ne_self _
+@@ -1402,15 +1390,15 @@ private theorem keccak_chi_row.spec (state : Keccak1600) (r : Usize) (hr : r.val
+   have hi : i.val = 5 * r.val := i_post
+   have h_state1 : ∀ X (hX : X < 25), X ≠ i.val + 2 → state1.val[X] = state.val[X] := by
+     intro X hX hne
+-    have := state1_post2 X hX
++    have := state1_post1 X hX
+     rwa [if_neg hne] at this
+   have h_state2_to_1 : ∀ X (hX : X < 25), X ≠ i.val + 3 → state2.val[X] = state1.val[X] := by
+     intro X hX hne
+-    have := state2_post2 X hX
++    have := state2_post1 X hX
+     rwa [if_neg hne] at this
+   have h_state3_to_2 : ∀ X (hX : X < 25), X ≠ i.val + 4 → state3.val[X] = state2.val[X] := by
+     intro X hX hne
+-    have := state3_post2 X hX
++    have := state3_post1 X hX
+     rwa [if_neg hne] at this
+   have h_state2 : ∀ X (hX : X < 25), X ≠ i.val + 2 → X ≠ i.val + 3 → state2.val[X] = state.val[X] := by
+     intro X hX hne2 hne3
+@@ -1455,9 +1443,9 @@ private theorem keccak_chi_row.spec (state : Keccak1600) (r : Usize) (hr : r.val
+     rw [hi]; calc 5 * r.val + 4 ≤ 5 * 4 + 4 := Nat.add_le_add_right (Nat.mul_le_mul_left 5 hr_le) 4
+                 _ = 24 := by decide
+                 _ < 25 := by decide
+-  refine ⟨result_post1, fun k hk => ?_⟩
++  refine ⟨result_post, fun k hk => ?_⟩
+   simp only [show (5 * r.val) = i.val from hi.symm]
+-  have h_w01_k := result_post2 k hk
++  have h_w01_k := result_post1 k hk
+   by_cases hk0 : k = i.val
+   · subst hk0
+     rw [if_pos rfl] at h_w01_k
+@@ -1473,7 +1461,7 @@ private theorem keccak_chi_row.spec (state : Keccak1600) (r : Usize) (hr : r.val
+           h_state3_to_2 _ hi_lt2 hr2_4
+         have h_s2 : state2.val[i.val + 2] = state1.val[i.val + 2] :=
+           h_state2_to_1 _ hi_lt2 hr2_3
+-        have h_s1 := state1_post2 (i.val + 2) hi_lt2
++        have h_s1 := state1_post1 (i.val + 2) hi_lt2
+         rw [if_pos rfl] at h_s1
+         rw [if_neg hk0, if_neg hk1, if_pos rfl, h_w01_k, h_s3, h_s2, h_s1]
+       · by_cases hk3 : k = i.val + 3
+@@ -1481,7 +1469,7 @@ private theorem keccak_chi_row.spec (state : Keccak1600) (r : Usize) (hr : r.val
+           rw [if_neg hr0_3.symm, if_neg hr1_3.symm] at h_w01_k
+           have h_s3 : state3.val[i.val + 3] = state2.val[i.val + 3] :=
+             h_state3_to_2 _ hi_lt3 hr3_4
+-          have h_s2 := state2_post2 (i.val + 3) hi_lt3
++          have h_s2 := state2_post1 (i.val + 3) hi_lt3
+           rw [if_pos rfl] at h_s2
+           have h_s1_3 : state1.val[i.val + 3] = state.val[i.val + 3] :=
+             h_state1 _ hi_lt3 hr2_3.symm
+@@ -1494,7 +1482,7 @@ private theorem keccak_chi_row.spec (state : Keccak1600) (r : Usize) (hr : r.val
+         · by_cases hk4 : k = i.val + 4
+           · subst hk4
+             rw [if_neg hr0_4.symm, if_neg hr1_4.symm] at h_w01_k
+-            have h_s3 := state3_post2 (i.val + 4) hi_lt4
++            have h_s3 := state3_post1 (i.val + 4) hi_lt4
+             rw [if_pos rfl] at h_s3
+             have h_s2_4 : state2.val[i.val + 4] = state.val[i.val + 4] :=
+               h_state2 _ hi_lt4 hr2_4.symm hr3_4.symm
+@@ -1519,115 +1507,115 @@ theorem keccak_chi.spec (state : Keccak1600) :
+   step*
+   apply Lanes25.ext <;> dsimp only [Lanes25.ofArray, chiCore]
+   case h0 =>
+-    rw [result_post2 0 (by decide), state4_post2 0 (by decide), state3_post2 0 (by decide),
+-        state2_post2 0 (by decide), state1_post2 0 (by decide)]; rfl
++    rw [result_post1 0 (by decide), state4_post1 0 (by decide), state3_post1 0 (by decide),
++        state2_post1 0 (by decide), state1_post1 0 (by decide)]; rfl
+   case h1 =>
+-    rw [result_post2 1 (by decide), state4_post2 1 (by decide), state3_post2 1 (by decide),
+-        state2_post2 1 (by decide), state1_post2 1 (by decide)]; rfl
++    rw [result_post1 1 (by decide), state4_post1 1 (by decide), state3_post1 1 (by decide),
++        state2_post1 1 (by decide), state1_post1 1 (by decide)]; rfl
+   case h2 =>
+-    rw [result_post2 2 (by decide), state4_post2 2 (by decide), state3_post2 2 (by decide),
+-        state2_post2 2 (by decide), state1_post2 2 (by decide)]; rfl
++    rw [result_post1 2 (by decide), state4_post1 2 (by decide), state3_post1 2 (by decide),
++        state2_post1 2 (by decide), state1_post1 2 (by decide)]; rfl
+   case h3 =>
+-    rw [result_post2 3 (by decide), state4_post2 3 (by decide), state3_post2 3 (by decide),
+-        state2_post2 3 (by decide), state1_post2 3 (by decide)]; rfl
++    rw [result_post1 3 (by decide), state4_post1 3 (by decide), state3_post1 3 (by decide),
++        state2_post1 3 (by decide), state1_post1 3 (by decide)]; rfl
+   case h4 =>
+-    rw [result_post2 4 (by decide), state4_post2 4 (by decide), state3_post2 4 (by decide),
+-        state2_post2 4 (by decide), state1_post2 4 (by decide)]; rfl
++    rw [result_post1 4 (by decide), state4_post1 4 (by decide), state3_post1 4 (by decide),
++        state2_post1 4 (by decide), state1_post1 4 (by decide)]; rfl
+   case h5 =>
+-    rw [result_post2 5 (by decide), state4_post2 5 (by decide), state3_post2 5 (by decide),
+-        state2_post2 5 (by decide), state1_post2 5 (by decide),
+-        state1_post2 6 (by decide), state1_post2 7 (by decide)]; simp
++    rw [result_post1 5 (by decide), state4_post1 5 (by decide), state3_post1 5 (by decide),
++        state2_post1 5 (by decide), state1_post1 5 (by decide),
++        state1_post1 6 (by decide), state1_post1 7 (by decide)]; simp
+   case h6 =>
+-    rw [result_post2 6 (by decide), state4_post2 6 (by decide), state3_post2 6 (by decide),
+-        state2_post2 6 (by decide), state1_post2 6 (by decide),
+-        state1_post2 7 (by decide), state1_post2 8 (by decide)]; simp
++    rw [result_post1 6 (by decide), state4_post1 6 (by decide), state3_post1 6 (by decide),
++        state2_post1 6 (by decide), state1_post1 6 (by decide),
++        state1_post1 7 (by decide), state1_post1 8 (by decide)]; simp
+   case h7 =>
+-    rw [result_post2 7 (by decide), state4_post2 7 (by decide), state3_post2 7 (by decide),
+-        state2_post2 7 (by decide), state1_post2 7 (by decide),
+-        state1_post2 8 (by decide), state1_post2 9 (by decide)]; simp
++    rw [result_post1 7 (by decide), state4_post1 7 (by decide), state3_post1 7 (by decide),
++        state2_post1 7 (by decide), state1_post1 7 (by decide),
++        state1_post1 8 (by decide), state1_post1 9 (by decide)]; simp
+   case h8 =>
+-    rw [result_post2 8 (by decide), state4_post2 8 (by decide), state3_post2 8 (by decide),
+-        state2_post2 8 (by decide), state1_post2 8 (by decide),
+-        state1_post2 9 (by decide), state1_post2 5 (by decide)]; simp
++    rw [result_post1 8 (by decide), state4_post1 8 (by decide), state3_post1 8 (by decide),
++        state2_post1 8 (by decide), state1_post1 8 (by decide),
++        state1_post1 9 (by decide), state1_post1 5 (by decide)]; simp
+   case h9 =>
+-    rw [result_post2 9 (by decide), state4_post2 9 (by decide), state3_post2 9 (by decide),
+-        state2_post2 9 (by decide), state1_post2 9 (by decide),
+-        state1_post2 5 (by decide), state1_post2 6 (by decide)]; simp
++    rw [result_post1 9 (by decide), state4_post1 9 (by decide), state3_post1 9 (by decide),
++        state2_post1 9 (by decide), state1_post1 9 (by decide),
++        state1_post1 5 (by decide), state1_post1 6 (by decide)]; simp
+   case h10 =>
+-    rw [result_post2 10 (by decide), state4_post2 10 (by decide), state3_post2 10 (by decide),
+-        state2_post2 10 (by decide), state2_post2 11 (by decide), state2_post2 12 (by decide),
+-        state1_post2 10 (by decide), state1_post2 11 (by decide), state1_post2 12 (by decide)]; simp
++    rw [result_post1 10 (by decide), state4_post1 10 (by decide), state3_post1 10 (by decide),
++        state2_post1 10 (by decide), state2_post1 11 (by decide), state2_post1 12 (by decide),
++        state1_post1 10 (by decide), state1_post1 11 (by decide), state1_post1 12 (by decide)]; simp
+   case h11 =>
+-    rw [result_post2 11 (by decide), state4_post2 11 (by decide), state3_post2 11 (by decide),
+-        state2_post2 11 (by decide), state2_post2 12 (by decide), state2_post2 13 (by decide),
+-        state1_post2 11 (by decide), state1_post2 12 (by decide), state1_post2 13 (by decide)]; simp
++    rw [result_post1 11 (by decide), state4_post1 11 (by decide), state3_post1 11 (by decide),
++        state2_post1 11 (by decide), state2_post1 12 (by decide), state2_post1 13 (by decide),
++        state1_post1 11 (by decide), state1_post1 12 (by decide), state1_post1 13 (by decide)]; simp
+   case h12 =>
+-    rw [result_post2 12 (by decide), state4_post2 12 (by decide), state3_post2 12 (by decide),
+-        state2_post2 12 (by decide), state2_post2 13 (by decide), state2_post2 14 (by decide),
+-        state1_post2 12 (by decide), state1_post2 13 (by decide), state1_post2 14 (by decide)]; simp
++    rw [result_post1 12 (by decide), state4_post1 12 (by decide), state3_post1 12 (by decide),
++        state2_post1 12 (by decide), state2_post1 13 (by decide), state2_post1 14 (by decide),
++        state1_post1 12 (by decide), state1_post1 13 (by decide), state1_post1 14 (by decide)]; simp
+   case h13 =>
+-    rw [result_post2 13 (by decide), state4_post2 13 (by decide), state3_post2 13 (by decide),
+-        state2_post2 13 (by decide), state2_post2 14 (by decide), state2_post2 10 (by decide),
+-        state1_post2 13 (by decide), state1_post2 14 (by decide), state1_post2 10 (by decide)]; simp
++    rw [result_post1 13 (by decide), state4_post1 13 (by decide), state3_post1 13 (by decide),
++        state2_post1 13 (by decide), state2_post1 14 (by decide), state2_post1 10 (by decide),
++        state1_post1 13 (by decide), state1_post1 14 (by decide), state1_post1 10 (by decide)]; simp
+   case h14 =>
+-    rw [result_post2 14 (by decide), state4_post2 14 (by decide), state3_post2 14 (by decide),
+-        state2_post2 14 (by decide), state2_post2 10 (by decide), state2_post2 11 (by decide),
+-        state1_post2 14 (by decide), state1_post2 10 (by decide), state1_post2 11 (by decide)]; simp
++    rw [result_post1 14 (by decide), state4_post1 14 (by decide), state3_post1 14 (by decide),
++        state2_post1 14 (by decide), state2_post1 10 (by decide), state2_post1 11 (by decide),
++        state1_post1 14 (by decide), state1_post1 10 (by decide), state1_post1 11 (by decide)]; simp
+   case h15 =>
+-    rw [result_post2 15 (by decide), state4_post2 15 (by decide),
+-        state3_post2 15 (by decide), state3_post2 16 (by decide), state3_post2 17 (by decide),
+-        state2_post2 15 (by decide), state2_post2 16 (by decide), state2_post2 17 (by decide),
+-        state1_post2 15 (by decide), state1_post2 16 (by decide), state1_post2 17 (by decide)]; simp
++    rw [result_post1 15 (by decide), state4_post1 15 (by decide),
++        state3_post1 15 (by decide), state3_post1 16 (by decide), state3_post1 17 (by decide),
++        state2_post1 15 (by decide), state2_post1 16 (by decide), state2_post1 17 (by decide),
++        state1_post1 15 (by decide), state1_post1 16 (by decide), state1_post1 17 (by decide)]; simp
+   case h16 =>
+-    rw [result_post2 16 (by decide), state4_post2 16 (by decide),
+-        state3_post2 16 (by decide), state3_post2 17 (by decide), state3_post2 18 (by decide),
+-        state2_post2 16 (by decide), state2_post2 17 (by decide), state2_post2 18 (by decide),
+-        state1_post2 16 (by decide), state1_post2 17 (by decide), state1_post2 18 (by decide)]; simp
++    rw [result_post1 16 (by decide), state4_post1 16 (by decide),
++        state3_post1 16 (by decide), state3_post1 17 (by decide), state3_post1 18 (by decide),
++        state2_post1 16 (by decide), state2_post1 17 (by decide), state2_post1 18 (by decide),
++        state1_post1 16 (by decide), state1_post1 17 (by decide), state1_post1 18 (by decide)]; simp
+   case h17 =>
+-    rw [result_post2 17 (by decide), state4_post2 17 (by decide),
+-        state3_post2 17 (by decide), state3_post2 18 (by decide), state3_post2 19 (by decide),
+-        state2_post2 17 (by decide), state2_post2 18 (by decide), state2_post2 19 (by decide),
+-        state1_post2 17 (by decide), state1_post2 18 (by decide), state1_post2 19 (by decide)]; simp
++    rw [result_post1 17 (by decide), state4_post1 17 (by decide),
++        state3_post1 17 (by decide), state3_post1 18 (by decide), state3_post1 19 (by decide),
++        state2_post1 17 (by decide), state2_post1 18 (by decide), state2_post1 19 (by decide),
++        state1_post1 17 (by decide), state1_post1 18 (by decide), state1_post1 19 (by decide)]; simp
+   case h18 =>
+-    rw [result_post2 18 (by decide), state4_post2 18 (by decide),
+-        state3_post2 18 (by decide), state3_post2 19 (by decide), state3_post2 15 (by decide),
+-        state2_post2 18 (by decide), state2_post2 19 (by decide), state2_post2 15 (by decide),
+-        state1_post2 18 (by decide), state1_post2 19 (by decide), state1_post2 15 (by decide)]; simp
++    rw [result_post1 18 (by decide), state4_post1 18 (by decide),
++        state3_post1 18 (by decide), state3_post1 19 (by decide), state3_post1 15 (by decide),
++        state2_post1 18 (by decide), state2_post1 19 (by decide), state2_post1 15 (by decide),
++        state1_post1 18 (by decide), state1_post1 19 (by decide), state1_post1 15 (by decide)]; simp
+   case h19 =>
+-    rw [result_post2 19 (by decide), state4_post2 19 (by decide),
+-        state3_post2 19 (by decide), state3_post2 15 (by decide), state3_post2 16 (by decide),
+-        state2_post2 19 (by decide), state2_post2 15 (by decide), state2_post2 16 (by decide),
+-        state1_post2 19 (by decide), state1_post2 15 (by decide), state1_post2 16 (by decide)]; simp
++    rw [result_post1 19 (by decide), state4_post1 19 (by decide),
++        state3_post1 19 (by decide), state3_post1 15 (by decide), state3_post1 16 (by decide),
++        state2_post1 19 (by decide), state2_post1 15 (by decide), state2_post1 16 (by decide),
++        state1_post1 19 (by decide), state1_post1 15 (by decide), state1_post1 16 (by decide)]; simp
+   case h20 =>
+-    rw [result_post2 20 (by decide),
+-        state4_post2 20 (by decide), state4_post2 21 (by decide), state4_post2 22 (by decide),
+-        state3_post2 20 (by decide), state3_post2 21 (by decide), state3_post2 22 (by decide),
+-        state2_post2 20 (by decide), state2_post2 21 (by decide), state2_post2 22 (by decide),
+-        state1_post2 20 (by decide), state1_post2 21 (by decide), state1_post2 22 (by decide)]; simp
++    rw [result_post1 20 (by decide),
++        state4_post1 20 (by decide), state4_post1 21 (by decide), state4_post1 22 (by decide),
++        state3_post1 20 (by decide), state3_post1 21 (by decide), state3_post1 22 (by decide),
++        state2_post1 20 (by decide), state2_post1 21 (by decide), state2_post1 22 (by decide),
++        state1_post1 20 (by decide), state1_post1 21 (by decide), state1_post1 22 (by decide)]; simp
+   case h21 =>
+-    rw [result_post2 21 (by decide),
+-        state4_post2 21 (by decide), state4_post2 22 (by decide), state4_post2 23 (by decide),
+-        state3_post2 21 (by decide), state3_post2 22 (by decide), state3_post2 23 (by decide),
+-        state2_post2 21 (by decide), state2_post2 22 (by decide), state2_post2 23 (by decide),
+-        state1_post2 21 (by decide), state1_post2 22 (by decide), state1_post2 23 (by decide)]; simp
++    rw [result_post1 21 (by decide),
++        state4_post1 21 (by decide), state4_post1 22 (by decide), state4_post1 23 (by decide),
++        state3_post1 21 (by decide), state3_post1 22 (by decide), state3_post1 23 (by decide),
++        state2_post1 21 (by decide), state2_post1 22 (by decide), state2_post1 23 (by decide),
++        state1_post1 21 (by decide), state1_post1 22 (by decide), state1_post1 23 (by decide)]; simp
+   case h22 =>
+-    rw [result_post2 22 (by decide),
+-        state4_post2 22 (by decide), state4_post2 23 (by decide), state4_post2 24 (by decide),
+-        state3_post2 22 (by decide), state3_post2 23 (by decide), state3_post2 24 (by decide),
+-        state2_post2 22 (by decide), state2_post2 23 (by decide), state2_post2 24 (by decide),
+-        state1_post2 22 (by decide), state1_post2 23 (by decide), state1_post2 24 (by decide)]; simp
++    rw [result_post1 22 (by decide),
++        state4_post1 22 (by decide), state4_post1 23 (by decide), state4_post1 24 (by decide),
++        state3_post1 22 (by decide), state3_post1 23 (by decide), state3_post1 24 (by decide),
++        state2_post1 22 (by decide), state2_post1 23 (by decide), state2_post1 24 (by decide),
++        state1_post1 22 (by decide), state1_post1 23 (by decide), state1_post1 24 (by decide)]; simp
+   case h23 =>
+-    rw [result_post2 23 (by decide),
+-        state4_post2 23 (by decide), state4_post2 24 (by decide), state4_post2 20 (by decide),
+-        state3_post2 23 (by decide), state3_post2 24 (by decide), state3_post2 20 (by decide),
+-        state2_post2 23 (by decide), state2_post2 24 (by decide), state2_post2 20 (by decide),
+-        state1_post2 23 (by decide), state1_post2 24 (by decide), state1_post2 20 (by decide)]; simp
++    rw [result_post1 23 (by decide),
++        state4_post1 23 (by decide), state4_post1 24 (by decide), state4_post1 20 (by decide),
++        state3_post1 23 (by decide), state3_post1 24 (by decide), state3_post1 20 (by decide),
++        state2_post1 23 (by decide), state2_post1 24 (by decide), state2_post1 20 (by decide),
++        state1_post1 23 (by decide), state1_post1 24 (by decide), state1_post1 20 (by decide)]; simp
+   case h24 =>
+-    rw [result_post2 24 (by decide),
+-        state4_post2 24 (by decide), state4_post2 20 (by decide), state4_post2 21 (by decide),
+-        state3_post2 24 (by decide), state3_post2 20 (by decide), state3_post2 21 (by decide),
+-        state2_post2 24 (by decide), state2_post2 20 (by decide), state2_post2 21 (by decide),
+-        state1_post2 24 (by decide), state1_post2 20 (by decide), state1_post2 21 (by decide)]; simp
++    rw [result_post1 24 (by decide),
++        state4_post1 24 (by decide), state4_post1 20 (by decide), state4_post1 21 (by decide),
++        state3_post1 24 (by decide), state3_post1 20 (by decide), state3_post1 21 (by decide),
++        state2_post1 24 (by decide), state2_post1 20 (by decide), state2_post1 21 (by decide),
++        state1_post1 24 (by decide), state1_post1 20 (by decide), state1_post1 21 (by decide)]; simp
+
+ /-- `keccak_iota` requires `rnd < 24` so that `KECCAK_IOTA_K[rnd.val]` is in
+ range; on success it XORs the round constant into lane (0, 0). -/
+@@ -1771,13 +1759,10 @@ the array length is pinned to 25 by the type, and `Lanes25.ofArray` reads the
+ first 25 elements via `[i]`, so it captures the full underlying data. -/
+ theorem Lanes25.ofArray_injective {a b : Keccak1600}
+     (h : Lanes25.ofArray a = Lanes25.ofArray b) : a = b := by
+-  apply Subtype.ext
+-  rcases a with ⟨la, hla⟩
+-  rcases b with ⟨lb, hlb⟩
++  apply Std.Array.ext
+   simp only [Lanes25.ofArray, Lanes25.mk.injEq] at h
+-  have hla' : la.length = 25 := by simpa using hla
+-  have hlb' : lb.length = 25 := by simpa using hlb
+-  show la = lb
++  have hla' : a.val.length = 25 := by simp
++  have hlb' : b.val.length = 25 := by simp
+   obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14,
+          h15, h16, h17, h18, h19, h20, h21, h22, h23, h24⟩ := h
+   apply List.ext_getElem (by rw [hla', hlb'])
+@@ -1823,19 +1808,9 @@ theorem keccak_permute_textbook_eq_opt (state : Keccak1600) :
+   = sha3.keccak_opt.keccak_permute_opt state := by
+   have h_tb := keccak_permute_textbook_strong state
+   have h_opt := keccak_permute_opt_strong state
+-  cases ht : sha3.sha3_impl.keccak_permute_textbook state with
+-  | ok rt =>
+-    cases ho : sha3.keccak_opt.keccak_permute_opt state with
+-    | ok ro =>
+-      rw [ht] at h_tb
+-      rw [ho] at h_opt
+-      simp only [Aeneas.Std.WP.spec_ok] at h_tb h_opt
+-      congr 1
+-      exact Lanes25.ofArray_injective (h_tb.trans h_opt.symm)
+-    | fail e => rw [ho] at h_opt; simp at h_opt
+-    | div => rw [ho] at h_opt; simp at h_opt
+-  | fail e => rw [ht] at h_tb; simp at h_tb
+-  | div => rw [ht] at h_tb; simp at h_tb
++  obtain ⟨a, ha, pa⟩ := spec_success h_tb
++  obtain ⟨b, hb, pb⟩ := spec_success h_opt
++  rw [ha, hb, Lanes25.ofArray_injective (pa.trans pb.symm)]
+
+ namespace sha3.sha3_impl
+
+diff --git a/SymCRust/lean/Symcrust/Properties/SHA3/Sponge/Absorb.lean b/SymCRust/lean/Symcrust/Properties/SHA3/Sponge/Absorb.lean
+index 9a6a075..6403ee3 100644
+--- a/SymCRust/lean/Symcrust/Properties/SHA3/Sponge/Absorb.lean
++++ b/SymCRust/lean/Symcrust/Properties/SHA3/Sponge/Absorb.lean
+@@ -2,7 +2,7 @@ import Symcrust.Properties.SHA3.Keccak.Loop
+ import Symcrust.Properties.SHA3.Keccak.Textbook
+ import Symcrust.Properties.SHA3.Sponge.Init
+ import Symcrust.Properties.SHA3.Sponge.Bridge
+-import Symcrust.Properties.Stdlib
++import Symcrust.Properties.Sha3Stdlib
+
+ /-!
+ # SHA-3 Verification — Sponge Absorb Operations
+@@ -78,8 +78,7 @@ theorem chunks_exact.spec {T : Type} (s : Aeneas.Std.Slice T) (chunk_size : Usiz
+   unfold core.slice.Slice.chunks_exact
+   simp only [dif_pos h, WP.spec_ok]
+   rw [List.map_map]
+-  show List.unattach (List.toChunksExact chunk_size.val h s.val).1.attach = _
+-  rw [List.unattach_attach]
++  simp [Function.comp_def, Slice.from_val]
+
+ /-- Composing `g.append [b] false` then `g.append rest false` equals
+     `g.append ([b] ++ rest) false`. Used for loop invariant rebuilds. -/
+@@ -100,208 +99,6 @@ private theorem list_drop_take_succ {α : Type} [Inhabited α] (l : List α) (i
+     | succ i =>
+       grind
+
+-/-- Internal helper: when `acc1` has size in `(0, n]`, `acc2` is uniform length-n,
+-    and there are exactly enough elements left to fill `acc1` to size n and chunk
+-    the rest, then every output chunk has length n. -/
+-private theorem _root_.List.toChunks_go_uniform {α} (n : Nat) (hn : 0 < n) :
+-    ∀ (xs : List α) (acc1 : Array α) (acc2 : Array (List α)),
+-      0 < acc1.size → acc1.size ≤ n →
+-      (∀ c ∈ acc2, c.length = n) →
+-      (acc1.size + xs.length) % n = 0 →
+-      ∀ c ∈ List.toChunks.go n xs acc1 acc2, c.length = n := by
+-  intro xs
+-  induction xs with
+-  | nil =>
+-    intro acc1 acc2 hsize_pos hsize_le hacc2 hmod
+-    simp only [List.toChunks.go]
+-    have hsize : acc1.size = n := by
+-      simp only [List.length_nil, Nat.add_zero] at hmod
+-      rcases Nat.lt_or_ge acc1.size n with h | h
+-      · exfalso
+-        rw [Nat.mod_eq_of_lt h] at hmod
+-        omega
+-      · omega
+-    intro c hc
+-    rw [Array.toList_push, List.mem_append] at hc
+-    rcases hc with hc | hc
+-    · exact hacc2 c (Array.mem_def.mpr hc)
+-    · simp at hc; rw [hc, acc1.length_toList, hsize]
+-  | cons y ys ih =>
+-    intro acc1 acc2 hsize_pos hsize_le hacc2 hmod
+-    simp only [List.toChunks.go]
+-    by_cases hfull : acc1.size = n
+-    · simp only [hfull, beq_self_eq_true, ↓reduceIte]
+-      apply ih
+-      · rw [Array.size_push]; omega
+-      · rw [Array.size_push]; simp; omega
+-      · intro c hc
+-        rcases Array.mem_push.mp hc with h | h
+-        · exact hacc2 c h
+-        · rw [h, acc1.length_toList, hfull]
+-      · rw [Array.size_push]
+-        have hsz : (Array.mkEmpty n : Array α).size = 0 := by simp
+-        rw [hsz]
+-        have hcons : (y :: ys).length = 1 + ys.length := by simp; omega
+-        rw [hcons] at hmod
+-        rw [hfull] at hmod
+-        rw [show (n + (1 + ys.length)) % n = (1 + ys.length) % n from by
+-          rw [Nat.add_mod_left]] at hmod
+-        omega
+-    · have hbeq : (acc1.size == n) = false := by simp [hfull]
+-      simp only [hbeq, Bool.false_eq_true, ↓reduceIte]
+-      apply ih
+-      · rw [Array.size_push]; omega
+-      · rw [Array.size_push]; omega
+-      · exact hacc2
+-      · rw [Array.size_push]
+-        have : (acc1.size + 1) + ys.length = acc1.size + (y :: ys).length := by simp; omega
+-        rw [this]; exact hmod
+-
+-/-- **C1 helper**: when `l.length` is divisible by `n > 0`, every chunk in
+-    `l.toChunks n` has length exactly `n`. Used to discharge the
+-    `h_chunks` invariant in `append_lanes_loop.spec` and `extract_lanes.spec`. -/
+-theorem _root_.List.toChunks_uniform_length {α} (n : Nat) (hn : 0 < n) (l : List α)
+-    (hlen : l.length % n = 0) : ∀ c ∈ l.toChunks n, c.length = n := by
+-  match l with
+-  | [] => intro c hc; simp [List.toChunks] at hc
+-  | x :: xs =>
+-    obtain ⟨k, hk⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+-    rw [hk]
+-    show ∀ c ∈ List.toChunks (k+1) (x :: xs), c.length = k + 1
+-    simp only [List.toChunks]
+-    apply List.toChunks_go_uniform (k+1) (by omega) xs #[x] #[]
+-    · simp
+-    · simp
+-    · intro c hc; simp at hc
+-    · have hxs_one : (x :: xs).length = 1 + xs.length := by simp; omega
+-      rw [hk] at hlen
+-      rw [hxs_one] at hlen
+-      have h1 : ((#[x] : Array α).size) = 1 := by simp
+-      rw [h1]
+-      exact hlen
+-
+-/-- The `go` accumulator decomposes: prepending `acc₂` is the same as appending. -/
+-private theorem toChunks_go_append
+-    {α : Type} (n : Nat) (xs : List α) (acc₁ : Array α) (acc₂ : Array (List α)) :
+-    List.toChunks.go n xs acc₁ acc₂ =
+-      acc₂.toList ++ List.toChunks.go n xs acc₁ #[] := by
+-  induction xs generalizing acc₁ acc₂ with
+-  | nil =>
+-    unfold List.toChunks.go
+-    simp [Array.toList_push]
+-  | cons y ys ih =>
+-    unfold List.toChunks.go
+-    split
+-    · rw [ih, ih (acc₂ := (#[] : Array (List α)).push acc₁.toList)]
+-      simp [Array.toList_push]
+-    · rw [ih, ih (acc₂ := #[])]
+-
+-/-- The `go` function decomposes: first chunk + rest as `toChunks`. -/
+-private theorem toChunks_go_decompose
+-    {α : Type} (n : Nat) (xs : List α) (acc₁ : Array α)
+-    (hn : 0 < n) (hacc : acc₁.size ≤ n) (hxs : n - acc₁.size ≤ xs.length) :
+-    List.toChunks.go n xs acc₁ #[] =
+-      (acc₁.toList ++ xs.take (n - acc₁.size)) ::
+-      (xs.drop (n - acc₁.size)).toChunks n := by
+-  induction xs generalizing acc₁ with
+-  | nil =>
+-    simp at hxs
+-    have : acc₁.size = n := by omega
+-    unfold List.toChunks.go
+-    simp [List.toChunks, this]
+-  | cons y ys ih =>
+-    unfold List.toChunks.go
+-    by_cases hfull : (acc₁.size == n) = true
+-    · have heq : acc₁.size = n := by simp [BEq.beq] at hfull; exact hfull
+-      rw [if_pos hfull]
+-      rw [toChunks_go_append]
+-      simp only [Array.toList_push, List.nil_append]
+-      have hk : n - acc₁.size = 0 := by omega
+-      simp only [hk, List.take_zero, List.append_nil, List.drop_zero]
+-      cases n with
+-      | zero => omega
+-      | succ n' => simp [List.toChunks]
+-    · rw [if_neg hfull]
+-      have hlt : acc₁.size < n := by simp [BEq.beq] at hfull; omega
+-      have hk_succ : n - acc₁.size = (n - (acc₁.size + 1)) + 1 := by omega
+-      rw [ih (acc₁.push y) (by rw [Array.size_push]; omega)
+-            (by rw [Array.size_push]; simp only [_root_.List.length_cons] at hxs; omega)]
+-      simp only [Array.toList_push, Array.size_push]
+-      fcongr 1
+-      · simp [_root_.List.append_assoc, hk_succ, _root_.List.take_succ_cons]
+-      · rw [hk_succ, _root_.List.drop_succ_cons]
+-
+-/-- Decompose `toChunks n` on a nonempty list into head chunk + rest. -/
+-private theorem _root_.List.toChunks_cons {α : Type} (n : Nat) (x : α) (xs : List α)
+-    (hn : 0 < n) (hxs : n ≤ (x :: xs).length) :
+-    (x :: xs).toChunks n = (x :: xs).take n :: ((x :: xs).drop n).toChunks n := by
+-  cases n with
+-  | zero => omega
+-  | succ n' =>
+-    show List.toChunks.go (n' + 1) xs #[x] #[] = _
+-    have h1 : (0 : Nat) < n' + 1 := by omega
+-    have h2 : #[x].size ≤ n' + 1 := by simp
+-    have h3 : n' + 1 - #[x].size ≤ xs.length := by
+-      show n' ≤ xs.length
+-      simp only [_root_.List.length_cons] at hxs; omega
+-    rw [toChunks_go_decompose (n' + 1) xs #[x] h1 h2 h3]
+-    simp
+-
+-/-- Flattening the first `k` chunks of `l.toChunks n` recovers `l.take (n * k)`. -/
+-private theorem _root_.List.toChunks_take_flatten {α : Type} (n : Nat) (hn : 0 < n)
+-    (l : List α) (k : Nat) (hk : n * k ≤ l.length) :
+-    ((l.toChunks n).take k).flatten = l.take (n * k) := by
+-  induction k generalizing l with
+-  | zero => simp
+-  | succ m ih =>
+-    cases hl : l with
+-    | nil => rw [hl] at hk; simp at hk; omega
+-    | cons x xs =>
+-      rw [hl] at hk
+-      have hxs_len : n ≤ (x :: xs).length := by
+-        have hh : n * (m + 1) = n + n * m := by ring
+-        rw [hh] at hk; omega
+-      rw [_root_.List.toChunks_cons n x xs hn hxs_len]
+-      rw [_root_.List.take_succ_cons, _root_.List.flatten_cons]
+-      have hdrop_len : n * m ≤ ((x :: xs).drop n).length := by
+-        rw [_root_.List.length_drop]
+-        have hh : n * (m + 1) = n + n * m := by ring
+-        rw [hh] at hk; omega
+-      rw [ih _ hdrop_len]
+-      rw [show n * (m + 1) = n + n * m from by ring]
+-      rw [show (x :: xs).take (n + n * m) = (x :: xs).take n ++ ((x :: xs).drop n).take (n * m) from ?_]
+-      rw [_root_.List.take_add]
+-
+-/-- The first `k` chunks of `l.toChunks n` all have length `n`, provided
+-    `n * k ≤ l.length`. Strictly weaker than `toChunks_uniform_length`: only
+-    the prefix is guaranteed uniform; the (k+1)-th chunk may be partial.
+-    Used to discharge the `h_chunks` invariant in `append_lanes_loop.spec`
+-    when the full slice is not assumed lane-aligned. -/
+-private theorem _root_.List.toChunks_take_uniform_length {α : Type} (n : Nat) (hn : 0 < n)
+-    (l : List α) (k : Nat) (hk : n * k ≤ l.length) :
+-    ∀ c ∈ (l.toChunks n).take k, c.length = n := by
+-  induction k generalizing l with
+-  | zero => intro c hc; simp at hc
+-  | succ m ih =>
+-    cases hl : l with
+-    | nil => rw [hl] at hk; simp at hk; omega
+-    | cons x xs =>
+-      rw [hl] at hk
+-      have hxs_len : n ≤ (x :: xs).length := by
+-        have hh : n * (m + 1) = n + n * m := by ring
+-        rw [hh] at hk; omega
+-      rw [_root_.List.toChunks_cons n x xs hn hxs_len, _root_.List.take_succ_cons]
+-      intro c hc
+-      simp only [_root_.List.mem_cons] at hc
+-      rcases hc with heq | hmem
+-      · rw [heq, _root_.List.length_take]
+-        omega
+-      · have hdrop_len : n * m ≤ ((x :: xs).drop n).length := by
+-          rw [_root_.List.length_drop]
+-          have hh : n * (m + 1) = n + n * m := by ring
+-          rw [hh] at hk; omega
+-        exact ih ((x :: xs).drop n) hdrop_len c hmem
+-
+ @[step]
+ theorem KeccakState.append_byte.spec
+     (self : KeccakState) (val : U8) (g : GhostState)
+@@ -334,7 +131,7 @@ theorem KeccakState.append_byte.spec
+     have hibv : i.bv = val.bv.zeroExtend 64 := by
+       rw [i_post]; rfl
+     have hi3bv : i3.bv = val.bv.zeroExtend 64 <<< i2.val :=
+-      i3_post2.trans (by rw [hibv])
++      i3_post1.trans (by rw [hibv])
+     have hi2val : i2.val = 8 * (self.state_index.val % 8) := by
+       rw [i2_post, i1_post]
+     have hi3bv' : i3.bv =
+@@ -390,7 +187,7 @@ theorem KeccakState.append_bytes_loop.spec
+     have hi2bv : i2.bv = i1.bv.zeroExtend 64 := by rw [i2_post]; rfl
+     have hi6bv : i6.bv = i1.bv.zeroExtend 64 <<<
+         (8 * ((state_index.val + iter.start.val) % 8)) := by
+-      simp only [i6_post2, hi2bv, hi5val]
++      simp only [i6_post1, hi2bv, hi5val]
+     have hi8bv : i8.bv = a.val[(state_index.val + iter.start.val) / 8].bv := by grind
+     have hi9bv : i9.bv = a.val[(state_index.val + iter.start.val) / 8].bv ^^^
+         (i1.bv.zeroExtend 64 <<< (8 * ((state_index.val + iter.start.val) % 8))) := by grind
+@@ -412,7 +209,8 @@ theorem KeccakState.append_bytes_loop.spec
+                 absorbBytesRaw_append, absorbBytesRaw_singleton,
+                 show idx + [b].length = idx + 1 from rfl]]
+     -- Reduce buffer[iter.start.val + 0]! to i1 (handle coercion variation)
+-    have hbi1 : buffer[iter.start.val + 0]! = i1 := by grind
++    have hbi1 : buffer[iter.start.val + 0]! = i1 := by
++      rw [Nat.add_zero, Slice.getElem!_Nat_eq, i1_post, getElem!_pos _ _ (by scalar_tac)]
+     rw [hbi1, ← ha1, result_post]
+     -- Match indices and the function in the map
+     have hidx_eq : state_index.val + iter.start.val + 1 =
+@@ -473,7 +271,7 @@ theorem KeccakState.append_bytes.spec
+       have : buffer.len.val % 2^32 = buffer.len.val := by
+         apply Nat.mod_eq_of_lt; show buffer.length < _; omega
+       simpa using this
+-    refine ⟨?_, not_false, hgr, hpad, hsq⟩
++    refine ⟨?_, habs.2.1, hgr, hpad, hsq⟩
+     show i6.val ≤ self.input_block_size.val
+     rw [i6_post, hi5val]; omega
+   · have hsi : state_index.val = self.state_index.val := by
+@@ -533,7 +331,7 @@ theorem KeccakState.append_bytes.spec_with_state_index
+     simpa using this
+   refine ⟨?_, ?_, ?_⟩
+   · simp only [absorbingWeak, GhostState.append, Bool.false_eq_true, ↓reduceIte]
+-    refine ⟨?_, not_false, hgr, hpad, hsq⟩
++    refine ⟨?_, habs.2.1, hgr, hpad, hsq⟩
+     show i6.val ≤ self.input_block_size.val
+     rw [i6_post, hi5val]; omega
+   · have hsi : state_index.val = self.state_index.val := by
+@@ -721,7 +519,12 @@ theorem KeccakState.append_lanes_loop.spec
+       have hlane_lt : lane_index.val < 25 := by
+         rw [h_lane]; omega
+       simp only []
+-      step as ⟨ r1, r1_post1, r2_post ⟩
++      step as ⟨ r1, hr ⟩
++      obtain ⟨r, hr1, hr_val⟩ : ∃ v, r1 = core.result.Result.Ok v ∧ v.val = c.val := by
++        cases r1 with
++        | Ok v => exact ⟨v, rfl, hr.1⟩
++        | Err e => simp [Slice.length, hc_len] at hr
++      rw [hr1]
+       step as ⟨ a1, a1_post ⟩
+       step as ⟨ i2, i2_post ⟩
+       step as ⟨ i3, i3_post ⟩
+@@ -735,11 +538,8 @@ theorem KeccakState.append_lanes_loop.spec
+       step as ⟨ i6, i6_post ⟩
+       step as ⟨ lane_index1, lane_index1_post ⟩
+       -- Compute a1.val = c.val for the bridge.
+-      have hr1_eq : r1 = a1 := by
+-        rw [a1_post] at r2_post
+-        injection r2_post with h; exact h.symm
+-      rename_i hr1_val
+-      have ha1_val : a1.val = c.val := by rw [← hr1_eq]; exact hr1_val
++      have ha1_val : a1.val = c.val := by grind
++
+       have hi3bv : i3.bv = (a.val[i1.val / 8]).bv := by grind
+       have ha1_len : a1.val.length = 8 := by rw [ha1_val]; exact hc_len
+       -- Bit-level computation of new_lane bv from a's lane and c's bytes.
+@@ -852,21 +652,22 @@ theorem KeccakState.append_lanes.spec
+   have hibsmod : self.input_block_size.val % 8 = 0 := by rw [hgr]; exact hgrmod
+   unfold KeccakState.append_lanes
+   step*
+-  case _ => exact and7_eq_zero_of_mod8 _ _ (by assumption) hibsmod
+-  case _ => exact and7_eq_zero_of_mod8 _ _ (by assumption) halign
+   case h_max =>
+     have hr := h.1.2.2.1
+     have hbnd := g.h_rate.2.1
+     have hb : SHA3.b = 1600 := rfl
+     omega
++  all_goals
++    have hce : ce.chunks.map (fun c => c.val) =
++        (List.toChunksExact U64_NUM_BYTES.val (by simp [U64_NUM_BYTES_val]) data.val).1 := by
++      assumption
+   case h_chunks =>
+-    rename_i ce _ ce_post _ iter_post1 iter_post2 _
+     intro c hc
+     -- hc : c ∈ iter.iter.chunks.take iter.n.val
+-    rw [iter_post1] at hc
++    rw [ce_post] at hc
+     have hcv : c.val ∈ (ce.chunks.take iter.n.val).map (fun c => c.val) :=
+       List.mem_map_of_mem hc
+-    rw [List.map_take, ce_post, iter_post2] at hcv
++    rw [List.map_take, hce, lane_count_post] at hcv
+     -- hcv : c.val ∈ (toChunksExact U64_NUM_BYTES.val _ data.val).1.take lane_count.val
+     show c.val.length = 8
+     have hbytes_pos : 0 < U64_NUM_BYTES.val := by rw [U64_NUM_BYTES_val]; decide
+@@ -880,7 +681,7 @@ theorem KeccakState.append_lanes.spec
+   -- Bridge takeChunks iter = data.val.take (8 * lane_count.val).
+   have htc_eq : takeChunks iter = data.val.take (8 * lane_count.val) := by
+     unfold takeChunks
+-    rw [iter_post1, iter_post2, List.map_take, ce_post]
++    rw [ce_post, lane_count_post, List.map_take, hce]
+     -- Goal: ((toChunksExact U64_NUM_BYTES.val _ data.val).1.take lane_count.val).flatten
+     --     = data.val.take (8 * lane_count.val)
+     have hbytes_pos : 0 < U64_NUM_BYTES.val := by rw [U64_NUM_BYTES_val]; decide
+@@ -911,7 +712,7 @@ theorem KeccakState.append_lanes.spec
+       omega
+     · -- ¬ squeeze_mode
+       dsimp only
+-      exact fun h => Bool.false_ne_true h
++      exact hnsq
+     · -- input_block_size = (g.append ...).rate
+       dsimp only [GhostState.append]
+       exact hibs_rate
+@@ -992,25 +793,25 @@ theorem KeccakState.append_loop.spec
+     have hibsmod : self.input_block_size.val % 8 = 0 := by rw [hgr]; exact g.h_rate.2.2
+     have hsi_mod : self.state_index.val % 8 ≠ 0 := by
+       have hi_eq : i.val = self.state_index.val % 8 := by
+-        rw [i_post1, and7_val]
++        rw [i_post, and7_val]
+       omega
+     have hle : self.state_index.val ≤ self.input_block_size.val := h.1
+     omega
+   · -- recursive case post: combine append_byte FC + IH FC.
+     -- step* binds the recursive call's curried postcondition as
+-    --   ks_post1 : rem' + idx' = rem_data_len1 + data_index1
+-    --   ks_post2 : data_index1 ≤ idx'
+-    --   ks_post3 : absorbingWeak ks ((g.append [i1] false).append … false)
+-    --   ks_post4 : toBits ks.state = absorbBytesRaw …
+-    --   ks_post5 : ks.state_index = self1.state_index + (idx' - data_index1)
+-    --   ks_post6 : rem' = 0 ∨ ks.state_index % 8 = 0
++    --   ks_post : rem' + idx' = rem_data_len1 + data_index1
++    --   ks_post1 : data_index1 ≤ idx'
++    --   ks_post2 : absorbingWeak ks ((g.append [i1] false).append … false)
++    --   ks_post3 : toBits ks.state = absorbBytesRaw …
++    --   ks_post4 : ks.state_index = self1.state_index + (idx' - data_index1)
++    --   ks_post5 : rem' = 0 ∨ ks.state_index % 8 = 0
+     set di_after : Usize := idx' with hdi_def
+     have hd_lt : data_index.val < data.length := by
+-      have h1 : 1 ≤ rem_data_len.val := rem_data_len1_post2
++      have h1 : 1 ≤ rem_data_len.val := rem_data_len1_post1
+       have h2 : data_index.val + rem_data_len.val ≤ data.length := hrem
+       omega
+     have hwin_pos : 1 ≤ di_after.val - data_index.val := by
+-      have hbnd' : data_index1.val ≤ di_after.val := ks_post2
++      have hbnd' : data_index1.val ≤ di_after.val := ks_post1
+       have : data_index1.val = data_index.val + 1 := data_index1_post
+       omega
+     have hcons :
+@@ -1018,7 +819,7 @@ theorem KeccakState.append_loop.spec
+         i1 :: List.take (di_after.val - data_index1.val) (List.drop data_index1.val data.val) := by
+       have hsub : di_after.val - data_index.val =
+           (di_after.val - data_index1.val) + 1 := by
+-        have hbnd2 := ks_post2
++        have hbnd2 := ks_post1
+         rw [data_index1_post] at hbnd2 ⊢; omega
+       have hdrop : List.drop data_index.val data.val =
+           data.val[data_index.val]! :: List.drop (data_index.val + 1) data.val := by
+@@ -1044,13 +845,13 @@ theorem KeccakState.append_loop.spec
+       congr 1
+       · grind
+       · rw [data_index1_post]
+-    refine ⟨by have h := ks_post1; rw [data_index1_post] at h; omega, ?_, ?_, ?_, ?_, ?_⟩
++    refine ⟨by have h := ks_post; rw [data_index1_post] at h; omega, ?_, ?_, ?_, ?_, ?_⟩
+     · -- data_index ≤ di_after
+-      have h := ks_post2
++      have h := ks_post1
+       rw [data_index1_post] at h; omega
+     · rw [hcons]
+-      simp only [absorbingWeak, GhostState.append] at ks_post3 ⊢
+-      exact ks_post3
++      simp only [absorbingWeak, GhostState.append] at ks_post2 ⊢
++      exact ks_post2
+     · rw [hcons]
+       rw [show ∀ (S : Vector Bool SHA3.b) (idx : Nat) (b : U8) (rest : List U8),
+               absorbBytesRaw S idx (b :: rest) =
+@@ -1059,10 +860,10 @@ theorem KeccakState.append_loop.spec
+               rw [show (b :: rest) = [b] ++ rest from rfl,
+                   absorbBytesRaw_append, absorbBytesRaw_singleton,
+                   show idx + [b].length = idx + 1 from rfl]]
+-      rw [ks_post4, self1_post2, self1_post3]
+-    · rw [ks_post5, self1_post3, data_index1_post]; omega
++      rw [ks_post3, self1_post1, self1_post2]
++    · rw [ks_post4, self1_post2, data_index1_post]; omega
+     · -- termination disjunction: pass through from IH
+-      exact ks_post6
++      exact ks_post5
+   · -- base case: lane-aligned (i = 0)
+     refine ⟨Nat.le_refl _, ?_, ?_, ?_, ?_⟩
+     · simp only [GhostState.append, Nat.sub_self, List.take_zero]; exact h
+@@ -1071,7 +872,7 @@ theorem KeccakState.append_loop.spec
+     · -- self.state_index % 8 = 0 (from i = 0 guard)
+       right
+       have hi_eq : i.val = self.state_index.val % 8 := by
+-        rw [i_post1, and7_val]
++        rw [i_post, and7_val]
+       have hi0 : i.val = 0 := by
+         rename_i hi_zero
+         scalar_tac
+@@ -1220,31 +1021,27 @@ theorem KeccakState.append.spec
+             have hfl : full_lanes.val = data.len.val / 8 := by
+               rw [full_lanes_post, U64_NUM_BYTES_val]
+             omega
+-      -- Step 3: step* does all remaining arithmetic, massert, slice, append_bytes, and final massert.
+-      -- Without hddiv, it leaves 4 goals: (0) data.len - 8*full_lanes side condition,
+-      -- (1) x < U64_NUM_BYTES massert (the trailing fragment is < 8), (2) final massert, (3) post.
++      step as ⟨laneBytes, hBytes⟩
++      step as ⟨offset, hOffset⟩
+       step*
+-      -- Under Lean v4.31 `step*` auto-discharges the two arithmetic side-goals
+-      -- (`8*full_lanes ≤ data.length` and the `< U64_NUM_BYTES` massert), so only
+-      -- the `bne` massert and the `absorbing` postcondition remain.
+-      -- Goals share preprocessing.
++
+       all_goals have hs_lt : s.length < 8 := by
+                   have heq : data.length = data.len.val := by
+                     simp only [Slice.length, Slice.len, Usize.ofNatCore, UScalar.val, UScalar.ofNatCore]; rfl
+-                  rw [s_post2, x_post]
++                  rw [s_post1, hOffset, hBytes]
+                   simp only [U64_NUM_BYTES_val] at *
+                   omega
+       all_goals have hs_drop : s.val = data.val.drop (8 * full_lanes.val) := by
+-                  rw [s_post1]
++                  rw [s_post]
+                   congr 1
+-                  rw [x_post]
++                  rw [hOffset, hBytes]
+                   simp only [Nat.zero_add, U64_NUM_BYTES_val] at *
+                   omega
+       all_goals have hself4_si_eq : self4.state_index.val = ks2.state_index.val + s.length :=
+-            self4_post3
++            self4_post2
+       all_goals have hself4_ibs_rate : self4.input_block_size.val =
+             ((g0.append (sl.val.take (8 * full_lanes.val)) false).append s.val false).rate :=
+-            self4_post1.2.2.1
++            self4_post.2.2.1
+       all_goals have hrates_eq : (g0.append (sl.val.take (8 * full_lanes.val)) false).rate =
+             ((g0.append (sl.val.take (8 * full_lanes.val)) false).append s.val false).rate := rfl
+       all_goals have hself4_ibs_eq : self4.input_block_size.val = ks2.input_block_size.val := by
+@@ -1266,7 +1063,7 @@ theorem KeccakState.append.spec
+           simp only [GhostState.append, Bool.false_eq_true, ↓reduceIte, List.append_assoc]
+           rw [hsl_take_eq, hsplit_data]
+         rw [hg_append_eq]
+-        refine ⟨self4_post1, ?_, ?_⟩
++        refine ⟨self4_post, ?_, ?_⟩
+         · rw [hself4_si_eq, hself4_ibs_eq]; omega
+         · have hks2_si := hks2_abs.2.2
+           unfold spongeInvariant at hks2_si ⊢
+@@ -1296,7 +1093,7 @@ theorem KeccakState.append.spec
+             rw [hks2_pair, hg0'_rate_eq]
+           refine ⟨?_, ?_⟩
+           · rw [hcompose, h_within]; simp only
+-            rw [self4_post2]
++            rw [self4_post1]
+           · rw [hself4_si_eq, hcompose, h_within]
+     · -- Case: full_lanes = 0
+       rw [if_neg hfl_pos]
+diff --git a/SymCRust/lean/Symcrust/Properties/SHA3/Sponge/Extract.lean b/SymCRust/lean/Symcrust/Properties/SHA3/Sponge/Extract.lean
+index 8f06ed1..6ffdd03 100644
+--- a/SymCRust/lean/Symcrust/Properties/SHA3/Sponge/Extract.lean
++++ b/SymCRust/lean/Symcrust/Properties/SHA3/Sponge/Extract.lean
+@@ -3,7 +3,7 @@ import Symcrust.Properties.SHA3.Keccak.Textbook
+ import Symcrust.Properties.SHA3.Sponge.Padding
+ import Symcrust.Properties.SHA3.Sponge.Init
+ import Symcrust.Properties.SHA3.Sponge.Bridge
+-import Symcrust.Properties.Stdlib
++import Symcrust.Properties.Sha3Stdlib
+
+ /-!
+ # SHA-3 Verification — Sponge Extract Operations
+@@ -146,7 +146,6 @@ theorem extractOutput_one_permute' (ks : KeccakState) (g : GhostState)
+   rw [extractOutput_eq_squeezeBytes_of_squeezing h, hboundary]
+   exact squeezeBytes_one_permute _ _
+
+-
+ @[step]
+ theorem KeccakState.extract_byte.spec
+     (self : KeccakState) (g : GhostState) (h : squeezingStructural self g)
+@@ -181,10 +180,10 @@ theorem KeccakState.extract_byte.spec
+     have hi1_bv : i1.bv = self.state.val[self.state_index.val / 8]!.bv := by grind
+     have hi4_bv : i4.bv =
+         self.state.val[self.state_index.val / 8]!.bv >>> (8 * (self.state_index.val % 8)) := by
+-      simp only [i4_post2, hi3_val, hi1_bv]
++      simp only [i4_post1, hi3_val, hi1_bv]
+     have hi5_bv : i5.bv =
+         self.state.val[self.state_index.val / 8]!.bv >>> (8 * (self.state_index.val % 8)) &&& 0xff := by
+-      simp only [i5_post2, hi4_bv]; rfl
++      simp only [i5_post1, hi4_bv]; rfl
+     have hret_final : ret.bv =
+         (self.state.val[self.state_index.val / 8].bv >>>
+           (8 * (self.state_index.val % 8))).setWidth 8 := by
+@@ -224,11 +223,11 @@ private theorem KeccakState.extract_loop0_aligned_spec
+       and7_eq_zero_of_mod8 self.state_index _ rfl halign
+     rw [show (lift (self.state_index &&& 7#u32) : Result U32) =
+             Result.ok (self.state_index &&& 7#u32) from rfl, hi_eq0]
+-    simp only [show ((Result.ok 0#u32 : Result U32) >>= fun (i : U32) =>
+-                if (i != 0#u32) = true then _ else _) = _ from bind_ok _ _]
+-    simp only [bne_self_eq_false]
++    simp only [bind_tc_ok, bind_ok, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, WP.spec_ok]
++
+     refine ⟨rfl, rfl, rfl, rfl, rfl⟩
+   · simp only [hrem, ↓reduceIte]
++    simp only [WP.spec_ok]
+     refine ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+ /-! ### Decomposition of `extract_loop0`
+@@ -283,22 +282,22 @@ theorem KeccakState.extract_loop0.body_fused.spec
+   -- Bridge the runtime byte to the spec value, then proceed.
+   have hbyte_eq : i1 = squeezeByte (toBits self.state) self.state_index.val := by
+     apply U8.bv_eq_imp_eq
+-    simpa using i1_post4
++    simpa using i1_post3
+   subst hbyte_eq
+   -- After subst, `byte` in the residual do-block is `squeezeByte ...`. Finish.
+   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+   · grind [squeezing_step_byte]
+   · -- self1.input_block_size = self.input_block_size: both equal g.rate
+-    -- (from squeezingStructural's 3rd conjunct on i1_post1 and on hstr).
++    -- (from squeezingStructural's 3rd conjunct on i1_post and on hstr).
+     apply UScalar.eq_of_val_eq
+-    rw [i1_post1.2.2.1]; exact hstr.2.2.1.symm
++    rw [i1_post.2.2.1]; exact hstr.2.2.1.symm
+   · grind
+   · grind
+   · simp [s_post]
+   · rw [s_post]
+-    exact List.set_eq_setSlice!_singleton _ _ _ hri_lt
++    rw [Slice.set_val_eq]; exact List.set_eq_setSlice!_singleton _ _ _ hri_lt
+   · exact result_index1_post
+-  · exact rem_result_len1_post1
++  · exact rem_result_len1_post
+
+ /-- **Loop invariant for `extract_loop0`** — STRENGTHENED with FC.
+ Pre-lane-alignment byte loop: extracts bytes one at a time via `extract_byte`
+@@ -345,6 +344,7 @@ theorem KeccakState.extract_loop0.spec
+     have hsub : result_index.val - result_index.val = 0 := Nat.sub_self _
+     have hempty : (squeezeBytes (toBits self.state) self.state_index.val
+                   self.input_block_size.val 0).toList = [] := by simp [squeezeBytes]
++    simp only [WP.spec_ok]
+     refine ⟨by omega, Nat.le_refl _, rfl, ?_, ?_, ?_, ?_⟩
+     · rw [hsub, hempty]; simp [List.setSlice!]
+     · rw [hsub, hempty]; simpa using h
+@@ -355,7 +355,7 @@ theorem KeccakState.extract_loop0.spec
+     -- Compute the lane offset `i = state_index &&& 7`.
+     step
+     have hi_eq : i.val = self.state_index.val % 8 := by
+-      rw [i_post1]; exact and7_val _
++      rw [i_post]; exact and7_val _
+     rw [KeccakState.extract_loop0.inner_ite.fold]
+     by_cases hi_ne : (i != 0#u32) = true
+     case neg =>
+@@ -365,6 +365,7 @@ theorem KeccakState.extract_loop0.spec
+       have hsub : result_index.val - result_index.val = 0 := Nat.sub_self _
+       have hempty : (squeezeBytes (toBits self.state) self.state_index.val
+                     self.input_block_size.val 0).toList = [] := by simp [squeezeBytes]
++      apply (WP.spec_ok _).mpr
+       refine ⟨rfl, Nat.le_refl _, rfl, ?_, ?_, ?_, ?_⟩
+       · rw [hsub, hempty]; simp [List.setSlice!]
+       · rw [hsub, hempty]; simpa using h
+@@ -542,9 +543,8 @@ private theorem squeezeBytes_lane_step
+     · subst hk0
+       simp only [squeezeAfter_zero]
+       have hr_ne : (0 : Nat) ≠ rate := by omega
+-      rw [if_pos hb, if_neg hr_ne]
+-      simp only
+-      rw [hperm_S]
++      simp only [hb, hr_ne, ↓reduceIte, hperm_S]
++
+     · obtain ⟨k', rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk0
+       have hk'r : k' + 1 ≤ rate := by omega
+       rw [hb]
+@@ -650,12 +650,12 @@ theorem KeccakState.extract_lanes_loop.body_fused.spec
+         squeezeBytes_lane_step a a_perm i.val 0 i.val 0
+           halign_i (le_refl _) halign_i (by omega) h_max hperm_state
+           (by simp) (by decide)
+-      simp [hbytes, s2_post2, s1_post, a2_post, i6_post, Array.to_slice]
++      simp [hbytes, s2_post1, s1_post, a2_post, i6_post, Array.to_slice]
+     · grind
+     · rw [i8_post, i7_post]; simp [hU64]; omega
+     · rw [i8_post, i7_post]; simp [hU64]
+     · rw [lane_index2_post, i8_post, i7_post]; simp [hU64]
+-    · intro t; rw [s_post3 t, i4_post, hU64]
++    · intro t; rw [s_post2 t, i4_post, hU64]
+   · -- ── No-permute branch: i1 ≠ i ────────────────────────────────────
+     simp only [h, ↓reduceIte]
+     have hne_val : i1.val ≠ i.val := fun heq => h (UScalar.eq_of_val_eq heq)
+@@ -685,12 +685,12 @@ theorem KeccakState.extract_lanes_loop.body_fused.spec
+         squeezeBytes_lane_step a a i1.val i1.val i.val lane_index.val
+           halign_i1 h_le halign_i (by omega) h_max hperm_state
+           (by simp [hne_val]) h_lane
+-      simp [hbytes, s2_post2, s1_post, a2_post, i6_post, Array.to_slice]
++      simp [hbytes, s2_post1, s1_post, a2_post, i6_post, Array.to_slice]
+     · grind
+     · rw [i8_post, i7_post]; simp [hU64]; omega
+     · rw [i8_post, i7_post]; simp [hU64]; omega
+     · rw [lane_index2_post, i8_post, i7_post, h_lane]; simp [hU64]
+-    · intro t; rw [s_post3 t, i3, hU64]
++    · intro t; rw [s_post2 t, i3, hU64]
+
+ /-! ### Helper lemmas: per-iteration spec/buffer composition.
+
+@@ -786,6 +786,7 @@ theorem KeccakState.extract_lanes_loop.spec
+     · rw [hlen_eq, hback s2]; simp_lists
+     · rw [hfc_inner, hback s2, hN1, hstart',
+           squeezeBytes_lane_compose _ _ i1.val i.val i8.val N hN_pos hsa8, ← hs2val]
++      rw [Slice.setSlice!_val]
+       apply List.lane_setSlice!_merge _ _ _ _ hs2len'
+       grind
+     · rw [hS_inner, hN1, ← hsa_total]
+@@ -822,22 +823,21 @@ theorem KeccakState.extract_lanes.spec
+   have hidx_le : self.state_index.val ≤ self.input_block_size.val := hstr.1
+   unfold KeccakState.extract_lanes
+   step*
+-  · exact and7_eq_zero_of_mod8 _ _ (by assumption) hibsmod
+-  · exact and7_eq_zero_of_mod8 _ _ (by assumption) halign
++
+   -- After step*, goal is the wrapper postcondition.
+-  -- step* auto-introduces `a_post1..a_post4`; the 4th is the 3-way conjunction.
+-  obtain ⟨hout, hSeq, hidxeq⟩ := a_post4
++  -- step* auto-introduces `a_post..a_post3`; the 4th is the 3-way conjunction.
++  obtain ⟨hout, hSeq, hidxeq⟩ := a_post3
+   -- Set abbreviations.
+   set bytes := (squeezeBytes (toBits self.state) self.state_index.val
+                 self.input_block_size.val (8 * full_lanes.val)).toList with hbytes_def
+   -- 0*8 = 0 in the loop's setSlice! offset.
+-  refine ⟨a_post1, ?_, ?_, ?_⟩
++  refine ⟨a_post, ?_, ?_, ?_⟩
+   · -- output' val.
+     have h0_val : (0#usize : Usize).val = 0 := rfl
+     rw [hout, h0_val, Nat.zero_mul, Nat.sub_zero]
+   · -- ks.state_index%8 = 0 (post invariant).
+     try dsimp only
+-    convert a_post3 using 2
++    convert a_post2 using 2
+   · -- squeezing.
+     refine ⟨?_, ?_⟩
+     · -- squeezingStructural.
+@@ -845,7 +845,7 @@ theorem KeccakState.extract_lanes.spec
+       · -- state_index ≤ input_block_size.
+         dsimp only
+         grind --exact hi1'_le
+-      · dsimp only
++      · exact hstr.2.1
+       · dsimp only [GhostState.squeeze]; exact hstr.2.2.1
+       · dsimp only [GhostState.squeeze]; exact hstr.2.2.2
+     · -- squeezingInvariant.
+@@ -932,10 +932,9 @@ theorem KeccakState.extract_lanes_state.spec
+                              self.input_block_size.val (8 * full_lanes.val)).2 ⦄ := by
+   unfold KeccakState.extract_lanes
+   step*
+-  · exact and7_eq_zero_of_mod8 _ _ (by assumption) hibsmod
+-  · exact and7_eq_zero_of_mod8 _ _ (by assumption) halign
+-  obtain ⟨hout, hSeq, hidxeq⟩ := a_post4
+-  refine ⟨a_post1, ?_, ?_, ?_⟩
++
++  obtain ⟨hout, hSeq, hidxeq⟩ := a_post3
++  refine ⟨a_post, hsm, ?_, ?_, ?_⟩
+   · have h0_val : (0#usize : Usize).val = 0 := rfl
+     rw [hout, h0_val, Nat.zero_mul, Nat.sub_zero]
+   · rw [hSeq, Nat.sub_zero]
+@@ -1070,22 +1069,22 @@ theorem KeccakState.extract_loop1.body_fused.spec
+       show (0 : Nat) < _; omega
+     step*
+     -- Collect extract_byte's posts.  step* now auto-names them as
+-    -- `i1, self1, i1_post1, i1_post2, i1_post3, i1_post4`.
++    -- `i1, self1, i1_post, i1_post1, i1_post2, i1_post3`.
+     have hbyte_eq : i1 = squeezeByte (Spec.SHA3.KECCAK_f (toBits self.state)) 0 := by
+       apply U8.bv_eq_imp_eq
+-      have := i1_post4
++      have := i1_post2
+       rw [hperm] at this
+       simpa using this
+     have hsi_eq : self.state_index.val = g.rate := by
+       have h1 : self.state_index.val = self.input_block_size.val := by scalar_tac
+       rw [h1, hgr]
+     have hidx1' : self1.state_index.val = 1 := by
+-      have : self1.state_index.val = 0 + 1 := i1_post3
++      have : self1.state_index.val = 0 + 1 := i1_post1
+       omega
+     have hself1_state : toBits self1.state = Spec.SHA3.KECCAK_f (toBits self.state) := by
+-      rw [i1_post2]; exact hperm
++      rw [x_post]; exact hperm
+     have hsq1 : squeezing self1 (g.squeeze [i1]) :=
+-      squeezing_step_byte_permute self self1 g i1 h i1_post1 hself1_state hidx1' hsi_eq hbyte_eq
++      squeezing_step_byte_permute self self1 g i1 h i1_post hself1_state hidx1' hsi_eq hbyte_eq
+     subst hbyte_eq
+     -- After step*: assemble the post.  Note: `simp only [hbnd, ↓reduceIte]`
+     -- substituted `state_index → input_block_size` in the goal; state both
+@@ -1101,7 +1100,7 @@ theorem KeccakState.extract_loop1.body_fused.spec
+       squeezeBytes_one_permute _ _
+     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+     · rw [hone]; exact hsq1
+-    · have h1 := i1_post1.2.2.1
++    · have h1 := i1_post.2.2.1
+       simp [GhostState.squeeze] at h1
+       have h2 := hstr.2.2.1
+       apply UScalar.eq_of_val_eq; omega
+@@ -1109,22 +1108,22 @@ theorem KeccakState.extract_loop1.body_fused.spec
+     · rw [hsa1]; exact hidx1'
+     · simp [s_post]
+     · rw [hone, s_post]
+-      exact List.set_eq_setSlice!_singleton _ _ _ hri_lt
++      rw [Slice.set_val_eq]; exact List.set_eq_setSlice!_singleton _ _ _ hri_lt
+     · exact result_index1_post
+-    · exact rem_result_len1_post1
++    · exact rem_result_len1_post
+   · -- ── No-permute branch: state_index ≠ input_block_size ───────────
+     simp only [hbnd, ↓reduceIte]
+     have hsi_ne : self.state_index.val ≠ self.input_block_size.val := fun heq =>
+       hbnd (UScalar.eq_of_val_eq heq)
+     have hsi_lt : self.state_index.val < self.input_block_size.val := by omega
+     step*
+-    -- step* introduces: i1, self1, i1_post1, i1_post2, i1_post3, i1_post4
++    -- step* introduces: i1, self1, i1_post, i1_post1, i1_post2, i1_post3
+     have hbyte_eq : i1 = squeezeByte (toBits self.state) self.state_index.val := by
+       apply U8.bv_eq_imp_eq
+-      simpa using i1_post4
++      simpa using i1_post3
+     have hsi_lt_rate : self.state_index.val < g.rate := by rw [← hgr]; exact hsi_lt
+     have hsq1 : squeezing self1 (g.squeeze [i1]) :=
+-      squeezing_step_byte self self1 g i1 h i1_post1 i1_post2 i1_post3 hsi_lt_rate hbyte_eq
++      squeezing_step_byte self self1 g i1 h i1_post i1_post1 i1_post2 hsi_lt_rate hbyte_eq
+     subst hbyte_eq
+     have hsa1 : squeezeAfter (toBits self.state) self.state_index.val
+         self.input_block_size.val 1 =
+@@ -1137,17 +1136,17 @@ theorem KeccakState.extract_loop1.body_fused.spec
+       exact squeezeBytes_one_no_permute _ _ _ hsi_ne
+     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+     · rw [hone]; exact hsq1
+-    · have h1 := i1_post1.2.2.1
++    · have h1 := i1_post.2.2.1
+       simp [GhostState.squeeze] at h1
+       have h2 := hstr.2.2.1
+       apply UScalar.eq_of_val_eq; omega
+-    · rw [hsa1]; exact i1_post2 ▸ rfl
+-    · rw [hsa1]; exact i1_post3
++    · rw [hsa1]; exact i1_post1 ▸ rfl
++    · rw [hsa1]; exact i1_post2
+     · simp [s_post]
+     · rw [hone, s_post]
+-      exact List.set_eq_setSlice!_singleton _ _ _ hri_lt
++      rw [Slice.set_val_eq]; exact List.set_eq_setSlice!_singleton _ _ _ hri_lt
+     · exact result_index1_post
+-    · exact rem_result_len1_post1
++    · exact rem_result_len1_post
+
+ /-- **Loop invariant for `extract_loop1`** — STRENGTHENED with FC.
+ Post-lane-alignment byte loop. Each iteration: if state_index = rate, permute
+@@ -1182,6 +1181,7 @@ private theorem extract_loop1_aux
+                   self.input_block_size.val rem_result_len.val).toList = [] := by
+       rw [hrem0]; simp [squeezeBytes]
+     rw [hempty]
++    simp only [WP.spec_ok]
+     refine ⟨rfl, ?_, ?_⟩
+     · simp [List.setSlice!]
+     · simpa using h
+@@ -1445,6 +1445,8 @@ theorem KeccakState.extract.bulk_lanes.spec
+     have hempty : (squeezeBytes (toBits self3.state) self3.state_index.val
+                   self3.input_block_size.val (8 * (rem_result_len1.val / 8))).toList = [] := by
+       simp [hfl_div, squeezeBytes]
++    simp only [bind_ok]
++    apply (WP.spec_ok _).mpr
+     refine ⟨rfl, ?_, ?_, hrr_lt8, ?_, hbound, halign, ?_⟩
+     · simp [hempty, List.setSlice!]
+     · rw [hfl_div]; omega
+@@ -1515,15 +1517,15 @@ theorem KeccakState.extract.prologue.spec
+     -- Reduce the prologue: self1 = self, boundary if fails, self2 = self.
+     simp only [hsm, ↓reduceIte, bind_tc_ok]
+     simp only [hrem, ↓reduceIte]
+-    simp only [hbnd_ne, ↓reduceIte, bind_tc_ok]
++    simp only [hbnd_ne, ↓reduceIte, bind_ok]
+     -- Run extract_loop0.spec on the synthetic record (= self structurally).
+     have hbnd0 : 0#usize.val + rem_result_len.val ≤ result.length := by scalar_tac
+     set rec : KeccakState :=
+       { state := self.state, input_block_size := self.input_block_size,
+         state_index := self.state_index, padding_value := self.padding_value,
+-        squeeze_mode := true } with hrec_def
++        squeeze_mode := self.squeeze_mode } with hrec_def
+     have hrec_eq : rec = self := by
+-      rw [hrec_def]; rcases self with ⟨_, _, _, _, sm⟩; cases hsm; rfl
++      rfl
+     have hsq_rec : squeezing rec g := hrec_eq ▸ hsq_self
+     let* ⟨self3, result1, rem_result_len1, result_index, hsum, hri_le, hlen3, hfc3, hsq3,
+           hidx_eq, hmod3⟩ ←
+@@ -1789,6 +1791,7 @@ theorem KeccakState.extract.tail.spec
+     rw [← GhostState.init_congr hibsv hpadval]; exact habs6
+   · -- wipe = false: just thread through.
+     simp only [show (wipe = true) = False from eq_false hw, ↓reduceIte]
++    simp only [WP.spec_ok]
+     refine ⟨hlen5, houtval5, ?_⟩
+     exact hsq5
+
+@@ -1989,51 +1992,24 @@ private theorem KeccakState.extract.spec_boundary
+               hself_state.symm]
+         rw [show (squeezeAfter S_pad 0 g.rate g.squeezed.length).2 = g.rate from by
+               rw [← hself_idx]; exact hsi_eq]
++    step as ⟨fl8, hfl8_eq⟩
++    step as ⟨idx_after_C, hidx_after⟩
+     step*
+-    -- step* leaves 4 goals (in order):
+-    --   0. hbound : x✝ + x ≤ (sub_back sub').length  (NEW — pre for extract_loop1)
+-    --   1. h_rate : reset's KeccakState.init pre  (wipe = true)
+-    --   2. h2 (wipe = true)  — main post via reset
+-    --   3. h2 (wipe = false) — main post without reset
+-    -- Auto-named hypotheses post step*:
+-    --   x✝¹ : Usize = 8 * full_lanes (= old fl8)        x_post✝
+-    --   x✝  : Usize = 0 + x✝¹       (= old idx_after_C) x_post
+-    --   x   : Usize = output.len - x✝¹                  x_post1, x_post2
+-    --   self5, self5_post1/2/3 from extract_loop1
+-    --   self6, self6_post1/2  from reset (goal 2 only)
+-
+-    -- ── Goal 0: hbound for extract_loop1. (Bound: x✝ + x = output.len = (sub_back sub').length.)
+-    · have h_back_len : (sub_back sub').length = output.length := by
+-        have h := hsub_back sub'
+-        have h1 : (↑(sub_back sub') : List U8).length = (↑out_C0 : List U8).length := by
+-          rw [h]; simp [List.length_setSlice!]
+-        have h2 : (sub_back sub').length = (sub_back sub').val.length := by simp [Slice.length]
+-        have h3 : output.length = output.val.length := by simp [Slice.length]
+-        have h4 : out_C0.length = out_C0.val.length := by simp [Slice.length]
+-        rw [h2, h3, h1, ← h4]; exact houtC0_len
+-      rw [h_back_len, ← holen, x_post, x_post1]
+-      omega
+
+     -- ── Goal 1: h_rate side goal for `KeccakState.init` (invoked by `reset` when wipe = true).
+-    · have hibsF_val : self5.input_block_size.val = g.rate := self5_post3.1.2.2.1
++    · have hibsF_val : self5.input_block_size.val = g.rate := self5_post2.1.2.2.1
+       exact ⟨by rw [hibsF_val]; exact hrate,
+              by rw [hibsF_val]; exact hgrlt,
+              by rw [hibsF_val]; exact hgrmod⟩
+
+     -- ── Remaining 2 goals (both `h2`): wipe=true (via reset) and wipe=false.
+-    -- Both need the same byte-level math chain. Rename per-goal using rotate
+-    -- (counts differ: wipe=true has 11 daggered, wipe=false has 10 because the
+-    -- extract_loop1 binder becomes non-daggered there).
+-    rename_i _ fl8 _ hfl8_eq idx_after_C _ _ _ _ _ hwipe
+-    rotate_left
+-    rename_i _ fl8 _ hfl8_eq idx_after_C _ _ _ _ hwipe
+-    rotate_left
++
+     all_goals (have hfl8_val : fl8.val = 8 * full_lanes.val := by
+                 rw [hfl8_eq, hU64]; ring)
+     all_goals (have hidx_val : idx_after_C.val = 8 * full_lanes.val := by
+-                have hh := x_post; rw [hfl8_val] at hh; omega)
++                have hh := hidx_after; rw [hfl8_val] at hh; omega)
+     all_goals (have hxval : x.val = output.len.val - 8 * full_lanes.val := by
+-                have hh := x_post1; rw [hfl8_val] at hh; omega)
++                have hh := x_post; rw [hfl8_val] at hh; omega)
+     all_goals (have hsubback_len : (sub_back sub').length = output.length := by
+                 have h := hsub_back sub'
+                 have h1 : (↑(sub_back sub') : List U8).length = (↑out_C0 : List U8).length := by
+@@ -2051,7 +2027,7 @@ private theorem KeccakState.extract.spec_boundary
+     all_goals have hTAIL_len : TAIL.length = x.val := by simp [hTAIL_def]
+     all_goals have houtval_len : output.val.length = output.length := by simp [Slice.length]
+     all_goals (have hfin_len_eq : result3.length = output.length := by
+-                rw [self5_post1, hsubback_len])
++                rw [self5_post, hsubback_len])
+     all_goals (have hsub_drop_setSlice :
+         sub.val.setSlice! 0 (squeezeBytes (toBits ks_C0.state) ks_C0.state_index.val
+             ks_C0.input_block_size.val (8 * full_lanes.val)).toList =
+@@ -2081,7 +2057,7 @@ private theorem KeccakState.extract.spec_boundary
+                 exact List.setSlice!_setSlice!_append output.val LANE TAIL 0 hAll_room)
+     all_goals (have h_outF_setSlice : result3.val =
+         output.val.setSlice! 0 (LANE ++ TAIL) := by
+-                rw [self5_post2, h_back_to_output, h_step_C])
++                rw [self5_post1, h_back_to_output, h_step_C])
+     all_goals (have h_total_len : (LANE ++ TAIL).length = output.length := by
+                 simp only [List.length_append, hLANE_len_eq, hTAIL_len]
+                 rw [← holen]; rw [hxval]; omega)
+@@ -2090,23 +2066,23 @@ private theorem KeccakState.extract.spec_boundary
+                 exact List.setSlice!_zero_full output.val (LANE ++ TAIL) (by rw [h_total_len, houtval_len]))
+     all_goals (have h_extract_eq : (extractOutput g output.length).toList = LANE ++ TAIL := by
+                 refine extractOutput_eq_append_of_squeezing g LANE TAIL output.length ?_ hsqz_old
+-                          self5_post3.2.2.2
++                          self5_post2.2.2.2
+                 simp only [hLANE_len_eq, hTAIL_len]; rw [← holen]; rw [hxval]; omega)
+     all_goals (have h_outF_extract : result3.val = (extractOutput g output.length).toList := by
+                 rw [h_outF_full, ← h_extract_eq])
+
+-    -- ── Goal 2: `h2` (wipe = true) — uses self6_post1 from reset.
+-    · have hibsF_val : self5.input_block_size.val = g.rate := self5_post3.1.2.2.1
+-      have hpadvalF : self5.padding_value = g.padVal := self5_post3.1.2.2.2
++    -- ── Goal 2: `h2` (wipe = true) — uses self6_post from reset.
++    · have hibsF_val : self5.input_block_size.val = g.rate := self5_post2.1.2.2.1
++      have hpadvalF : self5.padding_value = g.padVal := self5_post2.1.2.2.2
+       refine ⟨hfin_len_eq, h_outF_extract, ?_⟩
+-      rw [← GhostState.init_congr hibsF_val hpadvalF]; exact self6_post1
++      rw [← GhostState.init_congr hibsF_val hpadvalF]; exact self6_post
+
+-    -- ── Goal 3: `h2` (wipe = false) — direct from self5_post3.
++    -- ── Goal 3: `h2` (wipe = false) — direct from self5_post2.
+     · refine ⟨hfin_len_eq, h_outF_extract, ?_⟩
+       rw [h_outF_full]
+       rw [show g.squeeze (LANE ++ TAIL) = (g.squeeze LANE).squeeze TAIL from by
+             simp only [GhostState.squeeze_append]]
+-      exact self5_post3
++      exact self5_post2
+   · -- Case C / FL = 0: 0 < output.len < 8.
+     have hfl0 : full_lanes.val = 0 := by
+       have : ¬ full_lanes.val > 0 := hfl; omega
+@@ -2174,7 +2150,7 @@ private theorem KeccakState.extract.spec_boundary
+       have h0 : out_C0.val.length = out_C0.length := rfl
+       rw [h0, houtC0_len, ← holen]; show (0 : Nat) < _; omega
+     have hsbyte_val : s_byte0.val = out_C0.val.setSlice! 0 [byte0] := by
+-      rw [hsbyte_eq]; exact List.set_eq_setSlice!_singleton _ _ _ hri_lt
++      rw [hsbyte_eq]; rw [Slice.set_val_eq]; exact List.set_eq_setSlice!_singleton _ _ _ hri_lt
+     progress with extract_loop1_aux
+       (g := g.squeeze [byte0]) (h := hsq_byte0)
+       as ⟨ks_F, out_F, hfin_len, hfin_eq, hfin_sq⟩
+@@ -2234,6 +2210,7 @@ private theorem KeccakState.extract.spec_boundary
+       · exact h_outF_extract
+       · rw [← GhostState.init_congr hibsF_val hpadvalF]; exact hself6
+     · -- wipe = false
++      simp only [WP.spec_ok]
+       refine ⟨hfin_len_eq, ?_, ?_⟩
+       · exact h_outF_extract
+       · rw [h_outF_full]
+diff --git a/SymCRust/lean/Symcrust/Properties/SHA3/Sponge/Init.lean b/SymCRust/lean/Symcrust/Properties/SHA3/Sponge/Init.lean
+index cdddb44..74078b1 100644
+--- a/SymCRust/lean/Symcrust/Properties/SHA3/Sponge/Init.lean
++++ b/SymCRust/lean/Symcrust/Properties/SHA3/Sponge/Init.lean
+@@ -73,6 +73,7 @@ theorem KeccakState.init.spec
+ theorem KeccakState.default.spec :
+     KeccakState.Insts.CoreDefaultDefault.default
+     ⦃ (_ : KeccakState) => True ⦄ := by
+-  trivial
++  simp [KeccakState.Insts.CoreDefaultDefault.default, core.default.DefaultArray.default,
++    core.default.DefaultU64, core.default.DefaultBool.default, bind_ok, WP.spec_ok]
+
+ end symcrust.sha3.sha3_impl
+diff --git a/SymCRust/lean/Symcrust/Properties/SHA3/Sponge/Padding.lean b/SymCRust/lean/Symcrust/Properties/SHA3/Sponge/Padding.lean
+index 9abf038..6290b04 100644
+--- a/SymCRust/lean/Symcrust/Properties/SHA3/Sponge/Padding.lean
++++ b/SymCRust/lean/Symcrust/Properties/SHA3/Sponge/Padding.lean
+@@ -81,7 +81,7 @@ theorem KeccakState.apply_padding.spec
+         rw [i1_post, byte_pos_post, state_index_post]; simp [U64_NUM_BYTES_val]
+       have hi2bv_a : i2.bv = self.padding_value.bv.zeroExtend 64
+                               <<< (8 * (self.state_index.val % 8)) := by
+-        have := i2_post2; rw [hibv_a, hi1val_a] at this; exact this
++        have := i2_post1; rw [hibv_a, hi1val_a] at this; exact this
+       have hi3bv_a : i3.bv = (self.state.val[self.state_index.val / 8]!).bv := by grind
+       have hi4bv_a : i4.bv =
+           (self.state.val[self.state_index.val / 8]'(by grind)).bv
+@@ -99,7 +99,7 @@ theorem KeccakState.apply_padding.spec
+         have hibs8' : self.input_block_size.val ≥ 8 := by
+           have : 8 ∣ self.input_block_size.val := Nat.dvd_of_mod_eq_zero hibsmod
+           omega
+-        rw [i8_post1, i7_post, i6_post]
++        rw [i8_post, i7_post, i6_post]
+         simp [U64_NUM_BYTES_val]
+         omega
+       have hrm1_mod : (self.input_block_size.val - 1) % 8 = 7 := by
+@@ -108,7 +108,7 @@ theorem KeccakState.apply_padding.spec
+         omega
+       have hi5bv_eq : i5.bv = (0x80#u8).bv.zeroExtend 64
+                                 <<< (8 * ((self.input_block_size.val - 1) % 8)) := by
+-        have := i5_post2
++        have := i5_post1
+         rw [hrm1_mod]
+         rw [show (0x80#u8).bv.zeroExtend 64 <<< (8 * 7) = U64.bv 1#u64 <<< 63 from by decide]
+         exact this
+diff --git a/SymCRust/lean/Symcrust/Properties/SHA3/StatefulHash.lean b/SymCRust/lean/Symcrust/Properties/SHA3/StatefulHash.lean
+index a2de172..04c5794 100644
+--- a/SymCRust/lean/Symcrust/Properties/SHA3/StatefulHash.lean
++++ b/SymCRust/lean/Symcrust/Properties/SHA3/StatefulHash.lean
+@@ -86,18 +86,18 @@ namespace sha3.sha3_variants
+       r.2.val = (extractOutput g R.val).toList ∧
+       absorbing r.1.state (.init g.rate g.padVal g.h_rate) ⦄ := by
+   unfold Sha3State.Insts.SymcrustHashStatefulHash.result
+-  step
++  step as ⟨s, back, s_post, hback⟩
+   let* ⟨ks, output', hlen, hbytes, hpost⟩ ←
+     KeccakState.extract.spec (g := g)
+   -- `s` is `output.to_slice`, so `s.length = R.val` via `output.property`.
+   have hs_len : s.length = R.val := by
+     show (↑s : List Std.U8).length = R.val
+-    rw [s_post1]; exact output.property
++    rw [s_post]; exact output.property
+   have hout'_len : (↑output' : List Std.U8).length = R.val := by
+     rw [show (↑output' : List Std.U8).length = output'.length from rfl, hlen, hs_len]
+   refine ⟨?_, ?_⟩
+   · -- `to_slice_mut_back = output.from_slice`; commute and use `from_slice_val`.
+-    rw [s_post2, Aeneas.Std.Array.from_slice_val output output' hout'_len,
++    rw [hback, Aeneas.Std.Array.from_slice_val output output' hout'_len,
+         hbytes, hs_len]
+   · simpa using hpost
+
+diff --git a/SymCRust/lean/Symcrust/Properties/SHA3/StatefulXof.lean b/SymCRust/lean/Symcrust/Properties/SHA3/StatefulXof.lean
+index c1c4b94..8804503 100644
+--- a/SymCRust/lean/Symcrust/Properties/SHA3/StatefulXof.lean
++++ b/SymCRust/lean/Symcrust/Properties/SHA3/StatefulXof.lean
+@@ -81,7 +81,7 @@ namespace sha3.shake_variants
+        else squeezing r.1.state (g.squeeze r.2.val)) ⦄ := by
+   unfold ShakeState.Insts.SymcrustHashStatefulXof.extract
+   step*
+-  exact ⟨ks_post1, ks_post2, ks_post3⟩
++  exact ⟨ks_post, ks_post1, ks_post2⟩
+
+ /-! ## `ShakeState.result` — squeeze `R` bytes into an `Array` (always wipes) -/
+
+@@ -97,12 +97,12 @@ namespace sha3.shake_variants
+       r.2.val = (extractOutput g R.val).toList ∧
+       absorbing r.1.state (.init g.rate g.padVal g.h_rate) ⦄ := by
+   unfold ShakeState.Insts.SymcrustHashStatefulXof.result
+-  step
++  step as ⟨s, back, s_post, hback⟩
+   let* ⟨ks, output', hlen, hbytes, hpost⟩ ←
+     KeccakState.extract.spec (g := g)
+-  subst s_post2
++  subst hback
+   have hs_len : s.length = R.val := by
+-    simp only [Aeneas.Std.Slice.length, s_post1]; exact output.property
++    simp only [Aeneas.Std.Slice.length, s_post]; exact output.property
+   have hlen' : (↑output' : List Std.U8).length = R.val := by
+     rw [show (↑output' : List Std.U8).length = output'.length from rfl, hlen, hs_len]
+   refine ⟨?_, ?_⟩
+diff --git a/SymCRust/lean/lakefile.lean b/SymCRust/lean/lakefile.lean
+index b196dc0..66ea564 100644
+--- a/SymCRust/lean/lakefile.lean
++++ b/SymCRust/lean/lakefile.lean
+@@ -3,7 +3,8 @@ open Lake DSL
+
+ require aeneas from "../../../aeneas/backends/lean"
+
+-package «symcrust»
++package «symcrust» where
++  allowNonModules := true
+
+ /-! ## Specifications library
+
+@@ -25,16 +26,9 @@ lean_lib «Spec»
+ @[default_target]
+ lean_lib «Symcrust»
+
+-/-! ## Per-primitive convenience aliases
+-
+-    Each is rooted on a top-level `<Name>.lean` file that re-exports just one
+-    primitive's Spec + Properties closure. Useful for fast iteration:
+-    `lake build MLKEM` builds the ML-KEM closure without touching SHA-3
+-    proofs. These aliases are subsets of `Symcrust` and so don't add
+-    compilations to the default `lake build` (Lake deduplicates by module). -/
+-
++-- The bridge imports SHA3.SpongeFun from fm-sha3. Leave the SHA3
++-- module prefix to that package instead of registering the upstream alias.
+ lean_lib «MLKEM»
+-lean_lib «SHA3»
+
+ /-- Verified models of hardware intrinsics. Layered strictly above `Aeneas.*`
+     and `Symcrust.Code.*`. Used by SHA-3 and ML-KEM (NTT SIMD fast paths).
+diff --git a/SymCRust/lean/Symcrust/Properties/Sha3Stdlib.lean b/SymCRust/lean/Symcrust/Properties/Sha3Stdlib.lean
+new file mode 100644
+index 0000000..02f24b9
+--- /dev/null
++++ b/SymCRust/lean/Symcrust/Properties/Sha3Stdlib.lean
+@@ -0,0 +1,103 @@
++/-
++  The array range and copy specifications used in the SHA-3 proof closure,
++  adapted from Symcrust.Properties.Stdlib for the current Aeneas arrays.
++-/
++import Symcrust.Code.Funs
++import Symcrust.Properties.Iterators
++import Symcrust.Properties.Axioms.Stdlib
++import Symcrust.Properties.MLKEM.AeneasExtras
++
++open Aeneas Aeneas.Std Result WP
++
++/-- A total Aeneas specification gives a return value, excluding both
++    failures and divergence in the Rust result type. -/
++theorem symcrust.spec_success {α : Type} {m : Result α} {p : α → Prop} (h : WP.spec m p) :
++    ∃ v, m = ok v ∧ p v := by
++  cases m with
++  | ret v => exact ⟨v, rfl, (WP.spec_ok v).mp h⟩
++  | vis e k => exact False.elim ((WP.spec_vis e k).mp h)
++  | div => exact False.elim (WP.spec_div.mp h)
++
++namespace symcrust
++
++/- Override get_elem_tactic so that a[i] auto-discharges bounds with agrind -/
++scoped macro_rules
++| `(tactic| get_elem_tactic) => `(tactic| agrind)
++
++section ArrayRangeSpecs
++/-! ## Array index/index_mut with Range Usize
++
++  The Aeneas stdlib has step specs for `RangeTo` and `RangeFrom` on arrays,
++  but NOT for full `Range Usize`. We prove them here by delegating to the
++  existing slice-level specs. -/
++
++/-- **Step spec for `Array.index_mut` with `Range Usize`**
++    Mutable range slicing on arrays. Returns a slice and backward function. -/
++@[step]
++theorem Array.index_mut_SliceIndexRangeUsizeSlice
++    {T : Type} {N : Usize} [Inhabited T]
++    (a : Array T N) (r : core.ops.range.Range Usize)
++    (h0 : r.start ≤ r.end) (h1 : r.end ≤ N) :
++    core.array.Array.index_mut
++      (core.ops.index.IndexMutSlice
++        (core.slice.index.SliceIndexRangeUsizeSlice T))
++      a r
++    ⦃ (s : Slice T) (back : Slice T → Array T N) =>
++      s.val = a.val.slice r.start r.end ∧
++      s.length = r.end.val - r.start.val ∧
++      ∀ s', (back s').val = a.val.setSlice! r.start.val s'.val ⦄ := by
++  simp only [core.array.Array.index_mut, core.ops.index.IndexMutSlice,
++    core.slice.index.Slice.index_mut]
++  have hts : a.to_slice.length = N := by simp [Array.to_slice, Slice.length]
++  simp only [core.slice.index.SliceIndexRangeUsizeSlice.index_mut,
++    UScalar.le_equiv, Slice.length]
++  split
++  · simp [spec_ok, Array.from_slice, Array.to_slice]
++    simp_lists; scalar_tac
++  · scalar_tac
++
++/-- **Step spec for `Array.index` with `Range Usize`**
++    Immutable range slicing on arrays. -/
++@[step]
++theorem Array.index_SliceIndexRangeUsizeSlice.step.spec
++    {T : Type} {N : Usize} [Inhabited T]
++    (a : Array T N) (r : core.ops.range.Range Usize)
++    (h0 : r.start ≤ r.end) (h1 : r.end ≤ N) :
++    core.array.Array.index
++      (core.ops.index.IndexSlice
++        (core.slice.index.SliceIndexRangeUsizeSlice T))
++      a r
++    ⦃ (s : Slice T) =>
++      s.val = a.val.slice r.start r.end ∧
++      s.length = r.end.val - r.start.val ⦄ := by
++  simp only [Std.Array.index_SliceIndexRangeUsizeSlice]
++  have hts : a.to_slice.length = N := by simp [Array.to_slice, Slice.length]
++  step
++  simp_all [Array.to_slice]
++
++end ArrayRangeSpecs
++
++section CopyFromSliceSpec
++/-! ## copy_from_slice with explicit postconditions
++
++  The stdlib has `copy_from_slice.step.spec` with postcondition `s1 = s1'`.
++  The proof files need explicit `length` and `val` postconditions. -/
++
++/-- **Step spec for `copy_from_slice`**
++    Copies source slice into destination. Postcondition: output has dst's length
++    and src's values. -/
++@[step]
++theorem copy_from_slice.step.spec
++    {T : Type} (copyInst : core.marker.Copy T)
++    (dst src : Slice T)
++    (hlen : dst.length = src.length) :
++    core.slice.Slice.copy_from_slice copyInst dst src
++    ⦃ (dst' : Slice T) =>
++      dst'.length = dst.length ∧
++      dst'.val = src.val ⦄ := by
++  simp only [core.slice.Slice.copy_from_slice, Slice.len]
++  simp only [show dst.length = src.length from hlen, ↓reduceIte]
++  simp [spec_ok, Slice.length]
++
++end CopyFromSliceSpec
++end symcrust
