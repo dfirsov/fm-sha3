@@ -86,8 +86,8 @@ Translation:
 ## Translation notes on the declarations
 
 * The file-level abstract type `f_out`, operators `size_out`, `dout`, `to_list`, `of_list` and the
-  axioms (including `sigma_ge0`, an axiom about the defined `sigma`) are the parameter class
-  `Params`, as in `SHA3Security`.
+  distribution and encoding assumptions are packaged in `Params`. The bound `sigma_ge0`
+  follows from `SLCommon.max_ge0`.
 * Name resolution follows EasyCrypt's (checked with `print`): unqualified `OFUNCTIONALITY` …
   are `SHA3_OIndiff.OIndif`'s; `OIndif.X` is `SH.OIndif.X` (the clone `SH` comes later); `Oracle`
   and `RF` are `SORO`'s; `RO`, `FRO`, `LRO` are `Eager`'s.
@@ -122,13 +122,12 @@ export GaudisCrypt.SHA3.SHA3_OIndiff (state PRIMITIVE)
 variable [SLCommon.Params] [BlockSponge.Params] [Gconcl_list.Params]
 
 /-- EasyCrypt's file-level abstract type and operators, with their axioms: `op size_out` with
-`size_out_gt0`, `axiom sigma_ge0`, `type f_out`, `op dout` with `dout_ll`, `dout_fu`, `dout_full`,
+`size_out_gt0`, `type f_out`, `op dout` with `dout_ll`, `dout_fu`, `dout_full`,
 `op to_list`, `op of_list` with `spec_dout`, `spec2_dout`, `to_list_inj`, `to_listK` and
 `dout_equal_dlist`. -/
 class Params : Type 1 where
   size_out : ℤ
   size_out_gt0 : 0 < size_out
-  sigma_ge0 : 0 ≤ SHA3Indiff.limit
   f_out : Type
   f_out_inhabited : Inhabited f_out
   dout : SubProbability f_out
@@ -150,6 +149,7 @@ def size_out : ℤ := Params.size_out
 theorem size_out_gt0 : 0 < size_out := Params.size_out_gt0
 /-- `op sigma : int = SHA3Indiff.limit`. -/
 def sigma : ℤ := SHA3Indiff.limit
+theorem sigma_ge0 : 0 ≤ sigma := SLCommon.max_ge0
 abbrev f_out : Type := Params.f_out
 instance : Inhabited f_out := Params.f_out_inhabited
 noncomputable def dout : SubProbability f_out := Params.dout
@@ -338,7 +338,7 @@ clone GaudisCrypt.SHA3.SecureORO as SORO with
   --     realize sampleto_ll by exact(dout_ll).   (likewise `sampleto_fu`, `sampleto_full`)
   --     realize increase_counter_spec by smt(List.size_ge0 divz_ge0 gt0_r).
   proof * by first
-    | exact GaudisCrypt.SHA3.SHA3OSecurity.Params.sigma_ge0
+    | exact GaudisCrypt.SHA3.SHA3OSecurity.sigma_ge0
     | exact GaudisCrypt.SHA3.SHA3OSecurity.Params.dout_ll
     | exact GaudisCrypt.SHA3.SHA3OSecurity.Params.dout_fu
     | exact GaudisCrypt.SHA3.SHA3OSecurity.Params.dout_full
@@ -361,7 +361,7 @@ clone GaudisCrypt.SHA3.SecureHash as SH with
   op increase_counter <- fun (c : ℤ) (m : List Bool) =>
     c + ((size m + 1) / r + 1) + max ((size_out + r - 1) / r - 1) 0
   proof * by first
-    | exact GaudisCrypt.SHA3.SHA3OSecurity.Params.sigma_ge0
+    | exact GaudisCrypt.SHA3.SHA3OSecurity.sigma_ge0
     | exact GaudisCrypt.SHA3.SHA3OSecurity.Params.dout_ll
     | exact GaudisCrypt.SHA3.SHA3OSecurity.Params.dout_fu
     | exact GaudisCrypt.SHA3.SHA3OSecurity.Params.dout_full
@@ -1243,6 +1243,11 @@ module Game (A : SH.AdvPreimage) using (F : Eager.RO_T) {
   };
 }
 
+/-- The three reductions reuse the same oracle tables, counters and query log. -/
+noncomputable abbrev securityGameVars : Finset VariableName := by
+  ec_region oIndiffGameVars, SH.Bounder, SORO.Bounder, SORO.RO.RO, SORO.RO.FRO,
+    Eager.RO.m, Eager.FRO.m, Log.m, RFList.m
+
 section
 
 -- EC: declare module A <: SH.AdvPreimage {-Perm, -Counter, -Bounder, -F.RO, -F.FRO, -Redo, -C,
@@ -1252,21 +1257,7 @@ section
 -- (and the variables of local modules, fresh in EC: the section's `Log.m`, `RFList.m`,
 -- `SORO.Preimage.Preimage2` of the lemma `RO_is_preimage_resistant` applied to `SORO_P1(A)`, and
 -- those of `SHA3_OIndiff.lean`'s `SHA3OIndiff`, applied to `Dist_of_P1Adv(A)`)
-declare module A <: SH.AdvPreimage {-Perm, -Counter, -SH.Bounder, -SLCommon.F.RO,
-  -SLCommon.F.FRO, -SLCommon.Redo, -SLCommon.C, -Gconcl.S, -BlockSponge.BIRO.IRO,
-  -BlockSponge.C, -IRO, -Gconcl_list.BIRO2.IRO, -Gconcl_list.F2.RO, -Gconcl_list.F2.FRO,
-  -Gconcl_list.Simulator, -Simulator, -Cntr, -SORO.Bounder, -SORO.RO.RO, -SORO.RO.FRO,
-  -Eager.RO.m, -Eager.FRO.m, -Log.m, -RFList.m, -SORO.Preimage.Preimage2,
-  -OSimulator,
-  -Sponge.HybridIRO.HybridIROLazy.mp, -Sponge.HybridIRO.HybridIROEager.mp,
-  -Sponge.HybridIRO.ERO.RO.m, -Sponge.HybridIRO.ERO.FRO.m,
-  -Gconcl_list.Simplify_Simulator.IRO2.RO.m,
-  -Gconcl_list.Simplify_Simulator.IRO2.FRO.m,
-  -Gext.Gcol0.Handle0.G1Vars, -Gext.Gcol0.Handle0.ConcreteF1.PF,
-  -Gext.Gcol0.Handle0.ROhandle.FRO.m, -Gext.Gcol0.Handle0.ROhandle.RO,
-  -Gext.ReSample.count, -Gext.Gcol0.Gcol.sample_c,
-  -Gext.Gcol0.Handle0.ConcreteF1.Switching.DBounder.FBounder.c, -Gext.Gcol0.Handle0.ConcreteF1.Switching.ARP,
-  -Gext.Gcol0.Handle0.ConcreteF1.Switching.PRPi.PRPi}
+declare module A <: SH.AdvPreimage {-securityGameVars, -SORO.Preimage.Preimage2}
 
 set_option maxHeartbeats 40000000 in
 -- one declaration: EC's two `have`s, each a `byequiv` through the adversary's oracles
@@ -2347,22 +2338,8 @@ section
 --   -Gconcl_list.F2.RO, -Gconcl_list.F2.FRO, -Gconcl_list.Simulator, -SHA3Indiff.Simulator,
 --   -SHA3Indiff.Cntr, -SORO.Bounder, -SORO.RO.RO, -SORO.RO.FRO, -RO, -FRO}.
 -- (and the variables of local modules, fresh in EC, as in section `Preimage`)
-declare module A <: SH.AdvSecondPreimage {-Perm, -Counter, -SH.Bounder, -SLCommon.F.RO,
-  -SLCommon.F.FRO, -SLCommon.Redo, -SLCommon.C, -Gconcl.S, -BlockSponge.BIRO.IRO,
-  -BlockSponge.C, -IRO, -Gconcl_list.BIRO2.IRO, -Gconcl_list.F2.RO, -Gconcl_list.F2.FRO,
-  -Gconcl_list.Simulator, -Simulator, -Cntr, -SORO.Bounder, -SORO.RO.RO, -SORO.RO.FRO,
-  -Eager.RO.m, -Eager.FRO.m, -Log.m, -RFList.m, -Dist_of_P2Adv.m,
-  -SORO.SecondPreimage.SecondPreimage2, -SORO.SecondPreimage.D1.m1,
-  -OSimulator,
-  -Sponge.HybridIRO.HybridIROLazy.mp, -Sponge.HybridIRO.HybridIROEager.mp,
-  -Sponge.HybridIRO.ERO.RO.m, -Sponge.HybridIRO.ERO.FRO.m,
-  -Gconcl_list.Simplify_Simulator.IRO2.RO.m,
-  -Gconcl_list.Simplify_Simulator.IRO2.FRO.m,
-  -Gext.Gcol0.Handle0.G1Vars, -Gext.Gcol0.Handle0.ConcreteF1.PF,
-  -Gext.Gcol0.Handle0.ROhandle.FRO.m, -Gext.Gcol0.Handle0.ROhandle.RO,
-  -Gext.ReSample.count, -Gext.Gcol0.Gcol.sample_c,
-  -Gext.Gcol0.Handle0.ConcreteF1.Switching.DBounder.FBounder.c, -Gext.Gcol0.Handle0.ConcreteF1.Switching.ARP,
-  -Gext.Gcol0.Handle0.ConcreteF1.Switching.PRPi.PRPi}
+declare module A <: SH.AdvSecondPreimage {-Preimage.securityGameVars, -Dist_of_P2Adv.m,
+  -SORO.SecondPreimage.SecondPreimage2, -SORO.SecondPreimage.D1.m1}
 
 set_option maxHeartbeats 40000000 in
 -- one declaration: EC's two `have`s, each a `byequiv` through the adversary's oracles
@@ -3319,8 +3296,7 @@ theorem Sponge_second_preimage_resistant (m : VariableAssignment) (mess : List B
     have h1 : (0 : ℝ) ≤ ((SHA3Indiff.limit ^ 2 - SHA3Indiff.limit : ℤ) : ℝ) := by
       exact_mod_cast sub_nonneg.mpr (Int.le_self_sq _)
     have h2 : (0 : ℝ) ≤ ((sigma + 1 : ℤ) : ℝ) := by
-      have := GaudisCrypt.SHA3.SHA3OSecurity.Params.sigma_ge0
-      exact_mod_cast (by change 0 ≤ SHA3Indiff.limit + 1; omega : (0 : ℤ) ≤ sigma + 1)
+      exact_mod_cast add_nonneg sigma_ge0 zero_le_one
     exact add_nonneg (add_nonneg (div_nonneg h1 (by positivity)) (by positivity))
       (div_nonneg h2 (by positivity))
 
@@ -3401,21 +3377,7 @@ section
 --   -Gconcl_list.F2.RO, -Gconcl_list.F2.FRO, -Gconcl_list.Simulator, -SHA3Indiff.Simulator,
 --   -SHA3Indiff.Cntr, -SORO.Bounder, -SORO.RO.RO, -SORO.RO.FRO, -RO, -FRO}.
 -- (and the variables of local modules, fresh in EC, as in section `Preimage`)
-declare module A <: SH.AdvCollision {-Perm, -Counter, -SH.Bounder, -SLCommon.F.RO,
-  -SLCommon.F.FRO, -SLCommon.Redo, -SLCommon.C, -Gconcl.S, -BlockSponge.BIRO.IRO,
-  -BlockSponge.C, -IRO, -Gconcl_list.BIRO2.IRO, -Gconcl_list.F2.RO, -Gconcl_list.F2.FRO,
-  -Gconcl_list.Simulator, -Simulator, -Cntr, -SORO.Bounder, -SORO.RO.RO, -SORO.RO.FRO,
-  -Eager.RO.m, -Eager.FRO.m, -Log.m, -RFList.m,
-  -OSimulator,
-  -Sponge.HybridIRO.HybridIROLazy.mp, -Sponge.HybridIRO.HybridIROEager.mp,
-  -Sponge.HybridIRO.ERO.RO.m, -Sponge.HybridIRO.ERO.FRO.m,
-  -Gconcl_list.Simplify_Simulator.IRO2.RO.m,
-  -Gconcl_list.Simplify_Simulator.IRO2.FRO.m,
-  -Gext.Gcol0.Handle0.G1Vars, -Gext.Gcol0.Handle0.ConcreteF1.PF,
-  -Gext.Gcol0.Handle0.ROhandle.FRO.m, -Gext.Gcol0.Handle0.ROhandle.RO,
-  -Gext.ReSample.count, -Gext.Gcol0.Gcol.sample_c,
-  -Gext.Gcol0.Handle0.ConcreteF1.Switching.DBounder.FBounder.c, -Gext.Gcol0.Handle0.ConcreteF1.Switching.ARP,
-  -Gext.Gcol0.Handle0.ConcreteF1.Switching.PRPi.PRPi}
+declare module A <: SH.AdvCollision {-Preimage.securityGameVars}
 
 set_option maxHeartbeats 40000000 in
 -- one declaration: EC's two `have`s, each a `byequiv` through the adversary's oracles

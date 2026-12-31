@@ -316,67 +316,6 @@ inductive INV_CF_G1 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi 
 
 /-! ## Structural projections -/
 
-theorem m_mh_of_INV (ch : handle) (mi1 m2 mi2 : smap) (mhi2 : hsmap) (ro : FMap (List block) block)
-    (pi : FMap capacity (List block × block)) (hs : handles) (m1 : smap) (mh2 : hsmap)
-    (p : FMap (List block) state) (q : FMap (List block) block) :
-    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → m_mh hs m1 mh2 :=
-  fun ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ => h4
-
-theorem mi_mhi_of_INV (ch : handle) (m1 m2 mi2 : smap) (mh2 : hsmap)
-    (ro : FMap (List block) block) (pi : FMap capacity (List block × block)) (hs : handles)
-    (mi1 : smap) (mhi2 : hsmap) (p : FMap (List block) state) (q : FMap (List block) block) :
-    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → m_mh hs mi1 mhi2 :=
-  fun ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ => h5
-
-theorem incl_of_INV (hs : handles) (ch : handle) (mi1 mi2 : smap) (mh2 mhi2 : hsmap)
-    (ro : FMap (List block) block) (pi : FMap capacity (List block × block)) (m1 m2 : smap)
-    (p : FMap (List block) state) (q : FMap (List block) block) :
-    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → incl m2 m1 :=
-  fun ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ => h6
-
-theorem incli_of_INV (hs : handles) (ch : handle) (m1 m2 : smap) (mh2 mhi2 : hsmap)
-    (ro : FMap (List block) block) (pi : FMap capacity (List block × block)) (mi1 mi2 : smap)
-    (p : FMap (List block) state) (q : FMap (List block) block) :
-    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → incl mi2 mi1 :=
-  fun ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ => h7
-
-theorem mh_of_INV (ch : handle) (m1 mi1 mi2 : smap) (mhi2 : hsmap)
-    (pi : FMap capacity (List block × block)) (hs : handles) (m2 : smap) (mh2 : hsmap)
-    (ro : FMap (List block) block) (p : FMap (List block) state) (q : FMap (List block) block) :
-    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → mh_spec hs m2 mh2 ro :=
-  fun ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ => h8
-
-theorem pi_of_INV (ch : handle) (m1 m2 mi1 mi2 : smap) (mhi2 : hsmap)
-    (ro : FMap (List block) block) (hs : handles) (mh2 : hsmap)
-    (pi : FMap capacity (List block × block)) (p : FMap (List block) state)
-    (q : FMap (List block) block) :
-    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → pi_spec hs mh2 pi :=
-  fun ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ => h9
-
-theorem hs_of_INV (m1 m2 mi1 mi2 : smap) (mh2 mhi2 : hsmap) (ro : FMap (List block) block)
-    (pi : FMap capacity (List block × block)) (hs : handles) (ch : handle)
-    (p : FMap (List block) state) (q : FMap (List block) block) :
-    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → hs_spec hs ch :=
-  fun ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ => h1
-
-theorem inv_of_INV (hs : handles) (ch : handle) (m1 mi1 m2 mi2 : smap)
-    (ro : FMap (List block) block) (pi : FMap capacity (List block × block)) (mh2 mhi2 : hsmap)
-    (p : FMap (List block) state) (q : FMap (List block) block) :
-    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → inv_spec mh2 mhi2 :=
-  fun ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ => h3
-
-theorem invG_of_INV (hs : handles) (ch : handle) (m1 mi1 : smap) (mh2 mhi2 : hsmap)
-    (ro : FMap (List block) block) (pi : FMap capacity (List block × block)) (m2 mi2 : smap)
-    (p : FMap (List block) state) (q : FMap (List block) block) :
-    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → inv_spec m2 mi2 :=
-  fun ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ => h2
-
-theorem m_p_of_INV (hs : handles) (ch : handle) (m1 mi1 : smap) (mh2 mhi2 : hsmap)
-    (ro : FMap (List block) block) (pi : FMap capacity (List block × block)) (m2 mi2 : smap)
-    (p : FMap (List block) state) (q : FMap (List block) block) :
-    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → m_p m1 p q :=
-  fun ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ => h10
-
 theorem all_prefixes_of_m_p (m1 : smap) (p : FMap (List block) state)
     (q : FMap (List block) block) : m_p m1 p q → all_prefixes p := by
   rintro ⟨h0, -, h1, -, -⟩ l hl i
@@ -390,20 +329,56 @@ theorem all_prefixes_of_m_p (m1 : smap) (p : FMap (List block) state)
       unfold take; apply List.take_of_length_le; simp [size] at his; omega
     rw [this]; exact hl
 
-theorem all_prefixes_of_INV (hs : handles) (ch : handle) (m1 mi1 : smap) (mh2 mhi2 : hsmap)
-    (ro : FMap (List block) block) (pi : FMap capacity (List block × block)) (m2 mi2 : smap)
-    (p : FMap (List block) state) (q : FMap (List block) block) :
-    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → all_prefixes p := by
-  rintro ⟨-, -, -, -, -, -, -, -, -, ⟨h0, -, h1, -, -⟩⟩ l hl i
-  by_cases hi0 : i ≤ 0
-  · have : take i l = [] := by simp [take, Int.toNat_eq_zero.mpr hi0]
-    rw [this]; exact (FMap.domE _ _).mpr (by simp [h0])
-  by_cases his : i < size l
-  · obtain ⟨sa, sc, hp, -⟩ := h1 l hl i ⟨by omega, his⟩
-    exact (FMap.domE _ _).mpr (by simp [hp])
-  · have : take i l = l := by
-      unfold take; apply List.take_of_length_le; simp [size] at his; omega
-    rw [this]; exact hl
+section
+variable {hs : handles} {ch : handle} {m1 mi1 m2 mi2 : smap} {mh2 mhi2 : hsmap}
+  {ro : FMap (List block) block} {pi : FMap capacity (List block × block)}
+  {p : FMap (List block) state} {q : FMap (List block) block}
+
+theorem m_mh_of_INV :
+    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → m_mh hs m1 mh2 := by
+  intro h; cases h; assumption
+
+theorem mi_mhi_of_INV :
+    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → m_mh hs mi1 mhi2 := by
+  intro h; cases h; assumption
+
+theorem incl_of_INV :
+    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → incl m2 m1 := by
+  intro h; cases h; assumption
+
+theorem incli_of_INV :
+    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → incl mi2 mi1 := by
+  intro h; cases h; assumption
+
+theorem mh_of_INV :
+    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → mh_spec hs m2 mh2 ro := by
+  intro h; cases h; assumption
+
+theorem pi_of_INV :
+    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → pi_spec hs mh2 pi := by
+  intro h; cases h; assumption
+
+theorem hs_of_INV :
+    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → hs_spec hs ch := by
+  intro h; cases h; assumption
+
+theorem inv_of_INV :
+    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → inv_spec mh2 mhi2 := by
+  intro h; cases h; assumption
+
+theorem invG_of_INV :
+    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → inv_spec m2 mi2 := by
+  intro h; cases h; assumption
+
+theorem m_p_of_INV :
+    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → m_p m1 p q := by
+  intro h; cases h; assumption
+
+theorem all_prefixes_of_INV :
+    INV_CF_G1 hs ch m1 mi1 m2 mi2 mh2 mhi2 ro pi p q → all_prefixes p :=
+  fun h => all_prefixes_of_m_p _ _ _ (m_p_of_INV h)
+
+end
 
 /-! ## Handles -/
 
@@ -907,7 +882,7 @@ theorem lemma1 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
   -- EC: + rewrite (@addzA ch 1 1); apply/hs_addh.
   · rw [show ch + 2 = ch + 1 + 1 by ring]; apply hs_addh
     -- EC: + by move: HINV=> /hs_of_INV/hs_addh=> ->.
-    · exact hs_addh _ _ _ _ (hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV) x2_notrngE1_hs
+    · exact hs_addh _ _ _ _ (hs_of_INV HINV) x2_notrngE1_hs
     -- EC: by move=> f h; rewrite get_setE; case: (h = ch)=> [/#|_]; exact/y2_notrngE1_hs.
     · intro f h; rw [FMap.get_setE]; split_ifs; · simp [x2_neq_y2]
       exact y2_notrngE1_hs f h
@@ -916,10 +891,10 @@ theorem lemma1 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
     -- EC: case: {-1}(Gmi.[(y1,y2)]) (eq_refl Gmi.[(y1,y2)])=> [//|[xa xc]].
     rcases h : FMap.get Gmi (y1, y2) with _ | ⟨xa, xc⟩; · rfl
     -- EC: + have /incli_of_INV @/incl + ^h - <- := HINV; 1: by rewrite h.
-    have hi := incli_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV (y1, y2) (by simp [h])
+    have hi := incli_of_INV HINV (y1, y2) (by simp [h])
     rw [h] at hi
     -- EC: have /mi_mhi_of_INV [] H _ /H {H} [hx fx hy fy] [#] := HINV.
-    obtain ⟨H, -⟩ := mi_mhi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    obtain ⟨H, -⟩ := mi_mhi_of_INV HINV
     obtain ⟨hx, fx, hy, fy, hs_hx, -, -⟩ := H _ _ _ _ hi
     -- EC: by rewrite y2_notrngE1_hs.
     exact absurd hs_hx (y2_notrngE1_hs _ _)
@@ -927,19 +902,19 @@ theorem lemma1 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
   · apply inv_addm; · cases HINV; assumption
     -- EC: + have ^ /m_mh_of_INV Hm_mh /hs_of_INV Hhs := HINV.
     --       by apply/(ch_notdomE2_mh _ _ Hm_mh Hhs).
-    · exact ch_notdomE2_mh _ _ _ _ _ (m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
-        (hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+    · exact ch_notdomE2_mh _ _ _ _ _ (m_mh_of_INV HINV)
+        (hs_of_INV HINV)
     -- EC: have ^ /mi_mhi_of_INV Hmi_mhi /hs_of_INV Hhs := HINV.
     --     by apply/(Sch_notdomE2_mh _ _ Hmi_mhi Hhs).
-    exact Sch_notdomE2_mh _ _ _ _ _ (mi_mhi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
-      (hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+    exact Sch_notdomE2_mh _ _ _ _ _ (mi_mhi_of_INV HINV)
+      (hs_of_INV HINV)
   -- EC: + apply/(@m_mh_addh_addm hs.[ch <- (x2,Known)] Pm mh ch x1 x2 (ch + 1) y1 y2 Known).
   · apply m_mh_addh_addm (FMap.set hs ch (x2, Known)) Pm mh ch x1 x2 (ch + 1) y1 y2 Known
     -- EC: + by move: HINV=> ^/hs_of_INV Hhs /m_mh_of_INV; exact/(m_mh_addh Hhs).
-    · exact m_mh_addh _ _ _ _ _ _ (hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
-        (m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+    · exact m_mh_addh _ _ _ _ _ _ (hs_of_INV HINV)
+        (m_mh_of_INV HINV)
     -- EC: + by move: HINV => /hs_of_INV /hs_addh /(_ x2 Known _) // [].
-    · exact (hs_addh _ _ x2 Known (hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV) x2_notrngE1_hs).1
+    · exact (hs_addh _ _ x2 Known (hs_of_INV HINV) x2_notrngE1_hs).1
     -- EC: + by rewrite get_setE.
     · simp
     -- EC: by rewrite get_setE gtr_eqF 1:/# /=; apply/Sch_notdomE_hs; case: HINV.
@@ -950,8 +925,8 @@ theorem lemma1 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
   · apply mi_mhi_addh_addmi (FMap.set hs ch (x2, Known)) Pmi mhi ch x1 x2 (ch + 1) y1 y2
       Known Known
     -- EC: + by move: HINV=> ^/hs_of_INV Hhs /mi_mhi_of_INV; exact/(m_mh_addh Hhs).
-    · exact m_mh_addh _ _ _ _ _ _ (hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
-        (mi_mhi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+    · exact m_mh_addh _ _ _ _ _ _ (hs_of_INV HINV)
+        (mi_mhi_of_INV HINV)
     -- EC: + move=> f h; rewrite get_setE; case: (h = ch)=> [_ //=|_ //=];
     --       first by rewrite x2_neq_y2.
     --     by rewrite y2_notrngE1_hs.
@@ -976,8 +951,8 @@ theorem lemma1 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
         exact ⟨x2, Known, y2, Known, by simp [FMap.get_setE], by simp, by simp⟩
       -- EC: move=> xahx_neq_x1ch; have ^ /hs_of_INV Hhs /mh_of_INV [] Hmh _ _ /Hmh {Hmh} := HINV.
       intro hm
-      have Hhs := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
-      obtain ⟨Hmh, -, -⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      have Hhs := hs_of_INV HINV
+      obtain ⟨Hmh, -, -⟩ := mh_of_INV HINV
       -- EC: move=> [xc fx yc fy] [#] hs_hx hs_hy Hite.
       obtain ⟨xc, fx, yc, fy, hs_hx, hs_hy, Hite⟩ := Hmh _ _ _ _ hm
       -- EC: exists xc fx yc fy; do 2?split; first 2 by smt (dom_hs_neq_ch dom_hs_neq_Sch get_setE).
@@ -999,11 +974,11 @@ theorem lemma1 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
         refine ⟨p, v, Hro, build_hpath_up _ _ _ _ _ _ _ _ Hpath ?_⟩
         -- EC: have /m_mh_of_INV /notin_hs_notdomE2_mh H:= HINV.
         --     exact/H/ch_notdomE_hs/Hhs.
-        exact notin_hs_notdomE2_mh _ _ _ _ _ (m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+        exact notin_hs_notdomE2_mh _ _ _ _ _ (m_mh_of_INV HINV)
           (ch_notdomE_hs _ _ Hhs)
     -- EC: + move=> p xa b; have /mh_of_INV [] _ -> _ := HINV.
     · intro p xa b
-      obtain ⟨-, Hro, -⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨-, Hro, -⟩ := mh_of_INV HINV
       rw [Hro]
       -- EC: apply/exists_iff=> v /=; apply/exists_iff=> hx /=; apply/exists_iff=> hy /=.
       refine exists_congr fun v => exists_congr fun hx => exists_congr fun hy => ?_
@@ -1017,7 +992,7 @@ theorem lemma1 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
       --       by move=> [xc fx yc fy] [#] _; rewrite ch_notdomE_hs; case: HINV.
       have ch_notrngE2_mh : ∀ a h a', FMap.get mh (a, h) ≠ some (a', ch) := by
         intro a h a' hm
-        obtain ⟨-, Hmh_m⟩ := m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        obtain ⟨-, Hmh_m⟩ := m_mh_of_INV HINV
         obtain ⟨xc, fx, yc, fy, -, hs_ch, -⟩ := Hmh_m _ _ _ _ hm
         rw [ch_notdomE_hs _ _ (by cases HINV; assumption)] at hs_ch; cases hs_ch
       -- EC: split=> -[#].
@@ -1037,14 +1012,14 @@ theorem lemma1 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
         rw [FMap.get_setE] at mh_vxahx'; split_ifs at mh_vxahx' with he; rotate_right
         · exact mh_vxahx'
         rcases (build_hpathP _ _ _ _).1 Hpath with ⟨-, -, rfl⟩ | ⟨p', b', v', h', -, -, hm⟩
-        · obtain ⟨-, h0, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        · obtain ⟨-, h0, Hlt⟩ := hs_of_INV HINV
           have := Hlt _ _ h0; have := (Prod.mk.inj he).2; linarith
         · exact absurd ((Prod.mk.inj he).2 ▸ hm) (ch_notrngE2_mh _ _ _)
       -- EC: + move=> p0 v0; rewrite -negP=> /build_hpathP [<*>|].
       intro p0 v0 hp
       rcases (build_hpathP _ _ _ _).1 hp with ⟨-, -, hch⟩ | ⟨p', b', v', h', -, -, hm⟩
       -- EC: + by have /hs_of_INV [] _ + H - /H {H} := HINV.
-      · obtain ⟨-, h0, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      · obtain ⟨-, h0, Hlt⟩ := hs_of_INV HINV
         have := Hlt _ _ h0; linarith
       -- EC: by move=> p' b' v' h' <*>; rewrite ch_notrngE2_mh.
       · exact ch_notrngE2_mh _ _ _ hm
@@ -1056,24 +1031,24 @@ theorem lemma1 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
       intro p0 v0 hp
       rcases (build_hpathP _ _ _ _).1 hp with ⟨-, -, hch⟩ | ⟨p'0, b'0, v'0, h'0, -, -, hm⟩
       -- EC: + by have /hs_of_INV [] _ + H - /H {H} := HINV.
-      · obtain ⟨-, h0, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      · obtain ⟨-, h0, Hlt⟩ := hs_of_INV HINV
         have := Hlt _ _ h0; linarith
       -- EC: move=> p'0 b'0 v'0 h'0 <*> _; have /m_mh_of_INV [] _ H /H {H} := HINV.
       --     by move=> [xc fx yc fy] [#] _; have /hs_of_INV [] _ _ H /H {H}:= HINV.
-      · obtain ⟨-, H⟩ := m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      · obtain ⟨-, H⟩ := m_mh_of_INV HINV
         obtain ⟨xc, fx, yc, fy, -, hs_ch, -⟩ := H _ _ _ _ hm
-        obtain ⟨-, -, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        obtain ⟨-, -, Hlt⟩ := hs_of_INV HINV
         have := Hlt _ _ hs_ch; linarith
     -- EC: move=> ^ + /build_hpath_down H /H {H} - /build_hpath_down H + /H {H}.
     --     by have /mh_of_INV [] _ _ /(_ p v p' v' hx) := HINV.
     intro h1 h2
-    obtain ⟨-, -, Huniq⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    obtain ⟨-, -, Huniq⟩ := mh_of_INV HINV
     exact Huniq p v p' v' hx (build_hpath_down _ _ _ _ _ _ _ _ nopath h1)
       (build_hpath_down _ _ _ _ _ _ _ _ nopath h2)
   -- EC: split=> c p v; have ^/hs_of_INV [] _ _ dom_hs /pi_of_INV [] -> := HINV.
   · refine ⟨fun c p v => ?_⟩
-    obtain ⟨-, -, dom_hs⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
-    obtain ⟨Ipi⟩ := pi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    obtain ⟨-, -, dom_hs⟩ := hs_of_INV HINV
+    obtain ⟨Ipi⟩ := pi_of_INV HINV
     rw [Ipi]
     -- EC: apply/exists_iff=> h /=; split=> [#].
     refine exists_congr fun h => ?_
@@ -1093,12 +1068,12 @@ theorem lemma1 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
     rintro ⟨Hpath', hs_h⟩
     have ch_notrngE2_mh : ∀ a h a', FMap.get mh (a, h) ≠ some (a', ch) := by
       intro a h' a' hm
-      obtain ⟨-, Hmh_m⟩ := m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨-, Hmh_m⟩ := m_mh_of_INV HINV
       obtain ⟨xc, fx, yc, fy, -, hs_ch, -⟩ := Hmh_m _ _ _ _ hm
       rw [ch_notdomE_hs _ _ (by cases HINV; assumption)] at hs_ch; cases hs_ch
     have Sch_notrngE2_mh : ∀ a h a', FMap.get mh (a, h) ≠ some (a', ch + 1) := by
       intro a h' a' hm
-      obtain ⟨-, Hmh_m⟩ := m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨-, Hmh_m⟩ := m_mh_of_INV HINV
       obtain ⟨xc, fx, yc, fy, -, hs_Sch, -⟩ := Hmh_m _ _ _ _ hm
       rw [Sch_notdomE_hs _ _ (by cases HINV; assumption)] at hs_Sch; cases hs_Sch
     -- EC: have H /H {H}:= build_hpath_down mh x1 ch y1 (ch + 1) p v h _.
@@ -1107,7 +1082,7 @@ theorem lemma1 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
     --       by case=> [<*>|/#]; move: HINV=> /hs_of_INV [] _ + H - /H {H} /#.
     · refine ⟨Hpath, ?_⟩
       rcases (build_hpathP _ _ _ _).1 Hpath with ⟨-, -, rfl⟩ | ⟨p', b', v', h', -, -, hm⟩
-      · obtain ⟨-, h0, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      · obtain ⟨-, h0, Hlt⟩ := hs_of_INV HINV
         have := Hlt _ _ h0
         rwa [FMap.get_set_neqE _ (ch + 1) 0 _ (ne_of_lt (by linarith)),
           FMap.get_set_neqE _ ch 0 _ this.ne] at hs_h
@@ -1118,32 +1093,32 @@ theorem lemma1 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
     --       by move=> p' b' v' h' <*>; rewrite ch_notrngE2_mh.
     intro p0 v0 hp
     rcases (build_hpathP _ _ _ _).1 hp with ⟨-, -, hch⟩ | ⟨p', b', v', h', -, -, hm⟩
-    · obtain ⟨-, h0, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    · obtain ⟨-, h0, Hlt⟩ := hs_of_INV HINV
       have := Hlt _ _ h0; linarith
     · exact ch_notrngE2_mh _ _ _ hm
   -- EC: split=>[].
   · constructor
     -- EC: + by case:HINV=>_ _ _ _ _ _ _ _ (* _ *) [] _ [] ->//.
-    · obtain ⟨c1, -, -, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; exact c1
+    · obtain ⟨c1, -, -, -, -⟩ := m_p_of_INV HINV; exact c1
     -- EC: + by case:HINV=>_ _ _ _ _ _ _ _ (* _ *) [] _ [] //.
-    · obtain ⟨-, c2, -, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; exact c2
+    · obtain ⟨-, c2, -, -, -⟩ := m_p_of_INV HINV; exact c2
     -- EC: + move=>l hmem i hi.
     · intro l hmem i hi
       -- EC: have[]_ _ h2 h3:=m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV.
-      obtain ⟨-, -, h2, h3, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨-, -, h2, h3, -⟩ := m_p_of_INV HINV
       -- EC: have[]sa sc[]:=h2 l hmem i hi.
       obtain ⟨sa, sc, h4, h5⟩ := h2 l hmem i hi
       -- EC: have h1:=all_prefixes_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV.
-      have h1 := all_prefixes_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      have h1 := all_prefixes_of_INV HINV
       -- EC: smt(domE get_setE).
       refine ⟨sa, sc, h4, ?_⟩
       rw [FMap.get_setE, if_neg]; · exact h5
       intro he; rw [he, Pm_x] at h5
       exact (FMap.domE _ _).1 (h1 l hmem (i + 1)) h5.symm
     -- EC: by case:HINV=>_ _ _ _ _ _ _ _ _ [].
-    · obtain ⟨-, -, -, c4, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; exact c4
+    · obtain ⟨-, -, -, c4, -⟩ := m_p_of_INV HINV; exact c4
     -- EC: by case:HINV=>_ _ _ _ _ _ _ _ _ [].
-    · obtain ⟨-, -, -, -, c5⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; exact c5
+    · obtain ⟨-, -, -, -, c5⟩ := m_p_of_INV HINV; exact c5
 
 /-- EC's `lemma lemma1'`, in EC's script. -/
 theorem lemma1' (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsmap)
@@ -1164,7 +1139,7 @@ theorem lemma1' (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hs
   -- EC: + rewrite (@addzA ch 1 1); apply/hs_addh.
   · rw [show ch + 2 = ch + 1 + 1 by ring]; apply hs_addh
     -- EC: + by move: HINV=> /hs_of_INV/hs_addh=> ->.
-    · exact hs_addh _ _ _ _ (hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV) xc_notrngE1_hs
+    · exact hs_addh _ _ _ _ (hs_of_INV HINV) xc_notrngE1_hs
     -- EC: by move=> f h; rewrite get_setE; case: (h = ch)=> [/#|_]; exact/yc_notrngE1_hs.
     · intro f h; rw [FMap.get_setE]; split_ifs; · simp [x2_neq_y2]
       exact yc_notrngE1_hs f h
@@ -1173,10 +1148,10 @@ theorem lemma1' (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hs
     -- EC: case: {-1}(Gm.[(y1,y2)]) (eq_refl Gm.[(y1,y2)])=> [//|[xa xc]].
     rcases h : FMap.get Gm (y1, y2) with _ | ⟨xa, xc⟩; · rfl
     -- EC: + have /incl_of_INV + ^h - <- := HINV; 1: by rewrite h.
-    have hi := incl_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV (y1, y2) (by simp [h])
+    have hi := incl_of_INV HINV (y1, y2) (by simp [h])
     rw [h] at hi
     -- EC: have /m_mh_of_INV [] H _ /H {H} [hx fx hy fy] [#] := HINV.
-    obtain ⟨H, -⟩ := m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    obtain ⟨H, -⟩ := m_mh_of_INV HINV
     obtain ⟨hx, fx, hy, fy, hs_hx, -, -⟩ := H _ _ _ _ hi
     -- EC: by rewrite yc_notrngE1_hs.
     exact absurd hs_hx (yc_notrngE1_hs _ _)
@@ -1184,18 +1159,18 @@ theorem lemma1' (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hs
   · apply inv_addm; · cases HINV; assumption
     -- EC: + have ^ /m_mh_of_INV Hm_mh /hs_of_INV Hhs := HINV.
     --       by apply/(Sch_notdomE2_mh _ _ Hm_mh Hhs).
-    · exact Sch_notdomE2_mh _ _ _ _ _ (m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
-        (hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+    · exact Sch_notdomE2_mh _ _ _ _ _ (m_mh_of_INV HINV)
+        (hs_of_INV HINV)
     -- EC: have ^ /mi_mhi_of_INV Hmi_mhi /hs_of_INV Hhs := HINV.
     --     by apply/(ch_notdomE2_mh _ _ Hmi_mhi Hhs).
-    exact ch_notdomE2_mh _ _ _ _ _ (mi_mhi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
-      (hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+    exact ch_notdomE2_mh _ _ _ _ _ (mi_mhi_of_INV HINV)
+      (hs_of_INV HINV)
   -- EC: + apply/(@mi_mhi_addh_addmi hs.[ch <- (x2,Known)] Pm mh ch x1 x2 (ch + 1) y1 y2
   --       Known Known).
   · apply mi_mhi_addh_addmi (FMap.set hs ch (x2, Known)) Pm mh ch x1 x2 (ch + 1) y1 y2 Known Known
     -- EC: + by move: HINV=> ^/hs_of_INV Hhs /m_mh_of_INV; exact/(m_mh_addh Hhs).
-    · exact m_mh_addh _ _ _ _ _ _ (hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
-        (m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+    · exact m_mh_addh _ _ _ _ _ _ (hs_of_INV HINV)
+        (m_mh_of_INV HINV)
     -- EC: + by move=> f h; rewrite get_setE; case: (h = ch)=> [<*> /#|]; rewrite yc_notrngE1_hs.
     · intro f h; rw [FMap.get_setE]; split_ifs; · simp [x2_neq_y2]
       exact yc_notrngE1_hs f h
@@ -1207,10 +1182,10 @@ theorem lemma1' (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hs
   -- EC: + apply/(@m_mh_addh_addm hs.[ch <- (x2,Known)] Pmi mhi ch x1 x2 (ch + 1) y1 y2 Known).
   · apply m_mh_addh_addm (FMap.set hs ch (x2, Known)) Pmi mhi ch x1 x2 (ch + 1) y1 y2 Known
     -- EC: + by move: HINV=> ^/hs_of_INV Hhs /mi_mhi_of_INV; exact/(m_mh_addh Hhs).
-    · exact m_mh_addh _ _ _ _ _ _ (hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
-        (mi_mhi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+    · exact m_mh_addh _ _ _ _ _ _ (hs_of_INV HINV)
+        (mi_mhi_of_INV HINV)
     -- EC: + by have /hs_of_INV /hs_addh /(_ x2 Known _) // []:= HINV.
-    · exact (hs_addh _ _ x2 Known (hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV) xc_notrngE1_hs).1
+    · exact (hs_addh _ _ x2 Known (hs_of_INV HINV) xc_notrngE1_hs).1
     -- EC: + by rewrite get_setE.
     · simp
     -- EC: by rewrite get_setE gtr_eqF 1:/# /=; apply/Sch_notdomE_hs; case: HINV.
@@ -1230,8 +1205,8 @@ theorem lemma1' (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hs
         exact ⟨y2, Known, x2, Known, by simp, by simp [FMap.get_setE], by simp⟩
       -- EC: move=> yahy_neq_y1Sch; have ^ /hs_of_INV Hhs /mh_of_INV [] Hmh _ _ /Hmh {Hmh} := HINV.
       intro hm
-      have Hhs := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
-      obtain ⟨Hmh, -, -⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      have Hhs := hs_of_INV HINV
+      obtain ⟨Hmh, -, -⟩ := mh_of_INV HINV
       -- EC: move=> [yc fy xc fx] [#] hs_hy hs_hx Hite.
       obtain ⟨yc, fy, xc, fx, hs_hy, hs_hx, Hite⟩ := Hmh _ _ _ _ hm
       -- EC: exists yc fy xc fx; do 2?split; first 2 by smt (dom_hs_neq_ch dom_hs_neq_Sch get_setE).
@@ -1245,7 +1220,7 @@ theorem lemma1' (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hs
         -- EC: + by rewrite get_setE; case: ((ya,yc) = (y1,y2))=> [/#|].
         rw [if_pos rfl, FMap.get_setE]; split_ifs with he
         · rw [he] at Gm_yayc
-          have := incl_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV (y1, y2) (by simp [Gm_yayc])
+          have := incl_of_INV HINV (y1, y2) (by simp [Gm_yayc])
           exact absurd ((FMap.domE _ _).2 (by simp [this, Gm_yayc])) hh
         exact ⟨Gm_yayc, rfl⟩
       | Unknown =>
@@ -1255,11 +1230,11 @@ theorem lemma1' (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hs
         refine ⟨p, v, Hro, build_hpath_up _ _ _ _ _ _ _ _ Hpath ?_⟩
         -- EC: have /m_mh_of_INV /notin_hs_notdomE2_mh H:= HINV.
         --     exact/H/Sch_notdomE_hs/Hhs.
-        exact notin_hs_notdomE2_mh _ _ _ _ _ (m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+        exact notin_hs_notdomE2_mh _ _ _ _ _ (m_mh_of_INV HINV)
           (Sch_notdomE_hs _ _ Hhs)
     -- EC: + move=> p ya b; have /mh_of_INV [] _ -> _ := HINV.
     · intro p ya b
-      obtain ⟨-, Hro, -⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨-, Hro, -⟩ := mh_of_INV HINV
       rw [Hro]
       -- EC: apply/exists_iff=> v /=; apply/exists_iff=> hx /=; apply/exists_iff=> hy /=.
       refine exists_congr fun v => exists_congr fun hx => exists_congr fun hy => ?_
@@ -1273,7 +1248,7 @@ theorem lemma1' (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hs
       --       by move=> [yc fy xc fx] [#] _; rewrite Sch_notdomE_hs; case: HINV.
       have Sch_notrngE2_mh : ∀ a h a', FMap.get mh (a, h) ≠ some (a', ch + 1) := by
         intro a h a' hm
-        obtain ⟨-, Hmh_m⟩ := m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        obtain ⟨-, Hmh_m⟩ := m_mh_of_INV HINV
         obtain ⟨yc, fy, xc, fx, -, hs_Sch, -⟩ := Hmh_m _ _ _ _ hm
         rw [Sch_notdomE_hs _ _ (by cases HINV; assumption)] at hs_Sch; cases hs_Sch
       -- EC: split=> -[#].
@@ -1293,14 +1268,14 @@ theorem lemma1' (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hs
         rw [FMap.get_setE] at mh_vxahx'; split_ifs at mh_vxahx' with he; rotate_right
         · exact mh_vxahx'
         rcases (build_hpathP _ _ _ _).1 Hpath with ⟨-, -, rfl⟩ | ⟨p', b', v', h', -, -, hm⟩
-        · obtain ⟨-, h0, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        · obtain ⟨-, h0, Hlt⟩ := hs_of_INV HINV
           have := Hlt _ _ h0; have := (Prod.mk.inj he).2; linarith
         · exact absurd ((Prod.mk.inj he).2 ▸ hm) (Sch_notrngE2_mh _ _ _)
       -- EC: + move=> p0 v0; rewrite -negP=> /build_hpathP [<*>|].
       intro p0 v0 hp
       rcases (build_hpathP _ _ _ _).1 hp with ⟨-, -, hch⟩ | ⟨p', b', v', h', -, -, hm⟩
       -- EC: + by have /hs_of_INV [] _ + H - /H {H} /# := HINV.
-      · obtain ⟨-, h0, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      · obtain ⟨-, h0, Hlt⟩ := hs_of_INV HINV
         have := Hlt _ _ h0; linarith
       -- EC: by move=> p' b' v' h' <*>; rewrite Sch_notrngE2_mh.
       · exact Sch_notrngE2_mh _ _ _ hm
@@ -1312,24 +1287,24 @@ theorem lemma1' (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hs
       intro p0 v0 hp
       rcases (build_hpathP _ _ _ _).1 hp with ⟨-, -, hch⟩ | ⟨p'0, b'0, v'0, h'0, -, -, hm⟩
       -- EC: + by have /hs_of_INV [] _ + H - /H {H} /# := HINV.
-      · obtain ⟨-, h0, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      · obtain ⟨-, h0, Hlt⟩ := hs_of_INV HINV
         have := Hlt _ _ h0; linarith
       -- EC: move=> p'0 b'0 v'0 h'0 <*> _; have /m_mh_of_INV [] _ H /H {H} := HINV.
       --     by move=> [xc fx yc fy] [#] _; have /hs_of_INV [] _ _ H /H {H} /#:= HINV.
-      · obtain ⟨-, H⟩ := m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      · obtain ⟨-, H⟩ := m_mh_of_INV HINV
         obtain ⟨xc, fx, yc, fy, -, hs_Sch, -⟩ := H _ _ _ _ hm
-        obtain ⟨-, -, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        obtain ⟨-, -, Hlt⟩ := hs_of_INV HINV
         have := Hlt _ _ hs_Sch; linarith
     -- EC: move=> ^ + /build_hpath_down H /H {H} - /build_hpath_down H + /H {H}.
     --     by have /mh_of_INV [] _ _ /(_ p v p' v' hx) := HINV.
     intro h1 h2
-    obtain ⟨-, -, Huniq⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    obtain ⟨-, -, Huniq⟩ := mh_of_INV HINV
     exact Huniq p v p' v' hx (build_hpath_down _ _ _ _ _ _ _ _ nopath h1)
       (build_hpath_down _ _ _ _ _ _ _ _ nopath h2)
   -- EC: split=> c p v; have ^/hs_of_INV [] _ _ dom_hs /pi_of_INV [] -> := HINV.
   · refine ⟨fun c p v => ?_⟩
-    obtain ⟨-, -, dom_hs⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
-    obtain ⟨Ipi⟩ := pi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    obtain ⟨-, -, dom_hs⟩ := hs_of_INV HINV
+    obtain ⟨Ipi⟩ := pi_of_INV HINV
     rw [Ipi]
     -- EC: apply/exists_iff=> h /=; split=> [#].
     refine exists_congr fun h => ?_
@@ -1349,12 +1324,12 @@ theorem lemma1' (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hs
     rintro ⟨Hpath', hs_h⟩
     have ch_notrngE2_mh : ∀ a h a', FMap.get mh (a, h) ≠ some (a', ch) := by
       intro a h' a' hm
-      obtain ⟨-, Hmh_m⟩ := m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨-, Hmh_m⟩ := m_mh_of_INV HINV
       obtain ⟨xc, fx, yc, fy, -, hs_ch, -⟩ := Hmh_m _ _ _ _ hm
       rw [ch_notdomE_hs _ _ (by cases HINV; assumption)] at hs_ch; cases hs_ch
     have Sch_notrngE2_mh : ∀ a h a', FMap.get mh (a, h) ≠ some (a', ch + 1) := by
       intro a h' a' hm
-      obtain ⟨-, Hmh_m⟩ := m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨-, Hmh_m⟩ := m_mh_of_INV HINV
       obtain ⟨xc, fx, yc, fy, -, hs_Sch, -⟩ := Hmh_m _ _ _ _ hm
       rw [Sch_notdomE_hs _ _ (by cases HINV; assumption)] at hs_Sch; cases hs_Sch
     -- EC: have H /H {H}:= build_hpath_down mh y1 (ch + 1) x1 ch p v h _.
@@ -1363,7 +1338,7 @@ theorem lemma1' (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hs
     --       by case=> [<*>|/#]; move: HINV=> /hs_of_INV [] _ + H - /H {H} /#.
     · refine ⟨Hpath, ?_⟩
       rcases (build_hpathP _ _ _ _).1 Hpath with ⟨-, -, rfl⟩ | ⟨p', b', v', h', -, -, hm⟩
-      · obtain ⟨-, h0, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      · obtain ⟨-, h0, Hlt⟩ := hs_of_INV HINV
         have := Hlt _ _ h0
         rwa [FMap.get_set_neqE _ (ch + 1) 0 _ (ne_of_lt (by linarith)),
           FMap.get_set_neqE _ ch 0 _ this.ne] at hs_h
@@ -1374,23 +1349,23 @@ theorem lemma1' (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hs
     --       by move=> p' b' v' h' <*>; rewrite Sch_notrngE2_mh.
     intro p0 v0 hp
     rcases (build_hpathP _ _ _ _).1 hp with ⟨-, -, hch⟩ | ⟨p', b', v', h', -, -, hm⟩
-    · obtain ⟨-, h0, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    · obtain ⟨-, h0, Hlt⟩ := hs_of_INV HINV
       have := Hlt _ _ h0; linarith
     · exact Sch_notrngE2_mh _ _ _ hm
   -- EC: split=>[].
   · constructor
     -- EC: + by case:HINV=>_ _ _ _ _ _ _ _ (* _ *) [] _ [] ->//.
-    · obtain ⟨c1, -, -, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; exact c1
+    · obtain ⟨c1, -, -, -, -⟩ := m_p_of_INV HINV; exact c1
     -- EC: + by case:HINV=>_ _ _ _ _ _ _ _ (* _ *) [] _ [].
-    · obtain ⟨-, c2, -, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; exact c2
+    · obtain ⟨-, c2, -, -, -⟩ := m_p_of_INV HINV; exact c2
     -- EC: + move=>l hmem i hi.
     · intro l hmem i hi
       -- EC: have[]_ _ h2 h3:=m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV.
-      obtain ⟨-, -, h2, h3, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨-, -, h2, h3, -⟩ := m_p_of_INV HINV
       -- EC: have[]sa sc[]:=h2 l hmem i hi.
       obtain ⟨sa, sc, h4, h5⟩ := h2 l hmem i hi
       -- EC: have h1:=all_prefixes_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV.
-      have h1 := all_prefixes_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      have h1 := all_prefixes_of_INV HINV
       -- EC: smt(domE get_setE).
       refine ⟨sa, sc, h4, ?_⟩
       rw [FMap.get_setE, if_neg]; · exact h5
@@ -1398,9 +1373,9 @@ theorem lemma1' (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hs
       have := (FMap.domE _ _).1 (h1 l hmem (i + 1)); rw [← h5] at this
       exact hh ((FMap.domE _ _).2 this)
     -- EC: by case:HINV=>_ _ _ _ _ _ _ _ _ [].
-    · obtain ⟨-, -, -, c4, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; exact c4
+    · obtain ⟨-, -, -, c4, -⟩ := m_p_of_INV HINV; exact c4
     -- EC: by case:HINV=>_ _ _ _ _ _ _ _ _ [].
-    · obtain ⟨-, -, -, -, c5⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; exact c5
+    · obtain ⟨-, -, -, -, c5⟩ := m_p_of_INV HINV; exact c5
 
 /-- EC's `lemma lemma2`, in EC's script. -/
 theorem lemma2 (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1mhi : hsmap)
@@ -1426,10 +1401,10 @@ theorem lemma2 (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1m
     -- EC: case: {-1}(G1mi.[(y1,y2)]) (eq_refl G1mi.[(y1,y2)])=> [//|[xa xc]].
     rcases h : FMap.get G1mi (y1, y2) with _ | ⟨xa, xc⟩; · rfl
     -- EC: + have /incli_of_INV @/incl + ^h - <- := HINV; 1: by rewrite h.
-    have hi := incli_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV (y1, y2) (by simp [h])
+    have hi := incli_of_INV HINV (y1, y2) (by simp [h])
     rw [h] at hi
     -- EC: have /mi_mhi_of_INV [] H _ /H {H} [hx' fx' hy' fy'] [#] := HINV.
-    obtain ⟨H, -⟩ := mi_mhi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    obtain ⟨H, -⟩ := mi_mhi_of_INV HINV
     obtain ⟨hx', fx', hy', fy', hs_hx', -, -⟩ := H _ _ _ _ hi
     -- EC: by rewrite y2_notrngE1_hs.
     exact absurd hs_hx' (y2_notrngE1_hs _ _)
@@ -1437,28 +1412,28 @@ theorem lemma2 (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1m
   · apply inv_addm; · cases HINV; assumption
     -- EC: + have ^ /m_mh_of_INV Hm_mh /hs_of_INV Hhs := HINV.
     --       by apply/(notin_m_notin_mh _ _ _ _ Hm_mh PFm_x1x2 hs_hx).
-    · exact notin_m_notin_mh _ _ _ _ _ _ _ (m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+    · exact notin_m_notin_mh _ _ _ _ _ _ _ (m_mh_of_INV HINV)
         PFm_x1x2 hs_hx
     -- EC: have ^ /mi_mhi_of_INV Hmi_mhi /hs_of_INV Hhs := HINV.
     --     by apply/(ch_notdomE2_mh _ _ Hmi_mhi Hhs).
-    exact ch_notdomE2_mh _ _ _ _ _ (mi_mhi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
-      (hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+    exact ch_notdomE2_mh _ _ _ _ _ (mi_mhi_of_INV HINV)
+      (hs_of_INV HINV)
   -- EC: + have ^ /hs_of_INV ^ Hhs [] Hhuniq _ _ /m_mh_of_INV := HINV.
   --       move=> /m_mh_addh_addm /(_ hx x1 x2 ch y1 y2 Known Known Hhuniq hs_hx _) //.
   --       exact/ch_notdomE_hs.
-  · have Hhs := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; obtain ⟨Hhuniq, -, -⟩ := id Hhs
+  · have Hhs := hs_of_INV HINV; obtain ⟨Hhuniq, -, -⟩ := id Hhs
     exact m_mh_addh_addm _ _ _ hx x1 x2 ch y1 y2 Known Known
-      (m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV) Hhuniq hs_hx (ch_notdomE_hs _ _ Hhs)
+      (m_mh_of_INV HINV) Hhuniq hs_hx (ch_notdomE_hs _ _ Hhs)
   -- EC: + have ^ /hs_of_INV ^ Hhs [] Hhuniq _ _ /mi_mhi_of_INV := HINV.
   --       move=> /mi_mhi_addh_addmi /(_ hx x1 x2 ch y1 y2 Known Known _ hs_hx _) //.
   --       exact/ch_notdomE_hs.
-  · have Hhs := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+  · have Hhs := hs_of_INV HINV
     exact mi_mhi_addh_addmi _ _ _ hx x1 x2 ch y1 y2 Known Known
-      (mi_mhi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV) y2_notrngE1_hs hs_hx (ch_notdomE_hs _ _ Hhs)
+      (mi_mhi_of_INV HINV) y2_notrngE1_hs hs_hx (ch_notdomE_hs _ _ Hhs)
   -- EC: + by have /incl_of_INV/incl_addm ->:= HINV.
-  · exact incl_addm _ _ _ _ (incl_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+  · exact incl_addm _ _ _ _ (incl_of_INV HINV)
   -- EC: + by have /incli_of_INV/incl_addm ->:= HINV.
-  · exact incl_addm _ _ _ _ (incli_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+  · exact incl_addm _ _ _ _ (incli_of_INV HINV)
   -- EC: + split.
   · constructor
     -- EC: + move=> xa' hx' ya' hy'; rewrite get_setE;
@@ -1468,14 +1443,14 @@ theorem lemma2 (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1m
         obtain ⟨h3, h4⟩ := Prod.mk.inj (Option.some.inj he); subst xa' hx' ya' hy'
         -- EC: + exists x2 Known y2 Known=> //=; rewrite !get_setE /=.
         --       by have /hs_of_INV [] _ _ dom_hs /#:= HINV.
-        obtain ⟨-, -, dom_hs⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        obtain ⟨-, -, dom_hs⟩ := hs_of_INV HINV
         exact ⟨x2, Known, y2, Known,
           by rw [FMap.get_set_neqE _ ch hx _ (dom_hs _ _ hs_hx).ne]; exact hs_hx,
           by simp, by simp⟩
       -- EC: move=> xahx'_neq_x1hx; have /mh_of_INV [] Hmh _ _ /Hmh {Hmh} := HINV.
       intro hm
-      obtain ⟨Hmh, -, -⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
-      have Hhs := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨Hmh, -, -⟩ := mh_of_INV HINV
+      have Hhs := hs_of_INV HINV
       -- EC: move=> [xc fx yc] [] /= [#] hs_hx' hs_hy'=> [[p v] [Hro Hpath]|<*> Gm_xa'xc].
       obtain ⟨xc, fx, yc, fy, hs_hx', hs_hy', Hite⟩ := Hmh _ _ _ _ hm
       cases fy with
@@ -1508,7 +1483,7 @@ theorem lemma2 (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1m
         exact ⟨Gm_xa'xc, rfl⟩
     -- EC: + move=> p xa b; have /mh_of_INV [] _ -> _ := HINV; split.
     · intro p xa b
-      obtain ⟨-, Hro, -⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨-, Hro, -⟩ := mh_of_INV HINV
       rw [Hro]; constructor
       -- EC: + move=> [v hi hf] [#] Hpath mh_vxahi; exists v hi hf.
       · rintro ⟨v, hi, hf, Hpath, mh_vxahi⟩
@@ -1518,7 +1493,7 @@ theorem lemma2 (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1m
         -- EC: + move: mh_vxahi; have /m_mh_of_INV [] _ H /H {H}:= HINV.
         --       by move=> [xc fx yc fy] [#]; rewrite hs_hx=> [#] <*>; rewrite PFm_x1x2.
         · rw [he] at mh_vxahi
-          obtain ⟨-, H⟩ := m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+          obtain ⟨-, H⟩ := m_mh_of_INV HINV
           obtain ⟨xc, fx, yc, fy, hs_hx', -, hP⟩ := H _ _ _ _ mh_vxahi
           rw [hs_hx] at hs_hx'; obtain ⟨rfl, rfl⟩ := by simpa using hs_hx'
           rw [PFm_x1x2] at hP; cases hP
@@ -1533,7 +1508,7 @@ theorem lemma2 (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1m
       --       by move=> + p0 v0 - /(_ p0 v0) /negb_exists /(_ hx) /=; rewrite hs_hx.
       have no_path_to_hx : ∀ p0 v0, build_hpath G1mh p0 ≠ some (v0, hx) := by
         intro p0 v0 hp
-        obtain ⟨Ipi⟩ := pi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        obtain ⟨Ipi⟩ := pi_of_INV HINV
         have := (Ipi x2 p0 v0).2 ⟨hx, hp, hs_hx⟩; rw [pi_x2] at this; cases this
       -- EC: have H /H {H} := build_hpath_down G1mh x1 hx y1 ch p v hi no_path_to_hx.
       have Hpath := build_hpath_down G1mh x1 hx y1 ch p v hi no_path_to_hx Hpath'
@@ -1550,17 +1525,17 @@ theorem lemma2 (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1m
     --       by move=> + p0 v0 - /(_ p0 v0) /negb_exists /(_ hx) /=; rewrite hs_hx.
     have no_path_to_hx : ∀ p0 v0, build_hpath G1mh p0 ≠ some (v0, hx) := by
       intro p0 v0 hp
-      obtain ⟨Ipi⟩ := pi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨Ipi⟩ := pi_of_INV HINV
       have := (Ipi x2 p0 v0).2 ⟨hx, hp, hs_hx⟩; rw [pi_x2] at this; cases this
     -- EC: move=> ^ + /build_hpath_down H /H {H} - /build_hpath_down H + /H {H}.
     --     by have /mh_of_INV [] _ _ /(_ p v p' v' h0):= HINV.
     intro h1 h2
-    obtain ⟨-, -, Huniq⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    obtain ⟨-, -, Huniq⟩ := mh_of_INV HINV
     exact Huniq p v p' v' h0 (build_hpath_down _ _ _ _ _ _ _ _ no_path_to_hx h1)
       (build_hpath_down _ _ _ _ _ _ _ _ no_path_to_hx h2)
   -- EC: split=> c p v; have /pi_of_INV [] -> := HINV.
   · refine ⟨fun c p v => ?_⟩
-    obtain ⟨Ipi⟩ := pi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    obtain ⟨Ipi⟩ := pi_of_INV HINV
     rw [Ipi]
     -- EC: apply/exists_iff=> h /=; split=> [#].
     refine exists_congr fun h => ?_
@@ -1572,7 +1547,7 @@ theorem lemma2 (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1m
     · rintro ⟨Hpath, hs_h⟩
       refine ⟨build_hpath_up _ x1 hx y1 ch _ _ _ Hpath
         (notin_m_notin_mh _ _ _ _ _ _ _ (by cases HINV; assumption) PFm_x1x2 hs_hx), ?_⟩
-      obtain ⟨-, -, dom_hs⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨-, -, dom_hs⟩ := hs_of_INV HINV
       rw [FMap.get_set_neqE _ ch h _ (dom_hs _ _ hs_h).ne, hs_h]
     -- EC: have no_path_to_hx: forall p0 v0, build_hpath G1mh p0 <> Some (v0,hx). (…)
     have no_path_to_hx : ∀ p0 v0, build_hpath G1mh p0 ≠ some (v0, hx) := by
@@ -1588,37 +1563,37 @@ theorem lemma2 (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1m
     -- EC: move: Hpath=> /build_hpathP [<*>|].
     rcases (build_hpathP _ _ _ _).1 Hpath with ⟨-, -, hch⟩ | ⟨p', b', v', h', -, -, hm⟩
     -- EC: + by have /hs_of_INV [] _ + H - /H {H}:= HINV.
-    · obtain ⟨-, h0, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    · obtain ⟨-, h0, Hlt⟩ := hs_of_INV HINV
       have := Hlt _ _ h0; linarith
     -- EC: + move=> p' b' v' h' <*> _; have /m_mh_of_INV [] _ H /H {H}:= HINV.
     --       by move=> [xc fx yc fy] [#] _; have /hs_of_INV [] _ _ H /H {H}:= HINV.
-    · obtain ⟨-, H⟩ := m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    · obtain ⟨-, H⟩ := m_mh_of_INV HINV
       obtain ⟨xc, fx, yc, fy, -, hs_ch, -⟩ := H _ _ _ _ hm
-      obtain ⟨-, -, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨-, -, Hlt⟩ := hs_of_INV HINV
       have := Hlt _ _ hs_ch; linarith
   -- EC: split=>[].
   · constructor
     -- EC: + by case:HINV=>_ _ _ _ _ _ _ _ (* _ *) [] _ [] ->//.
-    · obtain ⟨c1, -, -, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; exact c1
+    · obtain ⟨c1, -, -, -, -⟩ := m_p_of_INV HINV; exact c1
     -- EC: + by case:HINV=>_ _ _ _ _ _ _ _ (* _ *) [] _ [].
-    · obtain ⟨-, c2, -, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; exact c2
+    · obtain ⟨-, c2, -, -, -⟩ := m_p_of_INV HINV; exact c2
     -- EC: + move=>l hmem i hi.
     · intro l hmem i hi
       -- EC: have[]_ _ h2 _:=m_p_of_INV _ _ _ _ _ _ _ _ _ _ _  _ HINV.
-      obtain ⟨-, -, h2, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨-, -, h2, -, -⟩ := m_p_of_INV HINV
       -- EC: have[]sa sc[]:=h2 l hmem i hi.
       obtain ⟨sa, sc, h4, h5⟩ := h2 l hmem i hi
       -- EC: have h1:=all_prefixes_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV.
-      have h1 := all_prefixes_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      have h1 := all_prefixes_of_INV HINV
       -- EC: smt(domE get_setE).
       refine ⟨sa, sc, h4, ?_⟩
       rw [FMap.get_setE, if_neg]; · exact h5
       intro he; rw [he, PFm_x1x2] at h5
       exact (FMap.domE _ _).1 (h1 l hmem (i + 1)) h5.symm
     -- EC: by case:HINV=>_ _ _ _ _ _ _ _ _ [].
-    · obtain ⟨-, -, -, c4, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; exact c4
+    · obtain ⟨-, -, -, c4, -⟩ := m_p_of_INV HINV; exact c4
     -- EC: by case:HINV=>_ _ _ _ _ _ _ _ _ [].
-    · obtain ⟨-, -, -, -, c5⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; exact c5
+    · obtain ⟨-, -, -, -, c5⟩ := m_p_of_INV HINV; exact c5
 
 /-- EC's `lemma lemma2'`, in EC's script. -/
 theorem lemma2' (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1mhi : hsmap)
@@ -1644,10 +1619,10 @@ theorem lemma2' (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1
     -- EC: case: {-1}(G1m.[(y1,y2)]) (eq_refl G1m.[(y1,y2)])=> [//|[xa xc]].
     rcases h : FMap.get G1m (y1, y2) with _ | ⟨xa, xc⟩; · rfl
     -- EC: + have /incl_of_INV + ^h - <- := HINV; 1: by rewrite h.
-    have hi := incl_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV (y1, y2) (by simp [h])
+    have hi := incl_of_INV HINV (y1, y2) (by simp [h])
     rw [h] at hi
     -- EC: have /m_mh_of_INV [] H _ /H {H} [hx' fx' hy' fy'] [#] := HINV.
-    obtain ⟨H, -⟩ := m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    obtain ⟨H, -⟩ := m_mh_of_INV HINV
     obtain ⟨hx', fx', hy', fy', hs_hx', -, -⟩ := H _ _ _ _ hi
     -- EC: by rewrite y2_notrngE1_hs.
     exact absurd hs_hx' (y2_notrngE1_hs _ _)
@@ -1655,28 +1630,28 @@ theorem lemma2' (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1
   · apply inv_addm; · cases HINV; assumption
     -- EC: + have ^ /m_mh_of_INV Hm_mh /hs_of_INV Hhs := HINV.
     --       by apply/(ch_notdomE2_mh _ _ Hm_mh Hhs).
-    · exact ch_notdomE2_mh _ _ _ _ _ (m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
-        (hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+    · exact ch_notdomE2_mh _ _ _ _ _ (m_mh_of_INV HINV)
+        (hs_of_INV HINV)
     -- EC: have ^ /mi_mhi_of_INV Hm_mh /hs_of_INV Hhs := HINV.
     --     by apply/(notin_m_notin_mh _ _ _ _ Hm_mh PFmi_x1x2 hs_hx).
-    exact notin_m_notin_mh _ _ _ _ _ _ _ (mi_mhi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+    exact notin_m_notin_mh _ _ _ _ _ _ _ (mi_mhi_of_INV HINV)
       PFmi_x1x2 hs_hx
   -- EC: + have ^ /hs_of_INV ^ Hhs [] Hhuniq _ _ /m_mh_of_INV := HINV.
   --       move=> /mi_mhi_addh_addmi /(_ hx x1 x2 ch y1 y2 Known Known _ hs_hx _) //.
   --       exact/ch_notdomE_hs.
-  · have Hhs := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+  · have Hhs := hs_of_INV HINV
     exact mi_mhi_addh_addmi _ _ _ hx x1 x2 ch y1 y2 Known Known
-      (m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV) y2_notrngE1_hs hs_hx (ch_notdomE_hs _ _ Hhs)
+      (m_mh_of_INV HINV) y2_notrngE1_hs hs_hx (ch_notdomE_hs _ _ Hhs)
   -- EC: + have ^ /hs_of_INV ^ Hhs [] Hhuniq _ _ /mi_mhi_of_INV := HINV.
   --       move=> /m_mh_addh_addm /(_ hx x1 x2 ch y1 y2 Known Known _ hs_hx _) //.
   --       exact/ch_notdomE_hs.
-  · have Hhs := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; obtain ⟨Hhuniq, -, -⟩ := id Hhs
+  · have Hhs := hs_of_INV HINV; obtain ⟨Hhuniq, -, -⟩ := id Hhs
     exact m_mh_addh_addm _ _ _ hx x1 x2 ch y1 y2 Known Known
-      (mi_mhi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV) Hhuniq hs_hx (ch_notdomE_hs _ _ Hhs)
+      (mi_mhi_of_INV HINV) Hhuniq hs_hx (ch_notdomE_hs _ _ Hhs)
   -- EC: + by have /incl_of_INV/incl_addm ->:= HINV.
-  · exact incl_addm _ _ _ _ (incl_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+  · exact incl_addm _ _ _ _ (incl_of_INV HINV)
   -- EC: + by have /incli_of_INV/incl_addm ->:= HINV.
-  · exact incl_addm _ _ _ _ (incli_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
+  · exact incl_addm _ _ _ _ (incli_of_INV HINV)
   -- EC: + split.
   · constructor
     -- EC: + move=> ya' hy' xa' hx'; rewrite get_setE;
@@ -1686,13 +1661,13 @@ theorem lemma2' (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1
         obtain ⟨h3, h4⟩ := Prod.mk.inj (Option.some.inj he); subst ya' hy' xa' hx'
         -- EC: + exists y2 Known x2 Known=> //=; rewrite !get_setE /=.
         --       by have /hs_of_INV [] _ _ dom_hs /#:= HINV.
-        obtain ⟨-, -, dom_hs⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        obtain ⟨-, -, dom_hs⟩ := hs_of_INV HINV
         exact ⟨y2, Known, x2, Known, by simp,
           by rw [FMap.get_set_neqE _ ch hx _ (dom_hs _ _ hs_hx).ne]; exact hs_hx, by simp⟩
       -- EC: move=> yahy'_neq_y1ch; have /mh_of_INV [] Hmh _ _ /Hmh {Hmh} := HINV.
       intro hm
-      obtain ⟨Hmh, -, -⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
-      have Hhs := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨Hmh, -, -⟩ := mh_of_INV HINV
+      have Hhs := hs_of_INV HINV
       -- EC: move=> [yc fy xc] [] /= [#] hs_hy' hs_hx'=> [[p v] [#] Hro Hpath|Gm_ya'yc <*>].
       obtain ⟨yc, fy, xc, fx, hs_hy', hs_hx', Hite⟩ := Hmh _ _ _ _ hm
       cases fx with
@@ -1710,7 +1685,7 @@ theorem lemma2' (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1
         -- EC: case: {-1}(G1mh.[(y1,ch)]) (eq_refl G1mh.[(y1,ch)])=> [//|[za zc]].
         --     have /m_mh_of_INV [] _ H /H {H} [? ? ? ?] [#]:= HINV.
         --     by have /hs_of_INV [] _ _ H /H {H} := HINV.
-        exact ch_notdomE2_mh _ _ _ _ _ (m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV) Hhs
+        exact ch_notdomE2_mh _ _ _ _ _ (m_mh_of_INV HINV) Hhs
       | Known =>
         obtain ⟨Gm_ya'yc, rfl⟩ := by simpa using Hite
         -- EC: exists yc Known xc Known=> //=; rewrite !get_setE;
@@ -1722,12 +1697,12 @@ theorem lemma2' (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1
           by rwa [FMap.get_set_neqE _ _ _ _ (dom_hs_neq_ch _ _ _ _ _ Hhs hs_hx')], ?_⟩
         rw [if_pos rfl, FMap.get_setE]; split_ifs with he
         · rw [he] at Gm_ya'yc
-          have := incl_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV (y1, y2) (by simp [Gm_ya'yc])
+          have := incl_of_INV HINV (y1, y2) (by simp [Gm_ya'yc])
           exact absurd ((FMap.domE _ _).2 (by simp [this, Gm_ya'yc])) hh
         exact ⟨Gm_ya'yc, rfl⟩
     -- EC: + move=> p ya b; have /mh_of_INV [] _ -> _ := HINV.
     · intro p ya b
-      obtain ⟨-, Hro, -⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨-, Hro, -⟩ := mh_of_INV HINV
       rw [Hro]
       -- EC: apply/exists_iff=> v /=; apply/exists_iff=> hx' /=; apply/exists_iff=> hy' /=.
       refine exists_congr fun v => exists_congr fun hx' => exists_congr fun hy' => ?_
@@ -1744,9 +1719,9 @@ theorem lemma2' (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1
         -- EC: have /m_mh_of_INV [] _ H /H {H} [xc fx yc fy] [#] := HINV.
         --     by have /hs_of_INV [] _ _ H /H {H} := HINV.
         intro he
-        obtain ⟨-, H⟩ := m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        obtain ⟨-, H⟩ := m_mh_of_INV HINV
         obtain ⟨xc, fx, yc, fy, hs_ch, -, -⟩ := H _ _ _ _ mh_vyahx'
-        obtain ⟨-, -, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        obtain ⟨-, -, Hlt⟩ := hs_of_INV HINV
         rw [(Prod.mk.inj he).2] at hs_ch; have := Hlt _ _ hs_ch; linarith
       -- EC: have no_path_to_ch: forall p0 v0, build_hpath G1mh p0 <> Some (v0,ch).
       --     + move=> p0 v0; elim/last_ind: p0.
@@ -1758,11 +1733,11 @@ theorem lemma2' (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1
       have no_path_to_ch : ∀ p0 v0, build_hpath G1mh p0 ≠ some (v0, ch) := by
         intro p0 v0 hp
         rcases (build_hpathP _ _ _ _).1 hp with ⟨-, -, hch⟩ | ⟨p', b', v', h', -, -, hm⟩
-        · obtain ⟨-, h0, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        · obtain ⟨-, h0, Hlt⟩ := hs_of_INV HINV
           have := Hlt _ _ h0; linarith
-        · obtain ⟨H, -, -⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        · obtain ⟨H, -, -⟩ := mh_of_INV HINV
           obtain ⟨xc, fx, yc, fy, -, hs_ch, -⟩ := H _ _ _ _ hm
-          obtain ⟨-, -, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+          obtain ⟨-, -, Hlt⟩ := hs_of_INV HINV
           have := Hlt _ _ hs_ch; linarith
       -- EC: have H /H {H} := build_hpath_down G1mh y1 ch x1 hx p v hx' no_path_to_ch.
       rintro ⟨Hpath', Hextend⟩
@@ -1778,21 +1753,21 @@ theorem lemma2' (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1
     have no_path_to_ch : ∀ p0 v0, build_hpath G1mh p0 ≠ some (v0, ch) := by
       intro p0 v0 hp
       rcases (build_hpathP _ _ _ _).1 hp with ⟨-, -, hch⟩ | ⟨p', b', v', h', -, -, hm⟩
-      · obtain ⟨-, h0, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      · obtain ⟨-, h0, Hlt⟩ := hs_of_INV HINV
         have := Hlt _ _ h0; linarith
-      · obtain ⟨H, -, -⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      · obtain ⟨H, -, -⟩ := mh_of_INV HINV
         obtain ⟨xc, fx, yc, fy, -, hs_ch, -⟩ := H _ _ _ _ hm
-        obtain ⟨-, -, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        obtain ⟨-, -, Hlt⟩ := hs_of_INV HINV
         have := Hlt _ _ hs_ch; linarith
     -- EC: move=> ^ + /build_hpath_down H /H {H} - /build_hpath_down H + /H {H}.
     --     by have /mh_of_INV [] _ _ /(_ p v p' v' h0):= HINV.
     intro h1 h2
-    obtain ⟨-, -, Huniq⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    obtain ⟨-, -, Huniq⟩ := mh_of_INV HINV
     exact Huniq p v p' v' h0 (build_hpath_down _ _ _ _ _ _ _ _ no_path_to_ch h1)
       (build_hpath_down _ _ _ _ _ _ _ _ no_path_to_ch h2)
   -- EC: split=> c p v; have /pi_of_INV [] -> := HINV.
   · refine ⟨fun c p v => ?_⟩
-    obtain ⟨Ipi⟩ := pi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    obtain ⟨Ipi⟩ := pi_of_INV HINV
     rw [Ipi]
     -- EC: apply/exists_iff=> h /=; split=> [#].
     refine exists_congr fun h => ?_
@@ -1805,19 +1780,19 @@ theorem lemma2' (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1
     --       by have /hs_of_INV [] _ _ dom_hs ^ + /dom_hs /#:= HINV.
     · rintro ⟨Hpath, hs_h⟩
       refine ⟨build_hpath_up _ y1 ch x1 hx _ _ _ Hpath
-        (ch_notdomE2_mh _ _ _ _ _ (m_mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)
-          (hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV)), ?_⟩
-      obtain ⟨-, -, dom_hs⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        (ch_notdomE2_mh _ _ _ _ _ (m_mh_of_INV HINV)
+          (hs_of_INV HINV)), ?_⟩
+      obtain ⟨-, -, dom_hs⟩ := hs_of_INV HINV
       rw [FMap.get_set_neqE _ ch h _ (dom_hs _ _ hs_h).ne, hs_h]
     -- EC: have no_path_to_ch: forall p0 v0, build_hpath G1mh p0 <> Some (v0,ch). (…)
     have no_path_to_ch : ∀ p0 v0, build_hpath G1mh p0 ≠ some (v0, ch) := by
       intro p0 v0 hp
       rcases (build_hpathP _ _ _ _).1 hp with ⟨-, -, hch⟩ | ⟨p', b', v', h', -, -, hm⟩
-      · obtain ⟨-, h0, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      · obtain ⟨-, h0, Hlt⟩ := hs_of_INV HINV
         have := Hlt _ _ h0; linarith
-      · obtain ⟨H, -, -⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      · obtain ⟨H, -, -⟩ := mh_of_INV HINV
         obtain ⟨xc, fx, yc, fy, -, hs_ch, -⟩ := H _ _ _ _ hm
-        obtain ⟨-, -, Hlt⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        obtain ⟨-, -, Hlt⟩ := hs_of_INV HINV
         have := Hlt _ _ hs_ch; linarith
     -- EC: + have H /H {H} := build_hpath_down G1mh y1 ch x1 hx p v h no_path_to_ch.
     rintro ⟨Hpath', hs_h⟩
@@ -1834,17 +1809,17 @@ theorem lemma2' (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1
   -- EC: split=>[].
   · constructor
     -- EC: + by case:HINV=>_ _ _ _ _ _ _ _ (* _ *) [] _ [].
-    · obtain ⟨c1, -, -, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; exact c1
+    · obtain ⟨c1, -, -, -, -⟩ := m_p_of_INV HINV; exact c1
     -- EC: + by case:HINV=>_ _ _ _ _ _ _ _ (* _ *) [] _ [].
-    · obtain ⟨-, c2, -, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; exact c2
+    · obtain ⟨-, c2, -, -, -⟩ := m_p_of_INV HINV; exact c2
     -- EC: + move=>l hmem i hi.
     · intro l hmem i hi
       -- EC: have[]_ _ h2 _:=m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV.
-      obtain ⟨-, -, h2, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨-, -, h2, -, -⟩ := m_p_of_INV HINV
       -- EC: have[]sa sc[]:=h2 l hmem i hi.
       obtain ⟨sa, sc, h4, h5⟩ := h2 l hmem i hi
       -- EC: have h1:=all_prefixes_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV.
-      have h1 := all_prefixes_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      have h1 := all_prefixes_of_INV HINV
       -- EC: smt(domE get_setE).
       refine ⟨sa, sc, h4, ?_⟩
       rw [FMap.get_setE, if_neg]; · exact h5
@@ -1852,9 +1827,9 @@ theorem lemma2' (hs : handles) (ch : handle) (PFm PFmi G1m G1mi : smap) (G1mh G1
       have := (FMap.domE _ _).1 (h1 l hmem (i + 1)); rw [← h5] at this
       exact hh ((FMap.domE _ _).2 this)
     -- EC: by case:HINV=>_ _ _ _ _ _ _ _ _ [].
-    · obtain ⟨-, -, -, c4, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; exact c4
+    · obtain ⟨-, -, -, c4, -⟩ := m_p_of_INV HINV; exact c4
     -- EC: by case:HINV=>_ _ _ _ _ _ _ _ _ [].
-    · obtain ⟨-, -, -, -, c5⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; exact c5
+    · obtain ⟨-, -, -, -, c5⟩ := m_p_of_INV HINV; exact c5
 
 /-- EC's `lemma lemma3`, in EC's script. -/
 theorem lemma3 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsmap)
@@ -1874,15 +1849,15 @@ theorem lemma3 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
   -- EC: split.
   constructor
   -- EC: + have /hs_of_INV /hs_updh /(_ Unknown) H := HINV; apply/H=> {H} //.
-  · refine hs_updh _ _ Unknown _ _ _ (hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV) ?_ hs_hy
+  · refine hs_updh _ _ Unknown _ _ _ (hs_of_INV HINV) ?_ hs_hy
     -- EC: by rewrite -negP=> <*>; move: hs_hy; have /hs_of_INV [] _ -> := HINV.
-    rintro rfl; obtain ⟨-, h0, -⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV; simp [h0] at hs_hy
+    rintro rfl; obtain ⟨-, h0, -⟩ := hs_of_INV HINV; simp [h0] at hs_hy
   -- EC: + apply/inv_addm=> //; 1:by case: HINV.
-  · refine inv_addm _ _ _ _ (invG_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV) Gm_xaxc ?_
+  · refine inv_addm _ _ _ _ (invG_of_INV HINV) Gm_xaxc ?_
     -- EC: case: {-1}(Gmi.[(ya,yc)]) (eq_refl Gmi.[(ya,yc)])=> [//|[xa' xc']].
     rcases h : FMap.get Gmi (ya, yc) with _ | ⟨xa', xc'⟩; · rfl
     -- EC: have /incli_of_INV + ^h - <- := HINV; 1:by rewrite h.
-    have hi := incli_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV (ya, yc) (by simp [h])
+    have hi := incli_of_INV HINV (ya, yc) (by simp [h])
     -- EC: move: Pm_xaxc; have [] -> -> /= := inv_mh_inv_Pm hs Pm Pmi mh mhi _ _ _;
     --       first 3 by case: HINV.
     obtain ⟨IP⟩ := inv_mh_inv_Pm hs Pm Pmi mh mhi (by cases HINV; assumption)
@@ -1891,7 +1866,7 @@ theorem lemma3 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
     rw [h, (IP _ _).1 Pm_xaxc] at hi; obtain ⟨rfl, rfl⟩ := by simpa using hi
     -- EC: move: h; have /invG_of_INV [] <- := HINV.
     --     by rewrite Gm_xaxc.
-    obtain ⟨IG⟩ := invG_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    obtain ⟨IG⟩ := invG_of_INV HINV
     rw [← IG, Gm_xaxc] at h; cases h
   -- EC: + by case: HINV.
   · cases HINV; assumption
@@ -1902,11 +1877,11 @@ theorem lemma3 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
   -- EC: + move=> [za zc]; rewrite get_setE; case: ((za,zc) = (xa,xc))=> // _.
   · rintro ⟨za, zc⟩; rw [FMap.get_setE]; split_ifs with hz; · simp [hz, Pm_xaxc]
     -- EC: by have /incl_of_INV H /H {H}:= HINV.
-    exact incl_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV _
+    exact incl_of_INV HINV _
   -- EC: + move: mh_xahx; have /inv_of_INV [] H /H {H}:= HINV.
-  · obtain ⟨H⟩ := inv_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+  · obtain ⟨H⟩ := inv_of_INV HINV
     -- EC: have /mi_mhi_of_INV [] _ H /H {H} [xct fxt yct fyt] [#] := HINV.
-    obtain ⟨-, H'⟩ := mi_mhi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+    obtain ⟨-, H'⟩ := mi_mhi_of_INV HINV
     obtain ⟨xct, fxt, yct, fyt, h1, h2, Pmi_yayc⟩ := H' _ _ _ _ ((H _ _).1 mh_xahx)
     -- EC: rewrite hs_hx hs_hy=> /= [#] 2!<<- [#] 2!<<- Pmi_yayc.
     rw [hs_hy] at h1; rw [hs_hx] at h2
@@ -1915,9 +1890,9 @@ theorem lemma3 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
     -- EC: move=> [za zc]; rewrite get_setE; case: ((za,zc) = (ya,yc))=> // _.
     rintro ⟨za, zc⟩; rw [FMap.get_setE]; split_ifs with hz; · simp [hz, Pmi_yayc]
     -- EC: by have /incli_of_INV H /H {H}:= HINV.
-    exact incli_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV _
+    exact incli_of_INV HINV _
   -- EC: + split; last 2 by have /mh_of_INV [] _:= HINV.
-  · obtain ⟨Imh, ro_def, Huniq⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+  · obtain ⟨Imh, ro_def, Huniq⟩ := mh_of_INV HINV
     refine ⟨?_, ro_def, Huniq⟩
     -- EC: move=> xa' hx' ya' hy'; case: ((xa',hx') = (xa,hx))=> [[#] <*>|].
     intro xa' hx' ya' hy'
@@ -1937,9 +1912,9 @@ theorem lemma3 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
       refine (build_hpath_prefix _ _ _ _ _).2 ⟨b, hx, ?_, ?_⟩
       -- EC: move: pi_xc; have /pi_of_INV [] -> [h] [#] := HINV.
       --     by have /hs_of_INV [] H _ _ + /H {H} /(_ _ _ hs_hx _) := HINV.
-      · obtain ⟨Ipi⟩ := pi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      · obtain ⟨Ipi⟩ := pi_of_INV HINV
         obtain ⟨h, hp, hs_h⟩ := (Ipi _ _ _).1 pi_xc
-        obtain ⟨Hu, -, -⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+        obtain ⟨Hu, -, -⟩ := hs_of_INV HINV
         rwa [Hu _ _ _ _ hs_h hs_hx rfl] at hp
       -- EC: rewrite xorwA xorwK xorwC xorw0 mh_xahx /=.
       · rw [xorwA, xorwK, xorwC, xorw0, mh_xahx]
@@ -1961,7 +1936,7 @@ theorem lemma3 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
       -- EC: move=> [#] ^/rconsIs + /rconssI - <<*>.
       obtain ⟨-, rfl⟩ := this
       -- EC: by move: mh_xahx' Hxahx' mh_xahx; have /inv_of_INV [] ^ + -> - -> -> /= -> := HINV.
-      obtain ⟨H⟩ := inv_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨H⟩ := inv_of_INV HINV
       have e := (H _ _).1 mh_xahx'; rw [(H _ _).1 mh_xahx] at e
       exact absurd (Option.some.inj e).symm Hxahx'
     -- EC: rewrite (@get_set_neqE _ _ hy' _ Hhy')=> /= hs_hx' ^ hs_hy' -> Hite.
@@ -1978,7 +1953,7 @@ theorem lemma3 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
     --       by apply/contra=> <*>; have /hs_of_INV [] + _ _ - /(_ _ _ _ _ hs_hx' hs_hx _) := HINV.
     have hne : (xa', xc') ≠ (xa, xc) := by
       intro he; obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
-      obtain ⟨Hu, -, -⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+      obtain ⟨Hu, -, -⟩ := hs_of_INV HINV
       exact Hxahx' (by rw [Hu _ _ _ _ hs_hx' hs_hx rfl])
     -- EC: by move: Hite=> /= [#]; case: fy' hs_hy'=> //= _ ->.
     rw [FMap.get_set_neqE _ _ _ _ hne]
@@ -1987,9 +1962,9 @@ theorem lemma3 (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : hsm
                simp [hG]
     | Unknown => simpa using Hite
   -- EC: + split=> c p' b'; rewrite !get_setE; case: (yc = c)=> [<<*> /=|yc_neq_c]; last first.
-  · obtain ⟨Ipi⟩ := pi_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
-    obtain ⟨Hu, -, -⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
-    obtain ⟨-, -, Huniq⟩ := mh_of_INV _ _ _ _ _ _ _ _ _ _ _ _ HINV
+  · obtain ⟨Ipi⟩ := pi_of_INV HINV
+    obtain ⟨Hu, -, -⟩ := hs_of_INV HINV
+    obtain ⟨-, -, Huniq⟩ := mh_of_INV HINV
     have path_to_hy : build_hpath mh (rcons p (b +^ xa)) = some (ya, hy) := by
       -- EC: apply/build_hpath_prefix; exists b hx; rewrite xorwA xorwK xorwC xorw0 mh_xahx /=.
       refine (build_hpath_prefix _ _ _ _ _).2 ⟨b, hx, ?_, ?_⟩
@@ -2443,7 +2418,7 @@ theorem eq_fi : equiv[ DPRestr(PF).fi ~ DPRestr(G1.S).fi :
     · equiv_exfalso; ec_close
     equiv_proc
     rcases Pmi_xaxc : FMap.get Pmi (xa, xc) with _ | ⟨ya, yc⟩
-    · have := incli_of_INV _ _ _ _ _ _ _ _ _ _ _ _ inv0 (xa, xc)
+    · have := incli_of_INV inv0 (xa, xc)
       rcases Gmi_xaxc : FMap.get Gmi (xa, xc) with _ | _; swap
       · simp [Pmi_xaxc, Gmi_xaxc] at this
       stmt_rcondt{1} 1; · hoare_auto; smt_close [FMap.domE]
@@ -2522,7 +2497,7 @@ theorem eq_fi : equiv[ DPRestr(PF).fi ~ DPRestr(G1.S).fi :
           · simp [(inv0.2.1 _ _).mp h3.1] at Gmi_xaxc
         -- EC's `smt (@Block.DBlock @Capacity.DCapacity)`
         simp [hU]
-      have := incli_of_INV _ _ _ _ _ _ _ _ _ _ _ _ inv0 (xa, xc)
+      have := incli_of_INV inv0 (xa, xc)
       simp only [Gmi_xaxc, Pmi_xaxc, ne_eq, reduceCtorEq, not_false_eq_true, Option.some.injEq,
         Prod.mk.injEq, forall_const] at this
       obtain ⟨rfl, rfl⟩ := this
@@ -2530,7 +2505,7 @@ theorem eq_fi : equiv[ DPRestr(PF).fi ~ DPRestr(G1.S).fi :
       equiv_auto
   · ec_progress
     all_goals
-      obtain ⟨-, hq, -, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ ‹INV_CF_G1 _ _ _ _ _ _ _ _ _ _ _ _›
+      obtain ⟨-, hq, -, -, -⟩ := m_p_of_INV ‹INV_CF_G1 _ _ _ _ _ _ _ _ _ _ _ _›
       smt_close [FMap.domE]
 
 set_option maxHeartbeats 8000000 in
@@ -2568,7 +2543,7 @@ theorem eq_f : equiv[ DPRestr(PF).f ~ DPRestr(G1.S).f :
     · equiv_exfalso; ec_close
     equiv_proc
     rcases PFm_x1x2 : FMap.get PFm (x1, x2) with _ | ⟨xa, xc⟩
-    · have Gm_x1x2 := notin_m_notin_Gm _ _ (x1, x2) (incl_of_INV _ _ _ _ _ _ _ _ _ _ _ _ inv0)
+    · have Gm_x1x2 := notin_m_notin_Gm _ _ (x1, x2) (incl_of_INV inv0)
         PFm_x1x2
       stmt_rcondt{1} 1; · hoare_auto; smt_close [FMap.domE]
       stmt_rcondt{2} 1; · hoare_auto; smt_close [FMap.domE]
@@ -2593,7 +2568,7 @@ theorem eq_f : equiv[ DPRestr(PF).f ~ DPRestr(G1.S).f :
           · equiv_auto; intros; ec_prep -splitPairs
             rw [huniq_hinvK_h ch0 _ _ (huniq_addh _ _ _ _ inv0.1.1 x2f_notrngE_hs0)
               (FMap.get_set_sameE _ _ _)]
-            obtain ⟨-, hq, -, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ inv0
+            obtain ⟨-, hq, -, -, -⟩ := m_p_of_INV inv0
             split_ifs
             · simp [FMap.domE, hq]
             simp only [oget, FMap.get_set_sameE, Option.getD_some, true_and]
@@ -2601,7 +2576,7 @@ theorem eq_f : equiv[ DPRestr(PF).f ~ DPRestr(G1.S).f :
             exact lemma1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ inv0 ‹_› PFm_x1x2 Gm_x1x2
               x2f_notrngE_hs0 ‹_›
           · equiv_conseq (: _ ==> §G1.bcol{2})
-            · obtain ⟨-, hq, -, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ inv0
+            · obtain ⟨-, hq, -, -, -⟩ := m_p_of_INV inv0
               smt_close [FMap.domE]
             equiv_auto; intros; ec_prep -splitPairs
             rename' ‹capacity› => y2
@@ -2618,7 +2593,7 @@ theorem eq_f : equiv[ DPRestr(PF).f ~ DPRestr(G1.S).f :
         cases f
         · have x2_is_U := (getflagP_some _ _ _ Hhuniq).1 hgf
           equiv_conseq (: _ ==> §G1.bext{2})
-          · obtain ⟨-, hq, -, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ inv0
+          · obtain ⟨-, hq, -, -, -⟩ := m_p_of_INV inv0
             smt_close [FMap.domE]
           equiv_auto
         have x2_is_K := (getflagP_some _ _ _ Hhuniq).1 hgf
@@ -2638,7 +2613,7 @@ theorem eq_f : equiv[ DPRestr(PF).f ~ DPRestr(G1.S).f :
         stmt_rcondf{2} 1; · hoare_auto; smt_close [FMap.domE]
         equiv_auto; intros; ec_prep -splitPairs
         rename' ‹capacity› => y2
-        obtain ⟨-, hq, -, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ inv0
+        obtain ⟨-, hq, -, -, -⟩ := m_p_of_INV inv0
         split_ifs with h
         · simp [FMap.domE, hq]
         have hy := hinvP hs0 y2
@@ -2661,7 +2636,7 @@ theorem eq_f : equiv[ DPRestr(PF).f ~ DPRestr(G1.S).f :
           f_path_ro_none _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ inv0 PFm_x1x2 hs_hx2 Hpath]
       equiv_auto; intros; ec_prep -splitPairs
       rename' ‹capacity› => y2
-      obtain ⟨-, hq, -, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ inv0
+      obtain ⟨-, hq, -, -, -⟩ := m_p_of_INV inv0
       split_ifs with h
       · simp [FMap.domE, hq]
       have hy : hinv hs0 y2 = none := by simp_all
@@ -2672,7 +2647,7 @@ theorem eq_f : equiv[ DPRestr(PF).f ~ DPRestr(G1.S).f :
     stmt_rcondf{1} 1; · hoare_auto; smt_close [FMap.domE]
     obtain ⟨hx2, fx2, hy2, fy2, hs_hx2, hs_hy2, G1mh_x1hx2⟩ := inv0.4.1 _ _ _ _ PFm_x1x2
     rcases G1m_x1x2 : FMap.get G1m (x1, x2) with _ | ⟨ya, yc⟩; swap
-    · have := incl_of_INV _ _ _ _ _ _ _ _ _ _ _ _ inv0 (x1, x2)
+    · have := incl_of_INV inv0 (x1, x2)
       simp only [G1m_x1x2, PFm_x1x2, ne_eq, reduceCtorEq, not_false_eq_true, Option.some.injEq,
         Prod.mk.injEq, forall_const] at this
       obtain ⟨rfl, rfl⟩ := this
@@ -2694,7 +2669,7 @@ theorem eq_f : equiv[ DPRestr(PF).f ~ DPRestr(G1.S).f :
       equiv_conseq (: _ ==> ¬(§G1.bcol{2} ∨ §G1.bext{2}) → oget (§PF.m{1}.get §x{1}) = §y{2} ∧
           INV_CF_G1 §FRO.m{2} §G1.chandle{2} §PF.m{1} §PF.mi{1} §G1.m{2} §G1.mi{2} §G1.mh{2}
             §G1.mhi{2} §F.RO.m{2} §G1.paths{2} §Redo.prefixes{1} §C.queries{2})
-      · obtain ⟨-, hq, -, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ inv0
+      · obtain ⟨-, hq, -, -, -⟩ := m_p_of_INV inv0
         smt_close [FMap.domE]
       stmt_inline*
       -- (not EC's: `auto` through the inlined code with `INV_CF_G1` in the postcondition is
@@ -2722,7 +2697,7 @@ theorem eq_f : equiv[ DPRestr(PF).f ~ DPRestr(G1.S).f :
     refine ⟨by simp [F.dout], fun _ _ => ⟨by simp, fun _ _ => ?_⟩⟩
     rw [huniq_hinvK_h hx2 _ _ inv0.1.1 hs_hx2]
     simp only [pi_x2, oget, Option.getD_some, Hro, G1mh_x1hx2, hs_hy2, PFm_x1x2]
-    obtain ⟨-, hq, -, -, -⟩ := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ inv0
+    obtain ⟨-, hq, -, -, -⟩ := m_p_of_INV inv0
     split_ifs with h
     · simp [FMap.domE, hq]
     exact ⟨trivial, lemma3 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ inv0 PFm_x1x2 G1m_x1x2 G1mh_x1hx2
@@ -3060,7 +3035,7 @@ theorem PJ2_known (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh mhi : 
     ⟨b', c', h', hPm, hmh⟩ | ⟨hPm, -⟩
   swap
   · exact absurd hPm ((FMap.domE _ _).1 hd)
-  have hall : all_prefixes pref := all_prefixes_of_INV _ _ _ _ _ _ _ _ _ _ _ _ hI
+  have hall : all_prefixes pref := all_prefixes_of_INV hI
   obtain ⟨hs_, hG, hmhi, Imm, Imi, hinc, hinci, hmhs, hpis, hmp⟩ := hI
   obtain ⟨-, Iro, -⟩ := id hmhs
   obtain ⟨-, Imh⟩ := id Imm
@@ -3502,7 +3477,7 @@ theorem PFf_Cf_dom_next (hs : handles) (ch : handle) (Pm Pmi Gm Gmi : smap) (mh 
     (hI : INV_CF_G1 hs ch Pm Pmi Gm Gmi mh mhi ro pi pref Q) (hi0 : 0 ≤ i)
     (hi : i < «prefix» p (get_max_prefix p (elems (FMap.fdom Q)))) :
     FMap.dom pref (take (i + 1) p) := by
-  have hmp := m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ hI
+  have hmp := m_p_of_INV hI
   have hmem : FMap.dom Q (get_max_prefix p (elems (FMap.fdom Q))) :=
     (mem_elems_fdom _ _).1 (prefix_gt0_mem _ _ (by omega))
   rw [prefix_take_leq p (get_max_prefix p (elems (FMap.fdom Q))) (i + 1) (by omega)]
@@ -3549,7 +3524,7 @@ theorem PFf_Cf : equiv[ DFRestr(SqueezelessSponge(PF)).f ~ DFRestr(G1.M).f :
     split_ifs
     -- EC: + by rewrite mem_set domE;left;have[]_->_ _ _//=:=m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ H0.
     · obtain ⟨-, hq, -, -, -⟩ :=
-        m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ ‹INV_CF_G1 _ _ _ _ _ _ _ _ _ _ _ _›
+        m_p_of_INV ‹INV_CF_G1 _ _ _ _ _ _ _ _ _ _ _ _›
       smt_close [FMap.mem_set, FMap.domE]
     -- EC: + smt(mem_set).  + smt(mem_set).  + smt(mem_set).
     · ec_close
@@ -3670,23 +3645,23 @@ theorem PFf_Cf : equiv[ DFRestr(SqueezelessSponge(PF)).f ~ DFRestr(G1.M).f :
       · exact prefix_ge0 _ _
       -- EC: * by have[]:=m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ H0;smt(take0 domE).
       · obtain ⟨hp0, -, -, -, -⟩ :=
-          m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ ‹INV_CF_G1 _ _ _ _ _ _ _ _ _ _ _ _›
+          m_p_of_INV ‹INV_CF_G1 _ _ _ _ _ _ _ _ _ _ _ _›
         smt_close [take, FMap.domE]
       -- EC: * by have[]:=m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ H0;smt(take0 domE).
       · obtain ⟨hp0, -, -, -, -⟩ :=
-          m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ ‹INV_CF_G1 _ _ _ _ _ _ _ _ _ _ _ _›
+          m_p_of_INV ‹INV_CF_G1 _ _ _ _ _ _ _ _ _ _ _ _›
         smt_close [take, FMap.domE]
       -- EC: * by have[]:=m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ H0.
       · obtain ⟨-, hq, -, -, -⟩ :=
-          m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ ‹INV_CF_G1 _ _ _ _ _ _ _ _ _ _ _ _›
+          m_p_of_INV ‹INV_CF_G1 _ _ _ _ _ _ _ _ _ _ _ _›
         exact hq
       -- EC: * by have[]:=hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ H0;smt(take0 domE).
-      · obtain ⟨-, h0, -⟩ := hs_of_INV _ _ _ _ _ _ _ _ _ _ _ _ ‹INV_CF_G1 _ _ _ _ _ _ _ _ _ _ _ _›
+      · obtain ⟨-, h0, -⟩ := hs_of_INV ‹INV_CF_G1 _ _ _ _ _ _ _ _ _ _ _ _›
         exact ⟨Known, h0⟩
       -- EC: * by have[]:=m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ H0;
       --       smt(take0 domE size_take size_eq0 size_ge0).
       · obtain ⟨-, hq, -, -, -⟩ :=
-          m_p_of_INV _ _ _ _ _ _ _ _ _ _ _ _ ‹INV_CF_G1 _ _ _ _ _ _ _ _ _ _ _ _›
+          m_p_of_INV ‹INV_CF_G1 _ _ _ _ _ _ _ _ _ _ _ _›
         by_contra hsz
         simp only [size, not_lt, Nat.cast_nonpos, List.length_eq_zero_iff] at hsz
         subst hsz; simp_all [FMap.domE]

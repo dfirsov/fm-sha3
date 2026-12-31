@@ -51,6 +51,21 @@ theorem c_gt0r : (0 : ℝ) < ((2 ^ c.toNat : ℤ) : ℝ) := by
 theorem c_ge0r : (0 : ℝ) ≤ ((2 ^ c.toNat : ℤ) : ℝ) := by
   positivity
 
+/-- The constant failure-event sum used for both collisions and extensions. -/
+theorem capacity_fel_sum :
+    (∑ _i ∈ Finset.Ico 0 max_size, ((2 * max_size).toNat : ENNReal) / (2 ^ c.toNat : ENNReal)) ≤
+      ENNReal.ofReal ((max_size : ℝ) * (((2 * max_size : ℤ) : ℝ) / ((2 ^ c.toNat : ℤ) : ℝ))) := by
+  have hm := max_ge0
+  rw [Finset.sum_const, Int.card_Ico, sub_zero, nsmul_eq_mul,
+    ENNReal.ofReal_mul (by exact_mod_cast hm), ENNReal.ofReal_div_of_pos (by positivity)]
+  have e1 : ((max_size : ℤ) : ℝ) = ((max_size.toNat : ℕ) : ℝ) := by
+    exact_mod_cast (Int.toNat_of_nonneg hm).symm
+  have e2 : ((2 * max_size : ℤ) : ℝ) = (((2 * max_size).toNat : ℕ) : ℝ) := by
+    exact_mod_cast (Int.toNat_of_nonneg (by omega)).symm
+  have e3 : ((2 ^ c.toNat : ℤ) : ℝ) = ((2 ^ c.toNat : ℕ) : ℝ) := by push_cast; rfl
+  rw [e1, e2, e3, ENNReal.ofReal_natCast, ENNReal.ofReal_natCast, ENNReal.ofReal_natCast]
+  push_cast; rfl
+
 /-- `mu1 cdistr x = 1 / 2^c`. -/
 theorem cdistr1E (x : capacity) : cdistr.1 {x} = 1 / (2 ^ c.toNat : ENNReal) := by
   letI : MeasurableSpace capacity := ⊤
@@ -288,16 +303,7 @@ theorem Pr_col (m : VariableAssignment) :
     -- EC: + rewrite /felsum Bigreal.sumr_const count_predT size_range.
     --       apply ler_wpmul2r;1:by apply eps_ge0.
     --       by rewrite le_fromint;smt ml=0 w=max_ge0.
-    · have hm := max_ge0
-      rw [Finset.sum_const, Int.card_Ico, sub_zero, nsmul_eq_mul,
-        ENNReal.ofReal_mul (by exact_mod_cast hm), ENNReal.ofReal_div_of_pos (by positivity)]
-      have e1 : ((max_size : ℤ) : ℝ) = ((max_size.toNat : ℕ) : ℝ) := by
-        exact_mod_cast (Int.toNat_of_nonneg hm).symm
-      have e2 : ((2 * max_size : ℤ) : ℝ) = (((2 * max_size).toNat : ℕ) : ℝ) := by
-        exact_mod_cast (Int.toNat_of_nonneg (by omega)).symm
-      have e3 : ((2 ^ c.toNat : ℤ) : ℝ) = ((2 ^ c.toNat : ℕ) : ℝ) := by push_cast; rfl
-      rw [e1, e2, e3, ENNReal.ofReal_natCast, ENNReal.ofReal_natCast, ENNReal.ofReal_natCast]
-      push_cast; rfl
+    · exact capacity_fel_sum
     -- (EC's `2:by auto`)
     · hoare_auto
     -- EC: + proc;sp;if;2:by hoare=>//??;apply eps_ge0.

@@ -1,44 +1,28 @@
 #!/usr/bin/env python3
-"""EasyCrypt-fidelity report for the SHA-3 port.
+"""Check the SHA-3 declaration map and report syntactic proof statistics.
 
-Reads `notes/SHA3/Mapping.md` (EC declaration -> Lean declaration) and the Lean files it names,
-and reports, per file, how close the EC lemmas' Lean counterparts are to their EC form:
+Read notes/SHA3/Mapping.md and the Lean files named there after running lake build.
+Counts describe EasyCrypt rows, except for distinct Lean targets and auxiliary
+theorems. Multiple rows may share a proof. This does not compare the mathematical
+statements or check completeness against an EasyCrypt checkout.
 
-* statements: how many EC lemmas are judgments (equiv/hoare/phoare/Pr/islossless), and how many
-  of those are written in the surface syntax (`equiv[ ]`, `hoare[ ]`, `phoare[ ]`, `Pr[ ]`)
-  rather than as raw `prhlProc`/`Procedure.Pr` terms;
-* statement overhead: hypotheses EC does not have (`Module.ECModule`, lens parameters,
-  footprint inequalities);
-* proofs: how many judgment proofs are pure tactic scripts, versus proofs with term-mode rule
-  applications, denotational reasoning, or footprint bookkeeping;
-* auxiliary theorems: Lean theorems with no EC counterpart;
-* exceptions: EC rows marked `exc`.
-
-The classification is syntactic (regular expressions over the source), so the numbers are a
-trend indicator, not a proof of anything.
-
-Run `lake build` first so the shared switching proof is available in the pinned Gaudí package.
-
-Usage:
-    scripts/ec_fidelity.py                 # per-file table and totals
-    scripts/ec_fidelity.py --json          # machine-readable
-    scripts/ec_fidelity.py --list raw      # list EC lemmas in a category, one per line
-      categories: raw (judgment statement not in surface syntax), term, den, fp, overhead,
-                  unmatched (mapped Lean name not found), aux (auxiliary theorems)
+Use --check to reject unresolved mappings, --json for per-file counts and details,
+or --list CATEGORY to inspect individual rows.
 """
 
 import argparse
 import json
-import os
 import re
 import sys
 from collections import Counter, defaultdict
+from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GAUDI = os.path.join(ROOT, ".lake", "packages", "gaudis-crypt")
-MAPPING = os.path.join(ROOT, "notes", "SHA3", "Mapping.md")
+ROOT = Path(__file__).resolve().parents[1]
+GAUDI = ROOT / ".lake" / "packages" / "gaudis-crypt"
+MAPPING = ROOT / "notes" / "SHA3" / "Mapping.md"
 
-LEMMA_KINDS = {"lemma", "local lemma", "equiv", "local equiv"}
+LEMMA_KINDS = {prefix + kind for prefix in ("", "local ")
+               for kind in ("lemma", "equiv", "hoare", "phoare")}
 
 JUDGMENT = re.compile(
     r"\b(prhlProc|prhlStmt|hoareProc|hoareStmt|phoareProc|phoareStmt|Procedure\.Pr|IsLossless)\b"
@@ -68,31 +52,62 @@ def parse_mapping(path):
     """[(lean_file, namespace, [rows])], a row = dict(line, kind, ec, lean, status)."""
     sections = []
     cur = None
-    for line in open(path, encoding="utf-8"):
+    for number, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
         m = re.match(r"^Lean: `([^`]+)`(?:, namespace `([^`]+)`)?", line)
         if m:
             cur = {"file": m.group(1), "ns": m.group(2) or "", "rows": []}
             sections.append(cur)
             continue
-        if cur is None or not re.match(r"^\| \d+ \|", line):
+        if not re.match(r"^\|\s*\d+\s*\|", line):
             continue
-        cols = [c.strip() for c in line.rstrip("\n").split("|")[1:-1]]
-        if len(cols) < 6:
-            continue
+        cols = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cur is None or len(cols) != 6:
+            sys.exit(f"{path}:{number}: malformed declaration row or missing Lean header")
         names = re.findall(r"`([^`]+)`", cols[4])
+        if cols[1] in LEMMA_KINDS and len(names) != (0 if "omitted" in cols[5] else 1):
+            sys.exit(f"{path}:{number}: expected one Lean target unless explicitly omitted")
         cur["rows"].append({
+            "ns": cur["ns"],
             "line": int(cols[0]), "kind": cols[1], "ec": cols[2].strip("`"),
-            "lean": names[0] if names else "", "lean_col": cols[4], "status": cols[5]})
+            "lean": names[0] if names else "", "status": cols[5]})
+    if not any(row["kind"] in LEMMA_KINDS for sec in sections for row in sec["rows"]):
+        sys.exit(f"{path}: no EasyCrypt proof rows found")
     return sections
 
 
+def source_lines(path):
+    """Ignore commented-out declarations and proof hints, including nested Lean comments."""
+    depth = 0
+    code_token = re.compile(r'/-|--|"(?:[^"\\]|\\.)*"')
+    comment_token = re.compile(r'/-|-/')
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        pos, parts = 0, []
+        while match := (comment_token if depth else code_token).search(line, pos):
+            if not depth:
+                parts.append(line[pos:match.start()])
+            pos = match.end()
+            token = match.group()
+            if token == "--":
+                pos = len(line)
+                break
+            if token == "/-":
+                depth += 1
+            elif token == "-/":
+                depth -= 1
+            else:
+                parts.append(token)
+        if not depth:
+            parts.append(line[pos:])
+        yield " ".join(parts).rstrip()
+    if depth:
+        sys.exit(f"{path}: unterminated Lean comment")
+
+
 def parse_lean(path):
-    """({relative full name: (statement, proof)} for the theorems, theorem order,
-    {name: text} for the definitions) of a Lean file."""
-    lines = open(path, encoding="utf-8").read().split("\n")
+    """Index theorems and definitions by their full names within one Lean file."""
+    lines = list(source_lines(path))
     stack = []  # (kind, name)
     decls = {}
-    order = []
     defs = {}
     i = 0
     while i < len(lines):
@@ -107,88 +122,83 @@ def parse_lean(path):
         elif m_end:
             if stack:
                 stack.pop()
-        md = DEF_START.match(line)
-        if md:
-            j = i + 1
-            while j < len(lines) and (lines[j] == "" or lines[j][0] in " \t)"):
-                j += 1
-            name = md.group(2).replace("«", "").replace("»", "")
-            defs[name] = "\n".join(lines[i:j])
-            i = j
+        m = DECL_START.match(line) or DEF_START.match(line)
+        if not m:
+            i += 1
             continue
-        m = DECL_START.match(line)
-        if m:
-            j = i + 1
-            while j < len(lines) and (lines[j] == "" or lines[j][0] in " \t)"):
-                j += 1
-            text = "\n".join(lines[i:j])
+        j = i + 1
+        while j < len(lines) and (lines[j] == "" or lines[j][0] in " \t)"):
+            j += 1
+        text = "\n".join(lines[i:j])
+        ns = ".".join(n for kind, n in stack if kind == "ns")
+        name = m.group(2).replace("«", "").replace("»", "")
+        full = f"{ns}.{name}" if ns else name
+        if full in decls or full in defs:
+            sys.exit(f"{path}:{i + 1}: duplicate Lean declaration {full}")
+        if m.group(1) in ("def", "abbrev"):
+            defs[full] = text
+        else:
             k = text.find(":= by")
             if k < 0:
                 k = text.find(":=")
-            stmt, proof = (text[:k], text[k:]) if k >= 0 else (text, "")
-            ns = ".".join(n for kind, n in stack if kind == "ns")
-            name = m.group(2).replace("«", "").replace("»", "")
-            full = f"{ns}.{name}" if ns else name
-            decls[full] = (stmt, proof)
-            order.append(full)
-            i = j
-            continue
-        i += 1
-    return decls, order, defs
+            decls[full] = (text[:k], text[k:]) if k >= 0 else (text, "")
+        i = j
+    return decls, defs
 
 
 def lookup(decls, ns, name):
-    if not name:
-        return None
-    cands = [f"{ns}.{name}" if ns else name, name]
-    for c in cands:
-        if c in decls:
-            return c
-    hits = [d for d in decls if d == name or d.endswith("." + name)]
-    return hits[0] if len(hits) == 1 else (min(hits, key=len) if hits else None)
+    """Match only the mapped namespace or an explicit full name."""
+    relative = f"{ns}.{name}" if ns else name
+    if relative in decls:
+        return relative
+    if name in decls:
+        return name
+    return None
 
 
 def analyse():
     report = []
     # one entry per Lean file: the sections of an EC file ported to one Lean file together (the
     # auxiliary theorems are those of the file no section maps)
-    merged = {}
+    merged = defaultdict(list)
     for sec in parse_mapping(MAPPING):
-        if sec["file"] in merged:
-            merged[sec["file"]]["rows"] = merged[sec["file"]]["rows"] + sec["rows"]
-        else:
-            merged[sec["file"]] = dict(sec)
-    for sec in merged.values():
-        root = GAUDI if sec["file"].startswith("GaudisCrypt/") else ROOT
-        path = os.path.join(root, sec["file"])
-        if not os.path.isfile(path):
+        merged[sec["file"]].extend(sec["rows"])
+    for filename, rows in merged.items():
+        root = GAUDI if filename.startswith("GaudisCrypt/") else ROOT
+        path = root / filename
+        if not path.is_file():
             sys.exit(f"Missing mapped source {path}. Run lake build and check the declaration map.")
-        decls, order, defs = parse_lean(path)
-        used = set()
+        decls, defs = parse_lean(path)
+        used = Counter()
         c = Counter()
         items = defaultdict(list)
-        for row in sec["rows"]:
+        for row in rows:
             if row["kind"] not in LEMMA_KINDS:
                 continue
             c["ec_lemmas"] += 1
-            tag = f"{sec['file']}: {row['ec']} (EC line {row['line']})"
+            tag = f"{filename}: {row['kind']} {row['ec']} (EC line {row['line']})"
             if "omitted" in row["status"]:
                 c["omitted"] += 1
+                items["omitted"].append(tag)
                 continue
             if "exc" in row["status"]:
                 c["exc"] += 1
-            full = lookup(decls, sec["ns"], row["lean"])
+            full = lookup(decls, row["ns"], row["lean"])
             if full is None:
-                c["unmatched"] += 1
-                items["unmatched"].append(f"{tag} -> {row['lean']}")
+                candidates = sorted(d for d in decls if d.endswith("." + row["lean"]))
+                reason = "ambiguous" if len(candidates) > 1 else "unmatched"
+                c[reason] += 1
+                hint = f" (possible targets: {', '.join(candidates)})" if candidates else ""
+                items[reason].append(f"{tag} -> {row['lean']}{hint}")
                 continue
-            used.add(full)
+            c["matched"] += 1
+            used[full] += 1
             stmt, proof = decls[full]
+            ns = full.rpartition(".")[0]
             for ref in STATEMENT_REF.findall(stmt):
-                hits = [t for n, t in defs.items()
-                        if n == ref or n.endswith("." + ref) or ref.endswith("." + n)]
-                if hits:
-                    stmt = stmt + "\n" + hits[0]
+                target = lookup(defs, ns, ref)
+                if target:
+                    stmt += "\n" + defs[target]
             if OVERHEAD.search(stmt):
                 c["overhead"] += 1
                 items["overhead"].append(f"{tag} -> {full}")
@@ -198,11 +208,12 @@ def analyse():
             c["judgment"] += 1
             if RAW_JUDGMENT.search(stmt):
                 items["raw"].append(f"{tag} -> {full}")
+                c["raw"] += 1
             else:
                 c["surface"] += 1
             flags = []
             mr = REUSE.match(proof.strip())
-            if mr and lookup(decls, "", mr.group(1)) is not None:
+            if mr and lookup(decls, ns, mr.group(1)) is not None:
                 c["reuse"] += 1
                 c["clean"] += 1
                 continue
@@ -217,38 +228,54 @@ def analyse():
                 items[f].append(f"{tag} -> {full}")
             if not flags:
                 c["clean"] += 1
-        for d in order:
+        c["distinct"] = len(used)
+        for full, count in used.items():
+            if count > 1:
+                items["shared"].append(f"{filename}: {full} ({count} rows)")
+        for d in decls:
             if d not in used:
                 c["aux"] += 1
-                items["aux"].append(f"{sec['file']}: {d}")
-        report.append({"file": sec["file"], "counts": dict(c), "items": dict(items)})
+                items["aux"].append(f"{filename}: {d}")
+        report.append({"file": filename, "counts": dict(c), "items": dict(items)})
     return report
 
 
-COLUMNS = [("ec_lemmas", "EC"), ("judgment", "judg"), ("surface", "surf"), ("clean", "clean"),
-           ("reuse", "reuse"),
-           ("term", "term"), ("den", "den"), ("fp", "fp"), ("overhead", "ovh"), ("exc", "exc"),
-           ("unmatched", "unm"), ("aux", "aux")]
+COLUMNS = [("ec_lemmas", "rows"), ("omitted", "omit"), ("matched", "match"),
+           ("distinct", "Lean"), ("unmatched", "miss"), ("ambiguous", "amb"),
+           ("judgment", "judg"), ("surface", "surf"), ("clean", "clean"), ("reuse", "reuse"),
+           ("term", "term"), ("den", "den"), ("fp", "fp"), ("overhead", "ovh"),
+           ("exc", "exc"), ("aux", "aux")]
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--json", action="store_true")
-    ap.add_argument("--list", metavar="CATEGORY")
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--check", action="store_true", help="fail on missing or ambiguous targets")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--json", action="store_true")
+    mode.add_argument("--list", choices=["omitted", "unmatched", "ambiguous", "shared", "raw",
+                                        "term", "den", "fp", "overhead", "aux"])
     args = ap.parse_args()
     report = analyse()
     if args.json:
         json.dump(report, sys.stdout, indent=1)
-        return
-    if args.list:
+    elif args.list:
         for r in report:
             for it in r["items"].get(args.list, []):
                 print(it)
-        return
+    else:
+        print_table(report)
+    if args.check:
+        errors = [item for r in report for reason in ("unmatched", "ambiguous")
+                  for item in r["items"].get(reason, [])]
+        if errors:
+            sys.exit("\n".join(errors))
+
+
+def print_table(report):
     # the file, from `SHA3/` on where it lies there (`SmartCounter/Gcol.lean`)
     def short(f):
         k = f.find("SHA3/")
-        return f[k + len("SHA3/"):] if k >= 0 else os.path.basename(f)
+        return f[k + len("SHA3/"):] if k >= 0 else Path(f).name
     w = max(len(short(r["file"])) for r in report)
     print(f"{'file':{w}s} " + " ".join(f"{h:>5s}" for _, h in COLUMNS))
     tot = Counter()
@@ -259,12 +286,10 @@ def main():
               " ".join(f"{c.get(k, 0):5d}" for k, _ in COLUMNS))
     print(f"{'TOTAL':{w}s} " + " ".join(f"{tot.get(k, 0):5d}" for k, _ in COLUMNS))
     print()
-    print("EC: EC lemmas/equivs; judg: of those, judgment statements; surf: judgments in surface "
-          "syntax;\nclean: judgment proofs with no term/den/fp flag; reuse: of those, a reference "
-          "to another\nsection's identical proof (EC repeats it); term: term-mode rule "
-          "application;\nden: denotational reasoning; fp: footprint bookkeeping; ovh: statement "
-          "has hypotheses EC lacks;\nexc: EC row marked exc; unm: mapped Lean name not found; "
-          "aux: Lean theorems with no EC row.")
+    print("rows = omit + match + miss + amb. Lean counts distinct matched targets.\n"
+          "judg counts mapped judgment rows, surf uses surface syntax, clean has no proof flags.\n"
+          "reuse counts forwarding proofs. Flags cover term rules, denotations and footprints.\n"
+          "ovh flags extra hypotheses, exc marks exceptions, aux counts unmapped Lean theorems.")
 
 
 if __name__ == "__main__":

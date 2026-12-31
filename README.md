@@ -71,10 +71,17 @@ After building the root package, run these commands from the repository root.
 
 ```sh
 lake env lean scripts/CheckAxioms.lean
-python3 scripts/ec_fidelity.py
+python3 scripts/ec_fidelity.py --check
 ```
 
 The first check rejects unexpected axioms in selected theorems. It does not
-check the consistency of their explicit hypotheses. The second command compares
-the mapped declarations with the Lean source using syntactic heuristics. It also
-reads the shared switching proof from the pinned Gaudí dependency.
+check the consistency of their explicit hypotheses. The second checks proof
+names in the [declaration map](notes/SHA3/Mapping.md) against Lean sources,
+including the switching proof in the pinned Gaudí dependency. Missing and
+ambiguous targets fail the check. The report counts explicit omissions
+separately and distinguishes mapped rows from distinct Lean theorems.
+
+Use `python3 scripts/ec_fidelity.py --list omitted` to see which source
+declarations have no separate Lean proof and `--list shared` to see reused
+targets. Proof classifications use syntactic heuristics. Reviewing statement
+equivalence and checking the map against the EasyCrypt sources remain manual.

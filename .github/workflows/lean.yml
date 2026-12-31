@@ -20,7 +20,8 @@ jobs:
       - run: lake exe cache get SHA3.lean
       - run: lake build
       - run: lake env lean scripts/CheckAxioms.lean
-      - run: python3 scripts/ec_fidelity.py
+      - run: python3 -m unittest discover -s scripts
+      - run: python3 scripts/ec_fidelity.py --check
 
   symcrypt:
     runs-on: ubuntu-latest

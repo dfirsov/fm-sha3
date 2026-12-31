@@ -22,6 +22,22 @@ variable (D_ll : ∀ (F <: DFUNCTIONALITY {-D, -Z}), ∀ (P <: DPRIMITIVE {-D, -
 The binders on `F` and `P` require both oracles to avoid the globals of `D`
 and every variable in `Z`. The extra set leaves the globals of `D` unchanged.
 
+## Share the game state
+
+[SHA3Indiff.lean](../../SHA3/SHA3Indiff.lean) defines `indiffGameVars` once.
+[SHA3_OIndiff.lean](../../SHA3/SHA3_OIndiff.lean) extends it for failing oracles.
+
+```lean
+noncomputable abbrev oIndiffGameVars : Finset VariableName := by
+  ec_region indiffGameVars, Counter, OSimulator
+
+declare module Dist <: ODISTINGUISHER {-oIndiffGameVars}
+```
+
+Each security development adds its oracle tables and counters in
+`securityGameVars`. The adversary declaration lists any further exclusions
+specific to the game, such as the second-preimage challenge.
+
 ## Instantiate the assumption
 
 In [Gconcl_list.lean](../../SHA3/SmartCounter/Gconcl_list.lean), the call

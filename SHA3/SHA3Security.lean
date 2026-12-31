@@ -293,6 +293,10 @@ module DSetSize (D : Indiff0.DISTINGUISHER) using (F : DFUNCTIONALITY, P : DPRIM
   proc distinguish = D(DFSetSize(F), P).distinguish;
 }
 
+/-- State shared by the three random-oracle reductions. -/
+noncomputable abbrev securityGameVars : Finset VariableName := by
+  ec_region indiffGameVars, SRO.RO.RO, SRO.RO.FRO, SRO.Bounder
+
 /-! ## Section `Preimage` (EC l. 125–475) -/
 
 namespace Preimage
@@ -697,19 +701,7 @@ section
 --   -Gconcl_list.BIRO2.IRO, -Simulator, -Cntr, -BIRO.IRO, -F.RO, -F.FRO, -Redo, -C, -Gconcl.S,
 --   -BlockSponge.BIRO.IRO, -BlockSponge.C, -Gconcl_list.F2.RO, -Gconcl_list.F2.FRO,
 --   -Gconcl_list.Simulator, -DPre}.
-declare module A <: SRO.AdvPreimage {-SRO.RO.RO, -SRO.RO.FRO, -SRO.Bounder, -Perm,
-  -Gconcl_list.BIRO2.IRO, -Simulator, -Cntr, -IRO, -SLCommon.F.RO, -SLCommon.F.FRO,
-  -SLCommon.Redo, -SLCommon.C, -Gconcl.S, -BlockSponge.BIRO.IRO, -BlockSponge.C,
-  -Gconcl_list.F2.RO, -Gconcl_list.F2.FRO, -Gconcl_list.Simulator, -DPre.h,
-  -Sponge.HybridIRO.HybridIROLazy.mp, -Sponge.HybridIRO.HybridIROEager.mp,
-  -Sponge.HybridIRO.ERO.RO.m, -Sponge.HybridIRO.ERO.FRO.m,
-  -Gconcl_list.Simplify_Simulator.IRO2.RO.m,
-  -Gconcl_list.Simplify_Simulator.IRO2.FRO.m,
-  -Gext.Gcol0.Handle0.G1Vars, -Gext.Gcol0.Handle0.ConcreteF1.PF,
-  -Gext.Gcol0.Handle0.ROhandle.FRO.m, -Gext.Gcol0.Handle0.ROhandle.RO,
-  -Gext.ReSample.count, -Gext.Gcol0.Gcol.sample_c,
-  -Gext.Gcol0.Handle0.ConcreteF1.Switching.DBounder.FBounder.c, -Gext.Gcol0.Handle0.ConcreteF1.Switching.ARP,
-  -Gext.Gcol0.Handle0.ConcreteF1.Switching.PRPi.PRPi}
+declare module A <: SRO.AdvPreimage {-securityGameVars, -DPre.h}
 
 -- EC: declare axiom A_ll (F <: SRO.Oracle {-A}) : islossless F.get => islossless A(F).guess.
 variable (A_ll : ∀ (F <: SRO.Oracle {-A}), islossless F.get → islossless A(F).guess)
@@ -937,20 +929,8 @@ section
 --   -Gconcl_list.BIRO2.IRO, -Simulator, -Cntr, -BIRO.IRO, -F.RO, -F.FRO, -Redo, -C, -Gconcl.S,
 --   -BlockSponge.BIRO.IRO, -BlockSponge.C, -Gconcl_list.F2.RO, -Gconcl_list.F2.FRO,
 --   -Gconcl_list.Simulator, -D2Pre}.
-declare module A <: SRO.AdvSecondPreimage {-SRO.RO.RO, -SRO.RO.FRO, -SRO.Bounder, -Perm,
-  -Gconcl_list.BIRO2.IRO, -Simulator, -Cntr, -IRO, -SLCommon.F.RO, -SLCommon.F.FRO,
-  -SLCommon.Redo, -SLCommon.C, -Gconcl.S, -BlockSponge.BIRO.IRO, -BlockSponge.C,
-  -Gconcl_list.F2.RO, -Gconcl_list.F2.FRO, -Gconcl_list.Simulator, -D2Pre.m2,
-  -SRO.SecondPreimage.SecondPreimage2, -SRO.SecondPreimage.D1.m1,
-  -Sponge.HybridIRO.HybridIROLazy.mp, -Sponge.HybridIRO.HybridIROEager.mp,
-  -Sponge.HybridIRO.ERO.RO.m, -Sponge.HybridIRO.ERO.FRO.m,
-  -Gconcl_list.Simplify_Simulator.IRO2.RO.m,
-  -Gconcl_list.Simplify_Simulator.IRO2.FRO.m,
-  -Gext.Gcol0.Handle0.G1Vars, -Gext.Gcol0.Handle0.ConcreteF1.PF,
-  -Gext.Gcol0.Handle0.ROhandle.FRO.m, -Gext.Gcol0.Handle0.ROhandle.RO,
-  -Gext.ReSample.count, -Gext.Gcol0.Gcol.sample_c,
-  -Gext.Gcol0.Handle0.ConcreteF1.Switching.DBounder.FBounder.c, -Gext.Gcol0.Handle0.ConcreteF1.Switching.ARP,
-  -Gext.Gcol0.Handle0.ConcreteF1.Switching.PRPi.PRPi}
+declare module A <: SRO.AdvSecondPreimage {-securityGameVars, -D2Pre.m2,
+  -SRO.SecondPreimage.SecondPreimage2, -SRO.SecondPreimage.D1.m1}
 
 -- EC: declare axiom A_ll (F <: SRO.Oracle {-A}) : islossless F.get => islossless A(F).guess.
 variable (A_ll : ∀ (F <: SRO.Oracle {-A}), islossless F.get → islossless A(F).guess)
@@ -1342,17 +1322,7 @@ section
 --   -Gconcl_list.BIRO2.IRO, -Simulator, -Cntr, -BIRO.IRO, -F.RO, -F.FRO, -Redo, -C, -Gconcl.S,
 --   -BlockSponge.BIRO.IRO, -BlockSponge.C, -Gconcl_list.F2.RO, -Gconcl_list.F2.FRO,
 --   -Gconcl_list.Simulator}.
-noncomputable abbrev collisionGameVars : Finset VariableName := by
-  ec_region SRO.RO.RO, SRO.RO.FRO, SRO.Bounder, Perm, Gconcl_list.BIRO2.IRO, Simulator, Cntr, IRO,
-    SLCommon.F.RO, SLCommon.F.FRO, SLCommon.Redo, SLCommon.C, Gconcl.S, BlockSponge.BIRO.IRO,
-    BlockSponge.C, Gconcl_list.F2.RO, Gconcl_list.F2.FRO, Gconcl_list.Simulator,
-    Sponge.HybridIRO.HybridIROLazy.mp, Sponge.HybridIRO.HybridIROEager.mp,
-    Sponge.HybridIRO.ERO.RO.m, Sponge.HybridIRO.ERO.FRO.m,
-    Gconcl_list.Simplify_Simulator.IRO2.RO.m, Gconcl_list.Simplify_Simulator.IRO2.FRO.m,
-    Gext.Gcol0.Handle0.G1Vars, Gext.Gcol0.Handle0.ConcreteF1.PF,
-    Gext.Gcol0.Handle0.ROhandle.FRO.m, Gext.Gcol0.Handle0.ROhandle.RO, Gext.ReSample.count,
-    Gext.Gcol0.Gcol.sample_c, Gext.Gcol0.Handle0.ConcreteF1.Switching.DBounder.FBounder.c,
-    Gext.Gcol0.Handle0.ConcreteF1.Switching.ARP, Gext.Gcol0.Handle0.ConcreteF1.Switching.PRPi.PRPi
+noncomputable abbrev collisionGameVars := securityGameVars
 
 variable (A : SRO.AdvCollision) [Module.Declared A collisionGameVars]
 variable (Z : Module.Varset) [Module.Declared Z collisionGameVars]

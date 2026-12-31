@@ -271,21 +271,13 @@ open GaudisCrypt.SHA3.Sponge.BIRO
 open GaudisCrypt.SHA3.SHA3Indiff (Simulator Cntr FC PC DRestr limit)
 open GaudisCrypt.SHA3.SHA3_OIndiff.OIndif
 
+/-- The failing-oracle games also use the query counter and the option simulator. -/
+noncomputable abbrev oIndiffGameVars : Finset VariableName := by
+  ec_region indiffGameVars, Counter, OSimulator
+
 section
 
-declare module Dist <: ODISTINGUISHER {-Counter, -Perm, -IRO, -BlockSponge.BIRO.IRO, -Cntr,
-  -Simulator, -BlockSponge.C, -Gconcl.S, -SLCommon.F.RO, -SLCommon.F.FRO,
-  -SLCommon.Redo, -SLCommon.C, -Gconcl_list.BIRO2.IRO, -Gconcl_list.F2.RO, -Gconcl_list.F2.FRO,
-  -Gconcl_list.Simulator, -OSimulator,
-  -Sponge.HybridIRO.HybridIROLazy.mp, -Sponge.HybridIRO.HybridIROEager.mp,
-  -Sponge.HybridIRO.ERO.RO.m, -Sponge.HybridIRO.ERO.FRO.m,
-  -Gconcl_list.Simplify_Simulator.IRO2.RO.m,
-  -Gconcl_list.Simplify_Simulator.IRO2.FRO.m,
-  -Gext.Gcol0.Handle0.G1Vars, -Gext.Gcol0.Handle0.ConcreteF1.PF,
-  -Gext.Gcol0.Handle0.ROhandle.FRO.m, -Gext.Gcol0.Handle0.ROhandle.RO,
-  -Gext.ReSample.count, -Gext.Gcol0.Gcol.sample_c,
-  -Gext.Gcol0.Handle0.ConcreteF1.Switching.DBounder.FBounder.c, -Gext.Gcol0.Handle0.ConcreteF1.Switching.ARP,
-  -Gext.Gcol0.Handle0.ConcreteF1.Switching.PRPi.PRPi}
+declare module Dist <: ODISTINGUISHER {-oIndiffGameVars}
 
 set_option maxHeartbeats 40000000 in
 -- one declaration: EC's two `have`s, each a `byequiv` over the distinguisher's three oracles

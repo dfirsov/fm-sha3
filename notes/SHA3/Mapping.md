@@ -10,7 +10,10 @@ Repeated Lean targets indicate a shared proof or definition. An omitted
 entry has no separate Lean declaration. The [E numbers](Exceptions.md)
 explain differences in representation or assumptions. The
 [declaration report](../../scripts/ec_fidelity.py) reads the tables and
-checks lemma names syntactically. It does not compare theorem statements.
+checks the Lean targets of `lemma`, `equiv`, `hoare` and `phoare` rows, including
+local forms. Give one exact name per proof row or mark the row `omitted`.
+Use `--check` to reject unresolved targets. The report does not compare
+theorem statements.
 
 ## `proof/Common.ec`
 
@@ -986,7 +989,7 @@ Lean: `SHA3/SHA3OSecurity.lean`, namespace `GaudisCrypt.SHA3.SHA3OSecurity`.
 | 20 | op | `size_out` |  | `size_out` | declaration |
 | 21 | axiom | `size_out_gt0` |  | `Params.size_out_gt0` | assumption |
 | 23 | op | `sigma` |  | `sigma` | declaration |
-| 24 | axiom | `sigma_ge0` |  | `Params.sigma_ge0` | assumption |
+| 24 | axiom | `sigma_ge0` |  | `sigma_ge0` | derived from `SLCommon.max_ge0` |
 | 26 | op | `limit` |  | `GaudisCrypt.SHA3.SHA3Indiff.limit` | shared |
 | 28 | type | `f_out` |  | `f_out` | declaration |
 | 30 | op | `dout` |  | `dout` | declaration |

@@ -922,16 +922,7 @@ theorem Pr_ext (m : VariableAssignment) :
     -- EC: + rewrite /felsum Bigreal.sumr_const count_predT size_range.
     --       apply ler_wpmul2r;1:by apply eps_ge0.
     --       by rewrite le_fromint;smt ml=0 w=max_ge0.
-    · have hm := max_ge0
-      rw [Finset.sum_const, Int.card_Ico, sub_zero, nsmul_eq_mul,
-        ENNReal.ofReal_mul (by exact_mod_cast hm), ENNReal.ofReal_div_of_pos (by positivity)]
-      have e1 : ((max_size : ℤ) : ℝ) = ((max_size.toNat : ℕ) : ℝ) := by
-        exact_mod_cast (Int.toNat_of_nonneg hm).symm
-      have e2 : ((2 * max_size : ℤ) : ℝ) = (((2 * max_size).toNat : ℕ) : ℝ) := by
-        exact_mod_cast (Int.toNat_of_nonneg (by omega)).symm
-      have e3 : ((2 ^ c.toNat : ℤ) : ℝ) = ((2 ^ c.toNat : ℕ) : ℝ) := by push_cast; rfl
-      rw [e1, e2, e3, ENNReal.ofReal_natCast, ENNReal.ofReal_natCast, ENNReal.ofReal_natCast]
-      push_cast; rfl
+    · exact Gcol0.capacity_fel_sum
     -- (EC's `2:by auto`)
     · stmt_inline*; hoare_auto
     -- EC: + proc;rcondt 2;1:by auto.
