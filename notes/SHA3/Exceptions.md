@@ -60,9 +60,11 @@ takes `[Countable f_in]`. The second-preimage result also takes
 
 ## E9. Iteration
 
-Gaudí’s `Lib/EC/IterProc.lean` states `iter_cat`, `iter_perm` and
-`iter1_perm` as equalities of procedure denotations. The corresponding
-EasyCrypt lemmas use equivalence judgments over the oracle state.
+In Gaudí’s `Lib/EC/IterProc.lean`, `iter_cat`, `iter_perm` and `iter1_perm`
+use equivalence judgments over the oracle’s globals, as in EasyCrypt.
+The eager sampling proof in `Lib/EC/PROM.lean` needs equality of the
+entire state to rewrite a resampling call. It uses `iter1_perm_denotation`,
+which specializes the same permutation argument to that stronger relation.
 
 ## E10. Eager sampling
 

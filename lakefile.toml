@@ -16,7 +16,7 @@ backward.isDefEq.respectTransparency.types = false
 [[require]]
 name = "gaudis-crypt"
 git = "https://github.com/dominique-unruh/gaudis-crypt.git"
-rev = "d04eacc3cdae74d2deb4db0cc4bebf8044f24ba1"
+rev = "eb598da10e8178c911565c82689ebaeb978cac60"
 
 [[lean_lib]]
 name = "SHA3"
