@@ -116,13 +116,6 @@ moduletype Oracle {
   proc get (x : «from») -> (Option «to»);
 }
 
-/-- The oracle procedure an adversary with an `Oracle` may call: `F.get` (exception E2). -/
-abbrev Oracle.holes : HoleSigs := .cons (procsig («from») -> (Option «to»)) .empty
-
-/-- `F.get` out of the oracle `F`. -/
-noncomputable def Oracle.ext (F : Oracle) : (@Oracle.holes «from» «to»).Instantiation :=
-  (Oracle.get F).procedure
-
 /-- An `RF` is an `Oracle` (its `get`). -/
 module_subtype RF_T <: Oracle
 

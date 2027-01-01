@@ -86,14 +86,6 @@ moduletype Oracle {
   proc get (x : «from») -> «to»;
 }
 
-/-- The oracle procedure an adversary with an `Oracle` may call: `F.get`.  The hole of its
-representation (`Module.Representable`, exception E2). -/
-abbrev Oracle.holes : HoleSigs := .cons (procsig («from») -> «to») .empty
-
-/-- `F.get` out of the oracle `F`. -/
-noncomputable def Oracle.ext (F : Oracle) : (@Oracle.holes «from» «to»).Instantiation :=
-  (Oracle.get F).procedure
-
 /-- EC's `module type AdvPreimage (F : Oracle) = { proc guess(h : to) : from }`. -/
 abbrev AdvPreimage := Oracle →ₘ procmod («to») → «from»
 
@@ -112,9 +104,6 @@ module_subtype RF <: Oracle
 
 /-- The random oracle is an `RF` (its `init` and `get`). -/
 module_subtype RO_T <: RF
-
-/-- `RO` at the module type `RF` (the coercion, written out where a name is wanted). -/
-noncomputable abbrev RO.asRF : RF := (RO : RF)
 
 module_var Counter.c : ℤ
 

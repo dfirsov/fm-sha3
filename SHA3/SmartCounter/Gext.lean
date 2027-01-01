@@ -233,9 +233,7 @@ theorem rng_restr {«from» «to» φ : Type} [DecidableEq «from»] [DecidableE
   · rintro ⟨z, hz⟩
     exact ⟨z, by rw [FMap.restrP, hz]; simp⟩
 
-/-- `cdistr` is lossless (`DCapacity.dunifin_ll`), as an expectation. -/
-@[ec_lossless] theorem cdistr_expected_one : cdistr.expected (fun _ => (1 : ENNReal)) = 1 :=
-  (is_lossless_iff_expected cdistr).mp BitWord.dunifin_ll
+attribute [ec_lossless] Gcol0.Handle0.cdistr_expected_one
 
 /-- A write at a fresh handle keeps `inv_ext`. -/
 theorem inv_ext_set_fresh {m mi : smap} {F : handles} {ch : ℤ}

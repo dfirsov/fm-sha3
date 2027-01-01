@@ -426,15 +426,7 @@ omit [BlockSponge.Params] [Params] in
 /-- `format p 1 = p`. -/
 theorem format_one (p : List block) : format p 1 = p := by simp [format, nseq]
 
-omit [BlockSponge.Params] [Params] in
-theorem get_eq_some_oget {m : FMap (List block) block} {x : List block} (h : FMap.dom m x) :
-    FMap.get m x = some (oget (FMap.get m x)) := by
-  rw [FMap.domE] at h
-  obtain ⟨v, hv⟩ := Option.ne_none_iff_exists'.mp h
-  rw [hv]; rfl
-
--- The Handle clone already proves losslessness of the block distribution.
-attribute [ec_lossless] Handle0.bdistr_expected_one
+attribute [ec_lossless] Handle0.bdistr_expected_one Handle0.cdistr_expected_one
 
 omit [BlockSponge.Params] [Params] in
 theorem format_ne_nil {p : List block} (hp : p ≠ []) (k : ℤ) : format p k ≠ [] := by
@@ -517,7 +509,7 @@ theorem ideal_equiv : ∀ (D <: DISTINGUISHER {-SLCommon.C, -C, -IF, -S}),
       equiv_auto
       clear_decl_hyps
       smt_close [SLCommon.Prefix.prefix_ge0, FMap.get_setE, «<=», FMap.mem_set, FMap.domE,
-        valid_spec, get_eq_some_oget]
+        valid_spec, FMap.get_some]
     -- EC: splitwhile{1}5: i + 1 < n;splitwhile{2}5: i + 1 < n.
     stmt_splitwhile{1} 5 : §i + 1 < §n
     stmt_splitwhile{2} 5 : §i + 1 < §n
@@ -671,7 +663,7 @@ theorem ideal_equiv : ∀ (D <: DISTINGUISHER {-SLCommon.C, -C, -IF, -S}),
       · simp only [Bool.not_false, decide_eq_true_eq] at *
         rw [‹«<=» _ _› _ (format_ne_nil (valid_spec _ ‹_›) _) ‹_›]
       · simp only [Bool.not_false, decide_eq_true_eq] at *
-        exact get_eq_some_oget ‹_›
+        exact FMap.get_some _ _ ‹_›
     -- EC: sp;conseq(:_==> ={F.RO.m,b}
     --       /\ SLCommon.C.queries.[p]{1} = Some b{1}
     --       /\ SLCommon.C.c{1} <= C.c{1} + size bl{1}
@@ -707,13 +699,13 @@ theorem ideal_equiv : ∀ (D <: DISTINGUISHER {-SLCommon.C, -C, -IF, -S}),
         · hoare_auto; smt_close []
         equiv_auto; ec_progress
         all_goals smt_close [FMap.get_setE, SLCommon.Prefix.prefix_ge0, leq_add_in, FMap.domE,
-          «<=», FMap.mem_set, get_eq_some_oget, size_ge0, valid_spec]
+          «<=», FMap.mem_set, FMap.get_some, size_ge0, valid_spec]
       -- EC: auto;progress.
       --     - smt(domE).
       --     - smt(domE).
       --     - smt(size_ge0).
       equiv_auto; ec_progress
-      all_goals smt_close [FMap.domE, size_ge0, «<=», valid_spec, get_eq_some_oget]
+      all_goals smt_close [FMap.domE, size_ge0, «<=», valid_spec, FMap.get_some]
     -- EC: rcondt {1} 1.
     --     + by auto=> |> &0 /#.
     stmt_rcondt{1} 1
@@ -731,7 +723,7 @@ theorem ideal_equiv : ∀ (D <: DISTINGUISHER {-SLCommon.C, -C, -IF, -S}),
     --     + exact leq_add_in.
     stmt_sp; equiv_auto; ec_progress
     all_goals smt_close [FMap.get_setE, SLCommon.Prefix.prefix_ge0, leq_add2, leq_add_in, «<=»,
-      FMap.mem_set, FMap.domE, get_eq_some_oget, size_ge0, valid_spec]
+      FMap.mem_set, FMap.domE, FMap.get_some, size_ge0, valid_spec]
   -- EC (the precondition, EC's `last first`): + progress.
   --   by move=>x;rewrite get_setE/=mem_set-mem_fdom fdom0 in_fset0//==>->.
   equiv_auto; ec_progress
@@ -4332,10 +4324,6 @@ theorem variant_decr {i n : ℤ} {z : ℕ} (hi : decide (i < n) = true) (hz : (n
     (n - (i + 1)).toNat < z := by
   simp only [decide_eq_true_eq] at hi
   omega
-
-/-- EC's `DCapacity.dunifin_ll`, as the expectation of `1`. -/
-@[ec_lossless] theorem cdistr_expected_one : cdistr.expected (fun _ => (1 : ENNReal)) = 1 :=
-  (is_lossless_iff_expected cdistr).mp BitWord.dunifin_ll
 
 set_option maxHeartbeats 4000000 in
 -- one declaration: the distinguisher's call over three oracles with their loops
