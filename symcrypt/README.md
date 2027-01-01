@@ -41,6 +41,21 @@ project. Building the root project alone requires no SymCrypt checkout.
 | [Shake256Sponge](GaudiSymcrypt/SHA3/Shake256Sponge.lean) | Gives the corresponding result for SHAKE256 with variable output length. |
 | [Sha3Family](GaudiSymcrypt/SHA3/Sha3Family.lean) | Proves `rust_sha3_sponge` and `rust_shake_sponge` for general rates, covering SHA3-224, SHA3-256, SHA3-384, SHA3-512, SHAKE128 and SHAKE256. |
 
+### A one-time pad in Rust
+
+A second, small example of the same route does not involve SymCrypt. The Rust
+function [`otp_block`](GaudiSymcrypt/Aeneas/otp.rs) xors a block of 16 bytes
+with a key in place.
+
+| File | Result |
+| --- | --- |
+| [Otp](GaudiSymcrypt/Aeneas/Otp.lean) | The Lean functions that Aeneas produced from `otp.rs`. |
+| [OtpSpec](GaudiSymcrypt/Aeneas/OtpSpec.lean) | `otp_block` never fails and returns the bytewise xor of the two blocks. |
+| [OtpSecrecy](GaudiSymcrypt/Aeneas/OtpSecrecy.lean) | The game that encrypts with the extracted function is equivalent to the ideal game, for every adversary. |
+
+These three theorems depend on `propext`, `Classical.choice` and `Quot.sound`
+only. The declarations use the namespace `GaudisCrypt.Examples.RustOtp`.
+
 ## Assumptions
 
 The two family theorems require a primitive that computes Keccak-f and matching
